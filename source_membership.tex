@@ -1,0 +1,1241 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+
+
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\setlength{\emergencystretch}{2em}
+\title{Sparse source-trace signatures and exact membership\\
+in Boolean circuit images}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026}
+\hypersetup{pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\renewcommand{\ttdefault}{\rmdefault}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $d=\lceil\log_2 n\rceil$, $s=d^2$, and
+$D=\sum_{j=0}^d\binom nj$.  Let $E$ be the coefficient vectors obtained
+by restricting arbitrary $s$-gate Boolean circuits to inputs of Hamming
+weight at most $d$, and put $W=E+\operatorname{Ball}_D(2)$.
+We construct a nonuniform binary-linear encoding, injective on all of
+$W$, with $\Theta(d^3)$ output bits and at most
+$2D+O(Dd^{4/3}/n^{2/3})$ binary XOR gates.  Its columns are computable
+from short parameters in time $D^{o(1)}$.  One fixed padded NP image
+language consequently gives the same upper bound for deterministic
+recognition on $W$ under $\mathrm{NP}\subseteq\mathrm{P/poly}$, and
+for nondeterministic recognition without that assumption.  The proof
+is a quantitative specialization of high-girth hashing and hash-image
+kernelization; it corrects a component-count error in the private record.
+We also preserve a distinct pointwise probabilistic guarantee for all
+nonmembers, derive a paid exact-membership reduction to one shared
+core, and prove the unconditional full-care lower bound
+$D+\binom nd-3$ by a classical critical-path method.
+A true-label matching chart and a signed-atomic ceiling explain
+why proposed local and rank relaxations do not supply the missing
+separation-strength lower bound.  No positive surplus above $2D$, unconditional deterministic decoder,
+or resolution of P versus NP is claimed.
+\end{abstract}
+
+\paragraph{Status.}
+The main result is the specialized encoding theorem, not a new general
+hashing principle.  The graph, permutation, multiselection, and
+linear-separation inputs are identified at their points of use.
+All circuit counts allow arbitrary shared fanout and every binary
+Boolean gate.  The verification and proof boundaries appear in
+Section~\ref{sec:provenance}.
+
+\section{Sparse source images and short linear signatures}
+\label{sec:source-images}
+
+All logarithms in this section have base two.  A $B_2$ circuit has
+fan-in two, arbitrary Boolean binary gates, and unrestricted fanout.
+Positive input wires and constants are free; all gates, including XOR
+gates and a standalone output negation, are charged.  For
+\[
+ I_{n,d}=\{x\in\{0,1\}^n:|x|\leq d\},\qquad
+ D_{n,d}=\sum_{j=0}^d\binom nj,
+\]
+an ANF coefficient word $a\in\mathbb F_2^{D_{n,d}}$ specifies
+$f_a(x)=\sum_{|S|\leq d}a_S\prod_{i\in S}x_i$.  Write
+\[
+ \rho_{n,d}(a)=\min\{|C|:C(x)=f_a(x)\text{ for every }x\in I_{n,d}\}.
+\]
+The source circuit is unrestricted outside $I_{n,d}$; consequently
+$\rho_{n,d}(a)$ is not, in general, the circuit complexity of the total
+function $f_a$.
+
+Throughout the main result put
+\begin{gather*}
+ d=\lceil\log n\rceil,\quad s=d^2,\quad
+ D=D_{n,d},\quad L=\sum_{j=0}^d\binom{s+1}{j},\\
+ E=\{a:\rho_{n,d}(a)\leq s\},\quad
+ W=E+\operatorname{Ball}_D(2).
+\end{gather*}
+The labels on $W$ are true membership in $E$.  Let $C(W)$ be the
+minimum size of any total $B_2$ circuit with these labels on $W$;
+values outside $W$ are unrestricted.  Define
+\[
+ \Delta_n=\frac{D d^{4/3}}{n^{2/3}}.
+\]
+
+\begin{theorem}[A small linear encoding of the entire care set]
+\label{thm:hash-main}
+For all sufficiently large $n$ there is a binary linear map
+$H_n:\mathbb F_2^D\to\mathbb F_2^{r_n}$ with the following properties.
+\begin{enumerate}
+\item $H_n$ is injective on $W$, $r_n=\Theta(d^3)$, and
+\[
+ C_{\mathrm{XOR}}(H_n)\leq 2D+O(\Delta_n).
+\]
+\item There is one fixed deterministic algorithm that, given an input
+coordinate and suitable parameters of total length $L^{O(1)}$, computes
+its column in $H_n$ in time $L^{O(1)}$.  The parameter strings exist
+nonuniformly; no efficient algorithm choosing a successful string is
+asserted.
+\item If $\mathrm{NP}\subseteq\mathrm{P/poly}$, then
+\[
+ C(W)\leq 2D+O(\Delta_n).
+\]
+Unconditionally the same asymptotic bound holds for a nondeterministic
+$B_2$ separator, with $O(d^3)$ witness bits and all verification gates
+charged.
+\end{enumerate}
+The output dimension in the first assertion is optimal up to a constant
+factor among maps injective on $W$.
+\end{theorem}
+
+This is a statement about encoding and, conditionally, recognizing a
+particular set of low-degree source traces.  The construction supplies no positive surplus above $2D$ for
+unrestricted deterministic circuits.  Its graph-theoretic input is
+Morgenstern's Theorem~4.13(b)~\cite{Morgenstern1991}; the short-seed
+permutations are the Kaplan--Naor--Reingold construction as stated in
+Chen--Li--Yang, Theorem~2.8~\cite{CLY2022}.  The near-$2D$ incidence-map
+method and hash-image kernelization have direct precedents in
+Fan--Li--Yang, Section~5.4~\cite{FLY2022}, and Chen--Li--Yang,
+Sections~3--4.  The proof below gives the specialized quantitative
+deduction and its boundary explicitly.
+
+
+\subsection{Relation to the original degree-four promise}
+
+The original notebook's full-target implication concerned a different,
+global source predicate.  We include its short proof to prevent the
+weight-ball definition above from silently replacing that problem.
+For degree at most four on $n$ variables let
+$D_4=\sum_{j=0}^4\binom nj$, and define
+\[
+ A_n=\{a:C_{B_2}(f_a)\le n^2\},\qquad
+ B_n=\{a:C_{B_2}(f_a)>10n^3\}.
+\]
+Here $f_a$ is evaluated on the entire Boolean cube.  Let $q_n$ be
+the minimum size of \emph{any} total circuit accepting $A_n$ and
+rejecting $B_n$, minimizing also over all labels in the promise gap.
+
+\begin{proposition}[The original conditional implication]\label{prop:original}
+If $\mathrm{NP}\subseteq\mathrm{P/poly}$, there exist fixed constants
+$K,n_0$ such that $q_n\le n^K$ for every $n\ge n_0$.
+In fact the exact predicate $C_{B_2}(f_a)\le n^2$ has such circuits.
+\end{proposition}
+\begin{proof}
+Use dense degree-four coefficient encodings, reject malformed circuit
+descriptions, and let the witness block range over fixed-length descriptions
+of circuits with at most $n^2$ gates.
+The fixed language asking whether a described circuit agrees everywhere
+with a supplied coefficient polynomial is in coNP: a disagreement input
+is a polynomial-length certificate, and both evaluations are polynomial
+time in their explicit encodings.  The collapse assumption also puts
+coNP in $\mathrm{P/poly}$ by complementing the output.  On encodings
+of length $t=\operatorname{poly}(n)$, this agreement language therefore
+has circuits of size $t^\alpha$ for one fixed $\alpha$.  Pad all
+at-most-$n^2$ source descriptions to a common length and hardwire the
+arity, padding, and this agreement circuit.
+
+Now use one fixed NP language that, given a Boolean circuit and a
+designated block of fixed input values, asks whether its remaining
+inputs can be completed to make its output one.  This is the elementary
+circuit satisfiability predicate.  A polynomial circuit family for this
+second language has a single fixed exponent $\beta$.  Its explicit
+input, which includes the first circuit's wiring, has length polynomial
+in $t^\alpha$.  Hardwire that wiring and leave only $a$ variable.
+The resulting circuit accepts precisely when some at-most-$n^2$ source
+agrees with $f_a$ everywhere.  Its size is $n^K$ for one fixed composed
+exponent $K$.  It is one permitted separator, proving the statement.
+\end{proof}
+
+The sufficient contrary quantifiers are
+\[
+ \text{for every }K,n_0\text{ there is }n\ge n_0
+ \text{ with }q_n>n^K.
+\]
+A lower bound for a selected completion, or a monotone lower bound for
+a different function, does not establish this minimum-over-completions
+statement.  The provenance is original entries 96/114 and the quantifier
+audit in entry 211.  This is an elementary conditional deduction, not
+an additional claimed lower-bound contribution.
+
+\subsection{Source sparsity and entropy}
+
+\begin{lemma}
+\label{lem:source-sparse}
+Every member of $E$ has at most $L$ nonzero coefficients.  For all
+sufficiently large $n$,
+\[
+ \log|E|\leq s\log n+11s,\qquad
+ \log|W|\leq d^3+13d^2+3.
+\]
+Moreover,
+\[
+ \log D=d^2-d\log d+c_d d+O(\log d),\qquad
+ c_d=\log e-(d-\log n),\qquad \log L=\Theta(d\log d).
+\]
+The error in the expansion for $\log D$ is uniform for
+$2^{d-1}<n\leq2^d$.
+\end{lemma}
+
+\begin{proof}
+Trim a source to its output ancestry.  If it has $g$ gates and $q$
+distinct input vertices, connectedness and the fan-in bound give
+$g+q-1\leq2g$, hence $q\leq g+1$.  Direct-input and constant outputs
+also satisfy the claimed support bound.  A function depending only on
+these $q$ variables has no nonzero ANF coefficients involving other
+variables.  Its degree-at-most-$d$ coefficients therefore have weight
+at most $L$.
+
+For the sharper count of descriptions, perform a depth-first traversal
+from the output.  Expand a gate only at its first visit, and use a
+backreference on subsequent visits.  The expanded object is a full
+ordered binary tree with $g$ internal nodes and $g+1$ leaves.  Its shape
+has at most $4^g$ choices, its gate labels at most $16^g$ choices, and
+each leaf can be described by one of at most $n+g+2$ input, constant,
+or gate labels.  Some such codes are invalid; retaining them only
+increases the count.  Consequently
+\[
+ |E|\leq (s+1)64^s(n+s+2)^{s+1}.
+\]
+For $s=d^2$ this implies the displayed entropy bound for all sufficiently
+large $n$.  Since
+$|W|\leq |E|(1+D+\binom D2)$, the second bound follows.  Finally,
+the top binomial term dominates $D$, and Stirling's formula gives
+\[
+ \log D=d\log n-d\log d+d\log e+O(\log d).
+\]
+The corresponding estimate with $n=d^2+1$ gives
+$\log L=d\log d+O(d)$.
+\end{proof}
+
+\begin{lemma}[Even edge sets]
+\label{lem:euler-count}
+Let $G$ be a simple undirected graph with $N_0$ edges, $M$ vertices,
+maximum degree at most $b$, and girth at least $g$.  Assign $N\leq N_0$
+binary input coordinates to distinct edges using a uniformly random
+permutation of the edge slots, and output the parity at every vertex.
+Call the resulting map $J_\sigma$.  It uses at most $2N$ binary XOR
+gates, and $|J_\sigma(z)|\leq2|z|$.  For a fixed nonzero input $z$
+of weight $w$, the collision probability is zero when $w<g$ and, when
+$w\geq g$, is at most
+\[
+ \frac{2^w M^{w/g}b^w}{\binom{N_0}{w}}
+ \leq
+ \left(\frac{2bw}{N_0}\right)^w M^{w/g}.
+\]
+\end{lemma}
+
+\begin{proof}
+There are two incidences for each active input.  Separate binary parity
+trees at the vertices cost no more than their total number, $2N$.
+The image of the support of $z$ is a uniformly random $w$-edge subset.
+If every vertex has even degree in that subset, each nontrivial
+connected component has an Euler tour and contains a cycle.  There
+are at most $w/g$ such components.  Encode the components in a fixed
+canonical order by their tour lengths, starting vertices, and consecutive
+edge choices.  There are at most $2^w$ length compositions, at most
+$M^{w/g}$ starting-vertex choices, and at most $b^w$ edge-choice
+sequences.  These codes cover all even edge sets; extra codes and
+multiple representations are harmless.  Divide by $\binom{N_0}{w}$
+and use $\binom{N_0}{w}\geq(N_0/w)^w$.
+\end{proof}
+
+The factor $w/g$ in this lemma cannot be dropped.  For example, a
+disjoint union of $N_0/g$ cycles of length $g$, with $w=2g$, has
+collision probability
+$\binom{N_0/g}{2}/\binom{N_0}{2g}=\Theta_g(N_0^{2-2g})$.
+Replacing $M^{w/g}$ by $M$ would instead assert an
+$O_g(N_0^{1-2g})$ upper bound.  The original endpoint calculation
+contained this erroneous intermediate simplification; the proof below
+uses the corrected lemma.
+
+\subsection{The first incidence layer}
+
+Set $\ell=\log d$, $N_0=2^{\lceil\log D\rceil}$ and
+$\lambda=\log N_0$.  Fix $K_0=64$, and choose
+\[
+ q=3^{\left\lfloor((2/3)d-(4/3)\ell-K_0)/\log3\right\rfloor},
+ \qquad \beta=\log q=\frac23d-\frac43\ell-K_d,
+ \quad K_0\leq K_d<K_0+\log3.
+\]
+For all sufficiently large $d$, $q\geq3$ and
+$q=\Theta(n^{2/3}/d^{4/3})$.  Let $h$ be the largest positive even
+integer satisfying $2q^{3h+1}\leq N_0$, and put $g=4h$.
+
+We specify why Morgenstern's theorem applies with these varying
+parameters.  In $\mathbb F_{q^h}$ choose a primitive element $\zeta$,
+and use its minimal polynomial over $\mathbb F_q$ to represent the
+extension.  The polynomial has degree exactly $h$, and its root
+$x\bmod g(x)=\zeta$ is a nonsquare.  A nonsquare in $\mathbb F_q$
+has a square root in this even-degree extension.  Thus all the
+hypotheses of Theorem~4.13(b) hold.  It gives a simple bipartite
+$(q+1)$-regular Cayley graph on
+\[
+ V_0=q^{3h}-q^h
+\]
+vertices with girth greater than $(4/3)\log_q V_0$, hence at least
+$4h$ for the parameters here.  Its bipartite double cover has $2V_0$
+vertices and $(q+1)V_0$ canonically oriented edges.  The double cover
+is used only to make edge indexing immediate; its possible
+disconnectedness causes no problem.
+
+Take copies of the double cover, retaining only the required initial
+edges in the final copy, until there are exactly $N_0$ edge slots.
+The resulting graph still has girth at least $g$, maximum degree at
+most $q+1$, and a number $M$ of vertices satisfying
+\[
+ \frac{2N_0}{q+1}\leq M\leq\frac{4N_0}{q+1}.
+\]
+Deleting edges never creates a cycle.  This construction requires no
+alignment between $D$ and the sizes of the Cayley graphs.
+
+Put $T=L+2$.  Every member of $W$ has weight at most $T$, so every
+difference of two members has weight at most $2T$.  By
+Lemma~\ref{lem:euler-count}, for $g\leq w\leq2T$ the negative
+logarithm of the collision probability is at least
+\[
+ F(w)=w\left[\lambda-\log(2(q+1)w)-\frac{\log M}{g}\right].
+\]
+Since $\log(2T)=O(d\log d)$, whereas $\lambda=\Theta(d^2)$,
+\[
+ F'(w)=\lambda-\log(2(q+1)w)-\frac{\log M}{g}-\frac1{\ln2}>0
+\]
+throughout this interval for sufficiently large $d$.  Thus it is
+enough to estimate $F(g)$, rather than incorrectly replacing $w/g$
+by one for every $w$.
+
+There is $\theta_d\in[0,2)$ such that
+\[
+ h=\frac{\lambda-1-\beta}{3\beta}-\theta_d.
+\]
+Using Lemma~\ref{lem:source-sparse} gives the uniform expansion
+\[
+ g=2d+2\ell+3K_d+2c_d-\frac43-4\theta_d+o(1).
+\]
+Also $\log M\leq\lambda-\beta+2$ and
+$\log(q+1)=\beta+O(1/q)$.  Therefore
+\begin{align*}
+ F(g)&\geq
+ g(\lambda-\beta-1-\log g)-(\lambda-\beta+2)-O(g/q)\\
+ &=2d^3+
+ \left(3K_d+4c_d-\frac{11}{3}-4\theta_d\right)d^2
+       +O(d(\log d)^2).
+\end{align*}
+Here $c_d\geq\log e-1>0.44$ and $\theta_d<2$; hence the coefficient
+of $d^2$ is greater than $182$.  In particular,
+\[
+ F(g)\geq 2d^3+150d^2
+\]
+for all sufficiently large $n$, uniformly in the rounding parameters.
+For $0<w<g$ the collision probability is zero.  Lemma
+\ref{lem:source-sparse} now makes the union bound over all distinct
+pairs of $W$ strictly less than one.
+
+For local computability, use the $R$-wise $\varepsilon$-dependent
+permutation distribution of \cite[Theorem~2.8]{CLY2022}, with
+\[
+ R=\max\{\lceil\log N_0\rceil,2T\},\qquad
+ \varepsilon=2^{-4d^3}.
+\]
+Its required hypotheses $2\leq R\leq N_0$ and
+$\varepsilon>2^{-N_0}$ hold eventually.  Each collision probability
+increases by at most $\varepsilon$, and
+$|W|^2\varepsilon=o(1)$.  Thus a successful seed exists in this
+distribution as well.  Its length and point-evaluation time are
+polynomial in $L$.  Fixing one such seed gives an injective-on-$W$
+map $J_1$ with
+\[
+ C_{\mathrm{XOR}}(J_1)\leq2D,\qquad M=O(\Delta_n),\qquad
+ |J_1(z)|\leq2|z|.
+\]
+
+\subsection{A second layer and field compression}
+
+The original record uses the general-parameter detector of
+\cite[Construction~2 and Lemma~3.3]{CLY2022} for the second layer.
+For a self-contained parameter calculation we may instead repeat the
+same Morgenstern construction.  Let $N_1$ be the least power of two
+at least $M$, set
+\[
+ q_2=3^{\lfloor d/(100\log3)\rfloor},
+\]
+and choose the largest positive even $h_2$ satisfying
+$2q_2^{3h_2+1}\leq N_1$.  Repeat the replication and truncation
+construction above.  Its vertex count is
+$M_2\leq8M/(q_2+1)$ and its girth is at least $g_2=4h_2$.
+Since
+\[
+ \log N_1=d^2+O(d\log d),\quad
+ \log q_2=d/100+O(1),\quad
+ g_2=(400/3+o(1))d,
+\]
+Lemma~\ref{lem:euler-count}, with its same monotonicity argument,
+gives a collision exponent at least $100d^3$ for every nonzero
+difference of weight at most $4T$, once $d$ is sufficiently large.
+All differences in $J_1(W)$ have weight at most $4T$.  The same
+short-seed permutation theorem, now with independence at least
+$\max\{\lceil\log N_1\rceil,4T\}$ and error $2^{-4d^3}$,
+therefore gives a fixed map $J_2$ injective on $J_1(W)$ and costing
+at most $2M$ XOR gates.  This replacement is a simplification of the
+proof, not an additional unrecorded hypothesis.
+
+Let $U=d^3+13d^2+3$ and
+$r=\lceil2U\rceil+\lceil\log M_2\rceil+3$.  Over
+$\mathbb F_{2^r}$, consider the binary-linear map
+\[
+ \Phi_\alpha(y)=\sum_{j=0}^{M_2-1}y_j\alpha^j.
+\]
+A fixed nonzero $y$ gives a nonzero polynomial of degree at most
+$M_2-1$, so a uniformly random $\alpha$ annihilates it with
+probability at most $M_2/2^r$.  A union bound chooses one $\alpha$
+preserving injectivity on $J_2J_1(W)$.  Every output bit of this
+fixed map is a parity of at most $M_2$ live bits; thus its gate cost
+is at most $rM_2$.  Because $q_2/r\to\infty$,
+\[
+ C_{\mathrm{XOR}}(\Phi_\alpha J_2J_1)
+ \leq2D+2M+rM_2=2D+O(\Delta_n).
+\]
+
+For completeness, the map can be evaluated locally from its short
+description.  Put $Q=q^h$.  A projective matrix in
+$\operatorname{PGL}_2(\mathbb F_Q)$ has a unique representative of
+one of the forms
+\[
+ (1,b,c,e),\ e\ne bc;
+ \qquad (0,1,c,e),\ c\ne0.
+\]
+There are $Q^2(Q-1)+Q(Q-1)=Q^3-Q$ such representatives.
+Their ranks, inverse ranks, multiplication by a generator,
+normalization, and reranking are computable with polynomially many
+bit operations in $\log Q$.  The $q+1$ generator matrices can be
+included explicitly in the parameter string and selected with
+$O(q\,\operatorname{poly}(\log Q))$ bit operations.  All field
+representations are likewise short parameters.  Here
+$q=2^{O(d)}$, $\log Q=O(d^2)$, and $L=2^{\Theta(d\log d)}$.
+A global edge index first determines its component and local
+oriented edge, then its two endpoints.  A column of the composed
+map visits at most two first-layer endpoints and four second-layer
+endpoints.  Binary powering in $\mathbb F_{2^r}$ evaluates the
+final field powers.  Altogether one fixed algorithm computes the
+column in $L^{O(1)}$ time using $L^{O(1)}$ bits of parameters.
+No $D$-entry permutation or column table is part of the short
+description.
+
+Finally $\operatorname{Ball}_D(d+2)\subseteq W$.  Indeed, a sum of
+at most $d$ monomials of degree at most $d$ is computable with at
+most $d(d-1)+(d-1)<d^2$ gates; constants only reduce the cost.
+Removing at most two monomials from a word of weight at most $d+2$
+puts it in that set.  Hence any injective map on $W$ needs at least
+$\log\binom D{d+2}=\Omega(d^3)$ output bits.  This proves the first
+two assertions of Theorem~\ref{thm:hash-main} and its output-length
+claim.
+
+\subsection{One padded NP image language}
+
+Define one language $\mathrm{SIGIMAGE}$ whose instances contain
+$n,d,s$, the field and graph parameters just described, the short
+permutation seeds, a signature $y$, and explicit unary padding.  The
+predicate asks whether there is an at-most-$s$-gate source circuit
+on the original $n$ variables with coefficient word $c_C$ satisfying
+$H_n(c_C)=y$.  Malformed inputs are rejected by a fixed parser and
+clock.  The language does not promise that arbitrary supplied
+parameters give an injective map: it simply computes the indicated
+map, while the application hardwires parameters for which injectivity
+has been proved.
+
+A verifier extracts the at most $s+1$ original input variables used
+in the source's output ancestry.  On this set it evaluates the
+source on every subset of size at most $d$, then recovers the
+corresponding ANF coefficients.  There are at most $L$ such subsets.
+One may use a downward-closed subset transform, or the elementary
+identity
+\[
+ (c_C)_S=\bigoplus_{T\subseteq S}C(1_T),
+\]
+which costs at most $L2^d\operatorname{poly}(s)$ time; the latter
+already suffices because $2^d\leq2n=L^{O(1)}$.  Each supported
+monomial is ranked among subsets of the original $n$ variables, its
+column is computed by the fixed local algorithm, and its contribution
+is added to the signature.  Thus verification takes $L^{O(1)}$
+time.  Choose once and for all padding length $t(n)=L^{O(1)}$
+large enough for this fixed verifier.  This is a single NP language,
+not a different language for every source budget, seed, or circuit
+exponent.  In particular, no polynomial-time bound in the unpadded
+$r=\Theta(d^3)$ signature length is asserted.
+
+Under $\mathrm{NP}\subseteq\mathrm{P/poly}$, this one language has
+circuits of size $t^K$ for a fixed constant $K$.  Hardwire the valid
+parameters and padding at each $n$.  The resulting circuit accepts
+exactly $H_n(E)$ on every signature and has size
+\[
+ t(n)^K=L^{O(1)}=D^{o(1)}=o(\Delta_n).
+\]
+For $a\in W$, injectivity on $W$ gives
+\[
+ a\in E\quad\Longleftrightarrow\quad H_n(a)\in H_n(E).
+\]
+Composition proves the conditional assertion in
+Theorem~\ref{thm:hash-main}.  If the source description remains an
+existentially quantified input, its length is $O(s\log(n+s))=O(d^3)$,
+and the explicitly charged verification circuit has $D^{o(1)}$
+gates.  This proves the nondeterministic assertion without the
+collapse assumption.
+
+The same construction gives an unconditional circuit inequality:
+for one absolute $A$ and this fixed padded language,
+\[
+ C(W)\leq2D+A\Delta_n+
+ C_{B_2}(\mathrm{SIGIMAGE}_{t(n)})+O(1).
+\]
+Consequently
+\[
+ \limsup_{n\to\infty}\frac{C(W)-2D}{\Delta_n}=+\infty
+ \quad\Longrightarrow\quad
+ \mathrm{NP}\not\subseteq\mathrm{P/poly}
+ \quad\Longrightarrow\quad\mathrm P\ne\mathrm{NP}.
+\]
+A fixed positive $D/n^c$ surplus on infinitely many lengths suffices
+whenever $c<2/3$.  No such surplus is proved.  The implication cannot
+be reversed: a large decoder for this chosen $H_n$ need not force a
+large separator using the original coefficient inputs.
+
+Nor does this give an exact deterministic upper on the whole
+$D$-cube.  Since $H_n$ has only $r=O(d^3)$ outputs and $0\in E$,
+the image-membership circuit accepts its whole kernel.  For large
+$n$, $|\ker H_n|\geq2^{D-r}>|E|$.  It therefore has actual
+nonmembers among its off-care accepting inputs.
+
+\subsection{The distinct pointwise probabilistic upper bound}
+
+The preceding encoder is injective on $W$, but it need not detect a
+difference of arbitrary Hamming weight elsewhere in the cube.  The
+earlier construction in entry 263 retains a different guarantee.
+
+\begin{theorem}[Every NO input, with pointwise error]
+\label{thm:pointwise-source}
+Let
+\[
+ w_0=\lceil\log(n+s+2)\rceil,\qquad
+ B=s(4+2w_0)+w_0.
+\]
+Assume $\mathrm{NP}\subseteq\mathrm{P/poly}$.  For every fixed
+integer $\kappa\geq1$, for all sufficiently large $n$ there is a
+distribution $\mathcal D_n$ over ordinary deterministic $B_2$
+circuits of maximum size
+\[
+ 2D+O_\kappa(D/n^{c_\kappa}),\qquad
+ c_\kappa=\frac{1}{1152(\kappa+3)},
+\]
+such that
+\[
+ \text{for every }e\in E\text{ and every }C\in\operatorname{supp}
+ (\mathcal D_n),\quad C(e)=1,
+\]
+and
+\[
+ \text{for every fixed }a\in\mathbb F_2^D\setminus E,\quad
+ \Pr_{C\leftarrow\mathcal D_n}[C(a)=1]\leq2^{-\kappa B}.
+\]
+The exponent $c_\kappa$ and the implicit overhead constant do not
+depend on the exponent of the assumed NP circuit family.  The
+sufficiently-large-$n$ threshold may depend on that exponent.
+\end{theorem}
+
+\begin{proof}
+The general incidence detector of \cite[Construction~2 and
+Lemma~3.3]{CLY2022} has a particularly useful quantitative version.
+For $k=N^{o(1)}$, $k\geq3$, and $\log N\leq R\leq N/2$, it
+has at most $8N/k$ outputs, costs at most $2N$ gates, and has
+collision probability at most
+\begin{equation}
+ 2^{1-(\log N)^2/(24\log k)}
+ \label{eq:old-detector}
+\end{equation}
+for each fixed difference of weight in $[1,R]$.  Its seed and
+local evaluation costs are polynomial in $R$ and $\log N$.
+We record the constant justification because only an asymptotic
+constant is displayed in the cited lemma.  Let $N'$ be the next
+power of two strictly above $N$, let $q$ be a power of three in
+$[k,3k)$, and choose the largest odd $h$ with
+$q^{h+1}\leq N'$.  Copies, with the final copy truncated, of the
+Lazebnik--Ustimenko graph $D(h,q)$ give $N'$ edges, at most
+$8N/k$ vertices, and girth at least $h+5$.  Only maximum degree,
+not regularity of the truncated copy, is needed.  This also
+corrects the harmless odd-dimension and regularity imprecision
+in the presentation of \cite[Appendix~A]{CLY2022}.
+
+Put $a=\lfloor(h+4)/3\rfloor$.  For large $N$,
+$2a<h+5$ and $a\geq\log N'/(6\log q)$.  In a uniformly
+chosen $w$-edge set, first expose $w-a$ edges.  There is at most
+one completing $a$-edge subset whose union has all degrees even:
+two different completions would have a nonempty even symmetric
+difference of at most $2a$ edges, contradicting the girth.
+The conditional probability is therefore at most
+\[
+ \binom{N'-w+a}{a}^{-1}\leq(2a/N')^a
+ \leq2^{-(\log N')^2/(12\log q)}.
+\]
+Weights below the girth have zero collision probability.  Use an
+$R$-wise $2^{-\gamma}$-dependent permutation with
+$\gamma=\lceil(\log N)^2/\log k\rceil$.  Since
+$\log q\leq2\log k$ eventually, adding the statistical error
+proves~\eqref{eq:old-detector}.  The local graph endpoint
+algorithms are exactly those of the cited appendix, with the
+odd value of $h$ specified here.
+
+For larger differences use \cite[Lemma~3.1]{CLY2022}: given
+$b\leq N$ and
+$R\geq\max\{10N/b,10\log\log N\}$, it supplies a short-seed
+ordered list of distinct sampled coordinates such that every fixed
+word of weight at least $R$ is zero on the whole list with
+probability at most $2\exp(-bR/(2N))$.  Both coordinate access
+and inverse access are polynomial in $R,\log N$.  Concatenate
+the incidence outputs with these sampled raw input bits.
+Sampling adds no gates.  The resulting $M$-bit linear signature
+has pairwise collision probability at most
+\begin{equation}
+ 2^{1-(\log N)^2/(24\log k)}+2\exp(-bR/(2N)).
+ \label{eq:old-combined}
+\end{equation}
+
+Now set $N=D$ and choose
+\[
+ k=2^{\lfloor c_\kappa d\rfloor},\quad
+ R=\lceil16(\kappa+3)Bk\rceil,\quad b=\lfloor D/k\rfloor.
+\]
+Every required range condition holds eventually.  A standard
+topological circuit description proves $|E|\leq2^B$, while
+$B\leq3d^3$ and $\log D\geq d^2/2$ eventually.  Hence
+\[
+ \frac{(\log D)^2}{24\log k}
+ \geq\frac{B}{288c_\kappa}=4(\kappa+3)B,
+ \qquad \frac{bR}{2D}\geq4(\kappa+3)B.
+\]
+Union-bounding~\eqref{eq:old-combined} over all $e\in E$ gives
+the claimed pointwise error against every fixed $a\notin E$,
+with slack.
+
+It remains to pay for image recognition.  The output length is
+$M\leq9D/k$.  Every $e\in E$ is $L$-sparse, so its incidence
+part has weight at most $2L$ and its sampled part has weight at
+most $L$ for \emph{every} seed.  The latter assertion uses
+distinct sampling.  Apply the exact compactor proved below,
+with capacity $3L$, at cost
+$O(M)+O(L\log^5(M+2))$, rejecting overflow.  The supplied list
+contains all one-positions and its exact length.
+
+One fixed padded NP verifier guesses an original-arity source,
+enumerates all its supported degree-at-most-$d$ coefficients,
+and uses local endpoint and inverse-sampler access to generate
+at most $3L$ output contributions.  Sorting and reducing
+multiplicities modulo two gives its complete signature list.
+Compare that list exactly, including length, to the supplied
+list.  Checking only listed one-positions would be insufficient;
+complete list equality also checks all implicitly zero positions.
+The padded verifier length is polynomial in $n,L,R,\gamma$ and
+the seed length, hence $D^{o(1)}$ under these choices.  All
+parameters are inputs to a single fixed language.  The collapse
+assumption supplies one fixed circuit exponent, and hardwiring
+the seed gives a $D^{o(1)}$-gate image-membership circuit.
+
+The final per-seed circuit accepts precisely when the signature
+belongs to the signature image of $E$.  Overflow cannot change
+this equivalence because every image of $E$ is within capacity.
+Thus all YES words are accepted for every seed, and acceptance
+of a fixed NO entails one of the collisions already bounded.
+The cost is
+\[
+ 2D+O(D/k)+D^{o(1)}=2D+O_\kappa(D/n^{c_\kappa}),
+\]
+as asserted.
+\end{proof}
+
+Fixing a seed by a union bound is legitimate for any predetermined
+care family $S_n$ satisfying $|S_n|2^{-\kappa B}<1$; it does not
+give one seed correct on the whole cube.  In particular $\kappa=3$
+works for $W$.  This was the original fixed-care transfer of
+entry 264.  The stronger deterministic-on-$W$ theorem above
+improves that overhead, whereas Theorem~\ref{thm:pointwise-source}
+retains the distinct guarantee for every fixed NO input of
+arbitrary weight.
+
+\subsection{Deterministic exact membership and one shared core}
+
+For the separate exact-indicator problem, let
+$R_n=C_{B_2}(1_E)$, let $u=s+1$, and let
+$J_d=C_{B_2}(1_{\{b:\rho_{u,d}(b)\leq s\}})$ on the complete
+$L$-bit coefficient input.  There is an unconditional comparison
+\begin{equation}
+ J_d\leq R_n\leq C_*D+D^{o(1)}+J_d
+ \label{eq:shared-core}
+\end{equation}
+for an absolute constant $C_*$ and all sufficiently large $n$, so that
+$u=s+1\le n$.  Under
+$\mathrm{NP}\subseteq\mathrm{P/poly}$ it follows that
+$R_n\leq C_*D+D^{o(1)}$.  No bound $C_*\le2$ is established.
+
+Here are the paid details.  A Boolean circuit can extract the sorted
+list of all one-positions of an $N$-bit word up to capacity $p$, with
+an exact overflow flag, using
+\[
+ O(N)+O(p\log^5(N+2))
+\]
+gates.  Pad to $P=2^m<2N$ leaves, and compute the count at every
+node of a balanced binary tree.  The joint adder cost is
+$\sum_{j=1}^m O(jP/2^j)=O(N)$.  Simultaneously walk to the first,
+second, \ldots, $p$th one.  At level $h$, the left-child counts
+form a bit array of length $A_h=2^h(m-h)$.  All walkers query
+$p(m-h)$ bits of that array using the multiselection theorem of
+Holmgren--Rothblum~\cite{HR2024}, whose cost is
+\[
+ O\bigl(A_h+p(m-h)\log^3(A_h+2)\bigr).
+\]
+Repeated query indices and ordered outputs are allowed by that
+theorem.  The data-length terms sum to $2P-m-2=O(N)$ and the
+query terms to $O(pm^5)$.  Comparisons, subtractions, rank registers,
+and query-address arithmetic fit within the same bound.  Counts
+and local ranks use $m+1$ bits, so the value $P$ is representable.
+Inactive walks still address a valid node and their outputs are
+ignored.  This is a deduction from the multiselection theorem,
+not a unit-cost RAM selection assumption.
+
+Apply this extractor at $N=D$, $p=L$.  Reject overflow.  Unrank the
+complete list, form the union $U$ of its nonzero monomial supports,
+and reject if $|U|>s+1$.  These operations, relabeling $U$ increasingly,
+and even naive materialization of the full $L$-bit local word cost
+$\operatorname{poly}(n,L)=D^{o(1)}$.  If $b$ is that word padded
+to $u$ variables, restriction and renaming give the exact identity
+\[
+ \rho_{n,d}(a)=\rho_{u,d}(b).
+\]
+For one direction restrict any original source outside $U$ to zero;
+for the other lift the local source to the original labels, ignoring
+the other variables.  Both operations preserve the low-weight care
+condition and do not increase the gate count.  Apply one complete
+core circuit, shared across every original support.  This proves
+the upper inequality in~\eqref{eq:shared-core}; restriction to any
+fixed $u$-variable support proves the lower one.  The core predicate
+is in NP on its complete coefficient input with $d$ in its header:
+the verifier checks all $L$ weight-at-most-$d$ inputs in time polynomial
+in $L$.  One fixed polynomial
+circuit family for it gives $J_d=L^{O(1)}$ under the collapse
+assumption.
+
+The scale must not be suppressed:
+\[
+ D=L^{(1+o(1))d/\log d}.
+\]
+Thus an unbounded $R_n/D$ is equivalent, along this parameter
+sequence, to an unbounded $J_d/D$, a substantially stronger demand
+than an unspecified superpolynomial lower bound in the core input
+length $L$.  Independent support choices cannot be charged as
+independent copies of the decoder.
+
+
+\section{An exact local chart that prevents additive sensitivity charges}
+\label{sec:chart}
+
+This section supplies a concrete limitation on attempts to promote local
+source changes to a lower bound for the full care set.  It concerns true
+source labels throughout.
+
+\begin{lemma}[Saturation and the first homogeneous layer]\label{lem:saturation}
+Suppose a trace on the weight-at-most-$d$ ball has $q$ essential originals
+and is realized by at most $q-1$ binary gates.  A trimmed witness is a
+read-once binary tree on precisely those $q$ originals.  After subtracting
+the output constant, the first nonzero homogeneous ANF layer of such a
+tree is a read-once sum/product polynomial on the variables occurring
+in that layer.  Its co-occurrence graph has no induced $P_4$.
+\end{lemma}
+\begin{proof}
+First, if variable $i$ occurs in a nonzero degree-at-most-$d$
+coefficient, its derivative has an inclusion-minimal supported monomial
+$T$, with $|T|\le d-1$.  At $1_T$ the derivative is one, so the two
+inputs differing at $i$ both lie in the information ball and have different
+trace values.  Every agreeing source must therefore use that original.
+
+If the output cone uses $r\ge q$ distinct raw inputs, $c$ live constants,
+and $g$ gates, connectedness requires at least $r+c+g-1$ edge occurrences,
+whereas binary fan-in permits at most $2g$.  Thus
+$g\ge r+c-1\ge q-1$.  Equality at $g\le q-1$ forces $r=q$, $c=0$
+and a tree, with no repeated-parent edge, extra original, or shared node.
+
+Normalize each subtree to vanish at zero, absorbing its output phase
+into the parent truth table.  A normalized binary gate is
+$aP+bQ+cPQ$, with disjoint child variable sets and
+$a,b,c\in\mathbb F_2$.  A nonconstant normalized child has positive
+minimum degree.  Its first surviving layer is therefore one child
+layer, their sum when their minimum degrees agree, or their product
+when the two linear coefficients vanish.  Disjoint supports prevent
+cancellation between these cases.  Induction proves the claim.
+Co-occurrence graphs are built by disjoint union at a sum and complete
+join at a product.  A disjoint union cannot create a connected induced $P_4$ across its
+parts.  A join cannot create one across its parts either, since its
+complement is a disjoint union and $P_4$ is self-complementary.
+Thus both operations preserve the absence of induced $P_4$; this is
+the elementary direction of the classical cograph characterization~\cite{CPS}.
+\end{proof}
+
+\begin{theorem}[True radius-two matching chart]\label{thm:chart}
+Let $d\ge5$, $n\ge d^2+1$, $p=d-1$, and $m=p(p-1)$.
+There is an affine embedding $\alpha:\{0,1\}^m\to\{0,1\}^D$
+whose radius-two image is contained in $W$, such that
+\[
+ \alpha(t)\in E\quad\Longleftrightarrow\quad
+ t_{ij}=t_{ji}\quad(1\le i<j\le p),\qquad |t|\le2.
+\]
+The minimum unrestricted $B_2$ circuit size correct on this chart is
+exactly $m-1$.  Each singleton edit has exact source cost $s+1$.
+\end{theorem}
+\begin{proof}
+Partition $q=d^2+1=s+1$ originals into a base of $d+1$ variables and
+blocks $A_i,B_i$ of sizes $a=\lfloor d/2\rfloor$ and $b=d-a$.
+Set
+\[
+ P=x_1\cdots x_{d-1}(x_d+x_{d+1}),\qquad
+ U_i=\prod_{x\in A_i}x,\quad V_i=\prod_{x\in B_i}x,
+\]
+\[
+ F_t=P+\sum_iU_iV_i+\sum_{i\ne j}t_{ij}U_iV_j.
+\]
+Let $\alpha(t)$ be its complete degree-at-most-$d$ coefficient vector.
+All displayed monomials are distinct and homogeneous of degree $d$.
+The baseline is a read-once sum/product tree on all $q$ originals and
+costs $q-1=s$.  The same holds for a reciprocal pair, using
+$(U_i+U_j)(V_i+V_j)$.  Every original remains essential, so these
+upper bounds are exact.  Radius-two containment in $W$ is immediate.
+
+For a nonreciprocal edit choose $t_{ij}=1,t_{ji}=0$.
+Representatives of $B_i,A_i,B_j,A_j$ induce precisely the path in that
+order in the co-occurrence graph.  Other terms neither create a
+within-side edge nor restore the absent reciprocal edge.  Agreement on
+the information ball forces all coefficients of degree at most $d$ to
+equal those of $F_t$, by the subset M\"obius identity.  The source's first
+nonzero homogeneous layer is therefore exactly $F_t$.  A source of
+$s=q-1$ gates would contradict Lemma~\ref{lem:saturation}.
+For a singleton, $U_i(V_i+V_j)+U_jV_j$ uses one additional gate, proving
+cost $s+1$.
+
+The classifier is the conjunction of $\binom p2$ XNOR gates, with
+$\binom p2-1$ conjunction gates: total $m-1$.
+All $m$ coordinates are essential in any completion because zero is
+positive and each unit vector is negative.  The connectivity bound
+therefore proves optimality even for arbitrary gate sharing.
+\end{proof}
+
+This chart occupies only $\Theta(d^2)=D^{o(1)}$ of the outer input
+coordinates.  Neither its optimum nor the number of source contexts
+can be summed across charts to obtain a lower bound on $C(W)$.
+
+\section{An unconditional lower bound on the full care set}
+\label{sec:critical-path-lower}
+
+The following application of the critical-path method complements the
+conditional upper bound.  The circuit argument is the method of
+\cite[Lemmas~4.7--4.8 and~4.10]{CLY2022}; the task-specific ingredient
+is a family of genuine source-complexity witnesses inside $W$.
+
+\begin{theorem}\label{thm:critical-path-lower}
+Let $d\ge3$, $s\ge3d-1$, and $n\ge s+1+2d$, and define
+$E=\{a:\rho_{n,d}(a)\le s\}$ and
+$W=E+\operatorname{Ball}_D(2)$ with these parameters.  Put
+$T_d=\binom nd$.  Every unrestricted $B_2$ circuit correct on $W$
+has at least
+\[
+ D+T_d-3
+\]
+gates.  The same conclusion follows from a deterministically printable
+list of at most $S_0=8\binom{T_d}{2}+2(D-1)$ labeled points of $W$.
+Consequently it also holds for the maximum size of a distribution of
+circuits having two-sided pointwise error strictly less than $1/S_0$
+on $W$.
+\end{theorem}
+
+\begin{proof}
+Write $x_A=\prod_{i\in A}x_i$.  On any $v\ge d$ originals the
+degree-$d$ star
+\[
+ Q_v=x_1\cdots x_{d-1}(x_d+\cdots+x_v)
+\]
+is read-once, uses every original, and has exactly $v-1$ gates.
+Every variable occurring in a degree-at-most-$d$ ANF is essential
+on $I_{n,d}$: otherwise its Boolean derivative would vanish on the
+weight-at-most-$(d-1)$ ball, and M\"obius inversion would make all
+coefficients containing that variable zero.  The connectedness bound
+therefore gives a matching lower bound for $Q_v$.
+
+For any distinct degree-$d$ supports $S,T$, place a star $Q_{s+1}$
+on originals disjoint from $S\cup T$.  The traces
+$Q_{s+1}+a x_S+b x_T$, for $(a,b)=00,10,01,11$, have membership
+labels $(1,0,0,0)$: every nonzero edit makes more than $s+1$
+originals essential.  This is a NOR section, entirely in $W$.
+The same construction with an arbitrary nonempty $U$, $|U|\le d$,
+proves essentiality of each of the $D-1$ nonconstant coefficient
+inputs using two points of $W$ whose constant coefficient is zero.
+
+For an XNOR section, put $v=s+1-2d\ge d$ and take $Q_v$ on
+fresh originals outside a $2d$-variable gadget.  If
+$R=S\cap T\ne\varnothing$, write $A=S\setminus T$,
+$B=T\setminus S$, and choose a fresh group $F$ of size $|R|$.
+Use
+\[
+ P_{ab}=x_F(x_A+x_B)+a x_Rx_A+b x_Rx_B.
+\]
+The $00$ gadget is read-once on $2d-|R|$ originals, and
+$P_{11}=(x_F+x_R)(x_A+x_B)$ is read-once on $2d$.
+If $S\cap T=\varnothing$, split $S=A\mathbin{\dot\cup}C$,
+$T=B\mathbin{\dot\cup}F$ into nonempty groups with
+$|A|=|F|$ and $|B|=|C|$, and use
+\[
+ P_{ab}=x_Ax_B+x_Cx_F+a x_Ax_C+b x_Bx_F.
+\]
+Here $P_{00}$ is read-once and
+$P_{11}=(x_A+x_F)(x_B+x_C)$ is read-once, both on $2d$ originals.
+Thus $Q_v+P_{00}$ and $Q_v+P_{11}$ cost at most $s$.
+
+Each off-diagonal trace is homogeneous of degree $d$, has exactly
+$s+1$ essential originals, and has an induced $P_4$ in its
+co-occurrence graph: representatives of $B,F,A,R$ give the path
+for the overlapping $10$ case, and representatives of $B,A,C,F$
+give it for the disjoint $10$ case; the $01$ cases are symmetric.
+Lemma~\ref{lem:saturation} excludes a source of at most $s$ gates,
+including arbitrary higher-degree completions outside $I_{n,d}$.
+The costs are exactly $s+1$: factoring the three-term gadget as
+$x_F(x_A+x_B)+x_Rx_A$ or
+$x_A(x_B+x_C)+x_Cx_F$, respectively, uses $2d$ gates with the
+repeated group product shared; adding $Q_v$ costs another $v$.
+We have therefore obtained labels $(1,0,0,1)$.
+All four points differ from the YES $00$ anchor only at $S,T$,
+so all lie in $W$.  The hypothesis on $n$ supplies all fresh groups.
+
+Now fix the constant coefficient to zero in a separator and trim
+its output cone.  Follow a coefficient input's unique outgoing wire
+until the first vertex of outdegree different from one; count wire
+occurrences, including repeated parents.  If the critical paths of
+two top-degree inputs first meet at a gate $G$, every restriction
+$\rho$ of the other inputs has the form
+\[
+ C\mathord{\upharpoonright}\rho(a,b)
+ =\chi_\rho\bigl(G(\phi_\rho(a),\psi_\rho(b))\bigr)
+\]
+for unary Boolean functions $\phi_\rho,\psi_\rho,\chi_\rho$.
+When both inputs remain essential these unary maps are bijections.
+Input and output complements preserve the two distinct classes
+XOR/XNOR and signed AND/OR.  The XNOR and NOR sections just proved
+therefore force all $T_d$ selected critical paths to be disjoint.
+
+Let the trimmed circuit have $m$ gates, $N=D-1$ raw coefficient
+inputs, $c\ge0$ constant vertices, and $e\le2m$ wire occurrences.
+Every non-output vertex has positive outdegree, and
+\[
+ \sum_{z\ne\mathrm{out}}(\deg^+(z)-1)
+ =e-(m+N+c-1)\le m-N+1.
+\]
+The selected paths have distinct endpoints; at most one is the
+output, so at least $T_d-1$ are distinct vertices of outdegree
+at least two.  Hence $m\ge N+T_d-2=D+T_d-3$.
+This counts an arbitrary shared DAG, not its formula unfolding.
+
+Collect the eight section points for every unordered top pair and
+the two essentiality points for every nonconstant coordinate.
+Choose fresh originals lexicographically and remove duplicate words.
+This gives the stated list, printable in polynomial time in $D$.
+A distribution with pointwise error below $1/S_0$ has expected
+number of errors on this list below one, so one circuit in its
+support is correct everywhere on the list and obeys the lower bound.
+\end{proof}
+
+For $d=\lceil\log n\rceil$ and $s=d^2$ the hypotheses hold
+eventually, and the bound is $2D-O(dD/n)$, strictly below $2D$.
+It proves no positive surplus.  The proof is developed in
+\texttt{research-state.txt}, entry 258, Sections 1--8; the stronger
+reported $2D-4$ branch is not used here.
+
+\section{A shared-DAG rank comparison and its atomic obstruction}
+\label{sec:rank}
+
+The following quantitative variant is related to Hrube\v{s}'s
+linear-separation characterization~\cite[Theorems 2.3 and 2.5]{Hrubes}.
+Its purpose is to keep the gate basis, depth dependence, and partial
+domain explicit; the general circuit-to-rank approach is established
+prior work.  In this section matrices and factorizations are over the
+real numbers: $\operatorname{rank}_+(X)$ is the least $r$ such that
+$X=AB$ for entrywise nonnegative real matrices $A,B$ with inner
+dimension $r$.  The source ANFs themselves remain over $\mathbb F_2$.
+
+\begin{proposition}[Four features per arbitrary binary gate]\label{prop:rank}
+Let disjoint $U,V\subseteq\{0,1\}^N$ be separated by a $g$-gate
+$B_2$ circuit of depth $h$.  For $0<\varepsilon\le2^{-h}$,
+\[
+ \operatorname{rank}_+\bigl(\operatorname{Ham}(u,v)-\varepsilon\bigr)_{U,V}
+ \le2N+4g.
+\]
+\end{proposition}
+\begin{proof}
+For a gate $z=\phi(p,q)$ and anchor $(a,b)\in\{0,1\}^2$, define the
+column feature
+\[
+ s_{\phi,a,b}(v)=[p(v)\ne a]+[q(v)\ne b]
+                    -[z(v)\ne\phi(a,b)].
+\]
+It is nonnegative: an output change requires a parent change.
+For a fixed rejecting input $u$, let $e_w(v)=[w(u)\ne w(v)]$.
+Then $e_z=e_p+e_q-s_{\phi,p(u),q(u)}$.
+Propagate a unit load from the output backwards through the original
+DAG, adding the load to both parent occurrences, including repeated
+parents.  If $P_i$ is the resulting load on raw input $i$ and
+$\Lambda_k$ is the load at gate $k$, the exact identity is
+\[
+ 1=e_{\rm out}(v)=\sum_iP_i[u_i\ne v_i]
+   -\sum_k\Lambda_k s_{\phi_k,p_k(u),q_k(u)}(v),\quad v\in V.
+\]
+Depth $h$ implies $P_i\le2^h$, since there are at most $2^h$ leaves in
+the unfolded binary tree.  Subtract $\varepsilon$ times this identity
+from Hamming distance.  All coefficients are nonnegative and the
+available column features are $v_i,1-v_i$ and the four slacks of each
+gate.  They give a nonnegative factorization of width $2N+4g$.
+Only the identity was unfolded; gates themselves were not replicated.
+\end{proof}
+
+For XOR, the four-by-four slack matrix indexed by its anchor and actual
+parent assignments is twice a permutation matrix: slack is two exactly
+on complementary parent pairs.  Its rank is four.  Thus four is optimal
+for this independent per-gate feature construction, though not a claim
+that a global factorization cannot share features more efficiently.
+
+Take $U=W\setminus E$, $V=E$, and $\varepsilon=2^{-3D}$.  By the main
+conditional upper, for any fixed $0<c<2/3$ a bound
+\[
+ \operatorname{rank}_+\bigl(\operatorname{Ham}-2^{-3D}\bigr)_{U,V}
+       >10D+5D/n^c
+\]
+on infinitely many $n$ would imply $\mathrm{NP}\not\subseteq
+\mathrm{P/poly}$.  Indeed a circuit of at most $2D+D/n^c<3D$ gates
+would contradict Proposition~\ref{prop:rank}.  This rank lower bound
+is not proved here.
+
+For a nonnegative matrix $X$, define
+\begin{gather*}
+ \mathcal A_X=\{R:0\le R\le X,\ \operatorname{rank}R\le1\},\\
+ \tau_+(X)=\inf\left\{\sum_i t_i:
+ X=\sum_i t_iR_i,\ t_i\ge0,\ R_i\in\mathcal A_X\right\}.
+\end{gather*}
+Every signed linear functional $\ell$ satisfying $\ell(R)\le1$ on
+$\mathcal A_X$ gives $\ell(X)\le\tau_+(X)$.
+
+\begin{proposition}[All signed single-atom tests have a small ceiling]
+For arbitrary disjoint $U,V\subseteq\{0,1\}^N$, write
+$X_{u,v}=\operatorname{Ham}(u,v)-\varepsilon$ with $0<\varepsilon<1$.
+The self-scaled atomic relaxation of nonnegative rank satisfies
+\[
+ \tau_+(X)\le2N+\varepsilon\min(|U|,|V|).\tag{AC}
+\]
+This also bounds every signed linear-functional certificate formed by
+testing rank-one nonnegative matrices entrywise bounded by $X$.
+\end{proposition}
+\begin{proof}
+Use the $2N$ coordinate-cut matrices $R_j$ whose sum is ordinary
+Hamming distance $H$.  Each $(1-\varepsilon)R_j$ is an admissible
+rank-one atom bounded by $X$.  Because $U$ and $V$ are disjoint,
+$H-J\ge0$.  Its individual rows $S^u$ are admissible rank-at-most-one
+atoms as well, since $H-1\le H-\varepsilon$.  Thus
+\[
+ X=\sum_{j=1}^{2N}(1-\varepsilon)R_j
+                    +\varepsilon\sum_{u\in U}S^u
+\]
+is an atomic conic representation of total weight $2N+\varepsilon|U|$;
+use columns for the other bound.  Applying any signed functional to
+the representation proves the dual statement directly.  This is the
+self-scaled relaxation of Fawzi--Parrilo~\cite{FP}, not exact factor count.
+\end{proof}
+
+At $N=D$ and $\varepsilon=2^{-3D}$, (AC) is at most $2D+2^{-2D}$.
+Consequently allowing signs in such a test does not reach the proposed
+$10D$ threshold.  The historical suggestion to repair unsigned tests
+merely by allowing signed ones was already contradicted by entry 37
+and was explicitly withdrawn in the last handoff.  This is a barrier
+to that relaxation, not an upper bound on exact nonnegative rank.
+
+\section{Verification, provenance, and the exact boundary}\label{sec:provenance}
+
+The accompanying standard-library Python program
+\texttt{source\_membership\_checks.py} contains three recovered original checkers (entries 258/259 and
+handoff Section 0), together with explicitly marked reconstructed controls.
+The original entry-259 checker passes all 98,304 words/capacities of
+length at most 12 (389,118 active outputs).  The original chart code
+checks $d=5,6,7,8$, including all cared points and the explicit source
+circuits.  The reconstructed gate test checks all 256 truth-table,
+anchor, and input combinations; its 300 shared-DAG controls check
+8,971 rejecting/accepting pairs with repeated parents and constants.
+An exact rational disjoint-cycle calculation also refutes the erroneous
+collision estimate missing the component factor.  The recovered entry-258
+code enumerates all 2,680 read-once Boolean functions on four variables,
+checks 230 full-support minimum layers, rules out every read-once
+completion of the four-variable $P_4$ trace, and passes 24 pair-gadget
+cases at degrees two and three.  These computations
+do not implement asymptotic seed search or prove a gate lower bound.
+
+{\small
+\par\noindent\textbf{Original global-source implication.} Elementary use of coNP circuit families and circuit satisfiability;
+Proposition~\ref{prop:original} proves the fixed-exponent composition.
+
+\par\noindent\textbf{Full-care near-$2D$ lower bound.} Chen--Li--Yang, Lemmas 4.7--4.8 and 4.10~\cite{CLY2022};
+source witnesses and shared-DAG count proved in
+Theorem~\ref{thm:critical-path-lower}.
+
+\par\noindent\textbf{Sparse compaction and exact core.} Holmgren--Rothblum, Main Theorem~\cite{HR2024}
+
+\par\noindent\textbf{Locally evaluable sparse fingerprints.} Chen--Li--Yang, Construction 2 and Lemma 3.3~\cite{CLY2022}; Morgenstern, Theorem 4.13(b)~\cite{Morgenstern1991}; Kaplan--Naor--Reingold, Theorem 5.9~\cite{KNR}
+
+\par\noindent\textbf{Endpoint collision correction.} Same graph/permutation results; corrected component count proved here
+
+\par\noindent\textbf{True-label matching chart.} Cograph union/join characterization~\cite{CPS}; elementary essential-input bound
+
+\par\noindent\textbf{Explicit shared-DAG slack bound.} Hrube\v{s}, Theorems 2.3 and 2.5~\cite{Hrubes}
+
+\par\noindent\textbf{Signed atomic ceiling.} Fawzi--Parrilo's self-scaled relaxation~\cite{FP}
+
+}
+
+\paragraph{Unavailable branch proofs.}
+Handoff 0B.A reports $C(W)\ge2D-4$ from a parallel branch but explicitly
+does not contain that branch's full certificate.  Handoff 0C.30 likewise
+records a claimed one-fork recognizer without its complete independently
+audited proof.  Neither is used as a theorem here.  The earlier entry-258 certificate is independently proved in
+Theorem~\ref{thm:critical-path-lower}.  It gives $D+\binom nd-3$,
+not a positive surplus.
+
+\paragraph{What is and is not a contribution.}
+The hash-image architecture and its magnification principle are not new:
+they are applications of the cited hashing literature.  The specific
+quantitative specialization to bounded-source ANF traces, the fully paid
+exact-image decoder, and the endpoint graph calculation are the focused
+result reconstructed here.  The local chart and rank limitations state
+why certain proposed lower-bound arguments do not follow from that result.
+No exhaustive priority claim is made.  In particular, an injective linear
+encoding is not a membership algorithm, a hard decoder need not lower-bound
+all separators, and no unrestricted circuit surplus or resolution of
+standard $\mathrm P$ versus $\mathrm{NP}$ is established.
+
+More quantitatively, Chen--Li--Yang's Theorem 3.9 gives overhead
+$O(D\ell/\log^2D)$; choosing $\ell=\Theta(d^3)$ to separate all pairs
+in $W$ gives $O(D/d)$.  Their Theorem 3.4 has first-stage shrinkage
+$\log^\beta D$ for a fixed $\beta\in(0,2]$.  The fixed-parameter
+variants in Fan--Li--Yang's Lemmas 6.1 and 6.9 also do not state the
+present $\exp(\Theta(d))$ first-stage shrinkage.
+
+The difference is in the collision argument, not just the final
+composition.  For a Morgenstern degree $q=n^\alpha$, girth is
+$(4/(3\alpha)+o(1))d$.  An exposure argument leaving fewer than half
+that many edges unexposed has leading exponent at most
+$(2/(3\alpha)+o(1))d^3$.  In contrast, the weight-sensitive even-edge
+count proved here has exponent $(4/(3\alpha)+o(1))d^3$ and reaches
+$\alpha=2/3$ with the stated lower-order correction.  Composing further
+linear layers cannot undo a first-layer collision.  These additional
+steps support the precise quantitative specialization, without
+certifying priority over all literature.  The multiselection extractor
+remains an explicit corollary of \cite{HR2024}.
+
+\section*{AI assistance}
+This manuscript was reconstructed and developed with OpenAI ChatGPT from
+a private AI-assisted research record.  AI assistance included source
+recovery, mathematical derivation, independent adversarial checks by
+separate assistants, literature comparison, and exact executable controls.
+Those checks are not formal verification or external peer review.
+Only the two email addresses in the byline identify the authors; no
+affiliation or external endorsement is asserted.
+
+\begin{thebibliography}{99}
+\bibitem{CLY2022}
+L. Chen, J. Li, and T. Yang,
+\emph{Extremely Efficient Constructions of Hash Functions, with Applications
+to Hardness Magnification and PRFs}, CCC 2022, LIPIcs \textbf{234},
+23:1--23:37.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2022.23}{doi:10.4230/LIPIcs.CCC.2022.23}.
+Theorem 2.8, Construction 2, Lemmas 3.1--3.3, Theorems 4.1/4.3, Appendix A.
+\url{https://drops.dagstuhl.de/storage/00lipics/lipics-vol234-ccc2022/LIPIcs.CCC.2022.23/LIPIcs.CCC.2022.23.pdf}.
+
+\bibitem{FLY2022}
+Z. Fan, J. Li, and T. Yang,
+\emph{The Exact Complexity of Pseudorandom Functions and the Black-Box
+Natural Proof Barrier for Bootstrapping Results in Computational Complexity},
+ECCC TR21-125, revision 1, 12 June 2022; STOC 2022.
+Section 5.4, especially Lemma 5.9 and Theorem 5.12.
+\url{https://eccc.weizmann.ac.il/report/2021/125/revision/1/download/}.
+
+\bibitem{Morgenstern1991}
+M. Morgenstern,
+\emph{Existence and Explicit Constructions of $q+1$ Regular Ramanujan
+Graphs for Every Prime Power $q$}, UBC Technical Report TR-91-11 (1991),
+Theorem 4.13(b).
+\url{https://www.cs.ubc.ca/sites/default/files/tr/1991/TR-91-11.pdf}.
+Journal version: Journal of Combinatorial Theory, Series B
+\textbf{62}(1) (1994), 44--62,
+\href{https://doi.org/10.1006/jctb.1994.1054}{doi:10.1006/jctb.1994.1054}.
+
+\bibitem{KNR}
+E. Kaplan, M. Naor, and O. Reingold,
+\emph{Derandomized Constructions of $k$-Wise (Almost) Independent
+Permutations}, Algorithmica \textbf{55}(1) (2009), 113--133.
+Theorem 5.9 in the inspected author-hosted full version:
+\url{https://omereingold.wordpress.com/wp-content/uploads/2014/10/kwise.pdf}.
+
+\bibitem{HR2024}
+J. Holmgren and R. Rothblum,
+\emph{Linear-Size Boolean Circuits for Multiselection}, CCC 2024,
+LIPIcs \textbf{300}, 11:1--11:20.
+\href{https://doi.org/10.4230/LIPIcs.CCC.2024.11}{doi:10.4230/LIPIcs.CCC.2024.11}.
+Main Theorem; Sections 6--7 for ordered outputs and repeated indices.
+\url{https://drops.dagstuhl.de/storage/00lipics/lipics-vol300-ccc2024/LIPIcs.CCC.2024.11/LIPIcs.CCC.2024.11.pdf}.
+
+\bibitem{CPS}
+D. G. Corneil, H. Lerchs, and L. Stewart Burlingham,
+\emph{Complement Reducible Graphs}, Discrete Applied Mathematics
+\textbf{3}(3) (1981), 163--174.
+\href{https://doi.org/10.1016/0166-218X(81)90013-5}{doi:10.1016/0166-218X(81)90013-5}.
+The publisher abstract was accessible; the full publisher text returned
+an access error.  Only preservation of $P_4$-freeness under union and join
+is needed here, and it is proved directly in Section~\ref{sec:chart}.
+
+\bibitem{Hrubes}
+P. Hrube\v{s},
+\emph{On $\varepsilon$-Sensitive Monotone Computations},
+Computational Complexity \textbf{29}, article 6 (2020),
+Theorems 2.3 and 2.5.
+\href{https://doi.org/10.1007/s00037-020-00196-6}{doi:10.1007/s00037-020-00196-6}.
+\url{https://users.math.cas.cz/~hrubes/PDFs/Epsilon.pdf}.
+
+\bibitem{FP}
+H. Fawzi and P. A. Parrilo,
+\emph{Self-Scaled Bounds for Atomic Cone Ranks: Applications to
+Nonnegative Rank and cp-Rank}, Mathematical Programming
+\textbf{158} (2016), 417--465.
+\url{https://arxiv.org/abs/1404.3240}.
+The self-scaled atomic gauge and its signed dual are the comparison
+for the relaxation considered here.
+\end{thebibliography}
+\end{document}

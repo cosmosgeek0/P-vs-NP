@@ -1,0 +1,690 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\calG}{\mathcal G}
+\title{Constrained rank-one descent in binary Gram lifts of quartic forms}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026}
+\hypersetup{pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in}}
+\renewcommand{\ttdefault}{\rmdefault}
+\begin{document}
+\maketitle
+\begin{abstract}
+A quartic alternating form over $\mathbb F_2$ can be represented as a sum
+of divided squares of two-forms.  The minimum length is a minimum binary
+Gram length over an explicitly described affine space of symmetric
+matrices.  We study the restricted local moves that add $uu^\top$ with
+$u$ decomposable, thereby preserving the quartic.  We give an explicit
+family with optimum one for which every sequence of such moves that
+never increases Gram length remains at length $\Theta(n^2)$; a temporary
+increase by one escapes these particular examples.  We also prove that
+deciding whether one strict improving move exists is $\NP$-complete,
+even for nonalternating matrices of positive even rank.  The hardness
+persists when a short representation of the same quartic and a
+quadratic-size ordinary Boolean circuit for it are supplied.  A
+polynomial-time common-factor criterion supplies a complementary class
+of coordinated rank drops.  These are results about constrained
+representation search.  They give no unrestricted Boolean circuit
+lower bound and do not resolve P versus NP.
+\end{abstract}
+
+\section{Question, scope, and relation to prior work}
+
+Let $V=\F^n$, with a fixed ordered basis $x_1,\ldots,x_n$, and put
+$m=\binom n2$.  A two-form $q\in\bigwedge^2 V$ is identified with its
+$m$-bit coefficient column $(q_{ij})_{i<j}$.  Define its divided square by
+\begin{equation}\label{eq:gamma}
+ \gamma_2(q)_{ijkl}
+ =q_{ij}q_{kl}+q_{ik}q_{jl}+q_{il}q_{jk},\qquad i<j<k<l.
+\end{equation}
+This is not the ordinary square of a quadratic polynomial.  For
+$F\in\bigwedge^4 V$, write $\sigma_4(F)$ for the smallest $p$ such that
+$F=\sum_{a=1}^p\gamma_2(q_a)$, allowing $p=0$ when $F=0$.
+
+For a symmetric $m\times m$ matrix $C$ define
+\begin{equation}\label{eq:tau}
+ \tau(C)_{ijkl}=C_{ij,kl}+C_{ik,jl}+C_{il,jk}.
+\end{equation}
+The diagonal entries of $C$ are included in the input, although $\tau$
+ignores them.  Define the binary Gram length
+\begin{equation}\label{eq:g}
+ g(C)=\min\{p:C=\sum_{a=1}^p q_aq_a^\top\}.
+\end{equation}
+All matrices and linear spaces in this manuscript are explicitly
+represented over $\F$.  Complexity statements use ordinary bit
+complexity.  The matrix input has $\Theta(n^4)$ bits.
+
+The fixed-matrix problem in \eqref{eq:g} is classical: Lempel's
+factorization theorem computes $g(C)$ and a minimum factorization by
+binary linear algebra~\cite{Lempel}.  The unrestricted question
+$\min_{\tau(C)=F}g(C)$ also permits changing the lift $C$.  We consider
+one particularly natural move family,
+\begin{equation}\label{eq:move}
+ C\longmapsto C+uu^\top,\qquad \gamma_2(u)=0.
+\end{equation}
+Every move preserves $\tau(C)$.  The relevant distinction is between
+factoring a fixed matrix, choosing a globally good lift, and deciding
+whether a prescribed starting lift has a strict improving move.
+
+The closest complexity comparison is the equivalence between homogeneous
+quadratic feasibility and rank-one matrix search in a linear subspace,
+proved by Bl\"aser, Ikenmeyer, Lysikov, Pandey, and Schreyer
+\cite[Theorem~8.7 and Corollary~8.8]{BIKPS}.  Their theorem is not a
+statement about a prescribed binary Gram matrix, the moves
+\eqref{eq:move}, or the strict objective $g(C+uu^\top)<g(C)$.
+Section~\ref{sec:hardness} supplies that conversion explicitly.  We do not
+claim a new fixed-matrix factorization theorem or a new general principle
+that quadratic feasibility can be encoded by rank-one conditions.
+
+The results here were recovered from private notebook entries 182--185;
+the comparison is given in Appendix~\ref{sec:provenance}.  Their
+independent mathematical question is constrained binary Gram descent.
+No small-source normalization theorem, generic minimum-rank algorithm,
+or lower bound against arbitrary Boolean DAGs is a consequence.
+
+\section{The Gram formulation and its full move space}
+
+\begin{lemma}[Classical binary Gram length]\label{lem:lempel}
+For a symmetric binary matrix $C$,
+\[
+ g(C)=
+ \begin{cases}
+  0,&C=0,\\
+  \rk C,&\diag C\ne0,\\
+  \rk C+1,&C\ne0\text{ and }\diag C=0.
+ \end{cases}
+\]
+The minimum factorization is computable in polynomial time.
+\end{lemma}
+\begin{proof}
+We include a proof to fix the zero and alternating conventions.
+Remove the radical by congruence.  A nonsingular alternating form has
+even rank $r$ and is congruent to a sum of hyperbolic planes
+$H=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$.
+A nonsingular nonalternating symmetric form over $\F$ is congruent to
+$I_r$: split off unit lines, and absorb each remaining hyperbolic plane
+using $I_1\oplus H\cong I_3$.  For the latter identity an orthonormal
+basis is $(1,1,0),(1,0,1),(1,1,1)$.  Congruence elimination is polynomial
+time and gives a Gram factor with $r$ columns in the nonalternating case.
+Rank gives the matching lower bound.
+
+For a nonzero alternating form of rank $r$, the even-weight hyperplane
+of $\F^{r+1}$ is nonsingular alternating: its orthogonal complement is
+the all-one vector, which has odd weight since $r$ is even.  It therefore
+realizes every nonsingular alternating $r$-space and yields a Gram
+factor with $r+1$ columns.  A factor with only $r$ columns is impossible.
+Indeed its rows would all have even weight, while rank $r$ would require
+them to span $\F^r$.  The zero matrix has the empty factorization.
+This is the fixed-matrix result of Lempel~\cite{Lempel}.
+\end{proof}
+
+\begin{lemma}\label{lem:plucker}
+A nonzero two-form $u$ satisfies $\gamma_2(u)=0$ if and only if it is
+decomposable, that is, $u=a\wedge b$ for independent $a,b\in V$.
+Also,
+\[
+ \gamma_2(u+v)=\gamma_2(u)+\gamma_2(v)+u\wedge v.
+\]
+\end{lemma}
+\begin{proof}
+The displayed polarization identity follows coefficientwise from
+\eqref{eq:gamma}; the same formula gives $\gamma_2(a\wedge b)=0$.
+An alternating-matrix normal form writes any two-form as
+$\sum_{i=1}^t a_i\wedge b_i$, where the displayed $2t$ vectors are
+independent.  Polarization gives its divided square as
+$\sum_{i<j}a_i\wedge b_i\wedge a_j\wedge b_j$.  In a basis extending
+these vectors this is nonzero exactly when $t\ge2$.  The argument also
+establishes the invariance of \eqref{eq:gamma} under a change of basis.
+\end{proof}
+
+\begin{proposition}\label{prop:gram-fiber}
+For every quartic form $F$,
+\begin{equation}\label{eq:minimum-fiber}
+ \sigma_4(F)=\min\{g(C):C=C^\top,\ \tau(C)=F\}.
+\end{equation}
+The map $\tau$ is surjective, and its kernel has dimension
+\begin{equation}\label{eq:kernel-dim}
+ \binom n2+3\binom n3+2\binom n4
+ =\frac{n^2(n^2-1)}{12}.
+\end{equation}
+It has a basis of rank-one matrices $uu^\top$ with $u$ decomposable.
+\end{proposition}
+\begin{proof}
+The identity $\tau(qq^\top)=\gamma_2(q)$ proves both inequalities in
+\eqref{eq:minimum-fiber}, using a minimum Gram factorization for the
+reverse inequality.  To realize a single quartic coordinate, set one
+disjoint-pair entry of $C$ and its symmetric mate to one.  Different
+quartic coordinates constrain disjoint triples of matrix entries, so
+surjectivity and the dimension count follow.
+
+An explicit rank-one kernel basis is obtained from the following forms:
+\begin{align*}
+ &x_i\wedge x_j &&(i<j),\\
+ &x_i\wedge(x_j+x_k) &&(i,j,k\text{ distinct},\ j<k),\\
+ &(x_i+x_l)\wedge(x_j+x_k),\quad
+   (x_i+x_k)\wedge(x_j+x_l) &&(i<j<k<l).
+\end{align*}
+All have zero divided square by Lemma~\ref{lem:plucker}.  On a fixed
+quartet, the last two outer products have disjoint-pair coordinates
+$(1,1,0)$ and $(1,0,1)$; no other quartet contributes to these entries.
+After their coefficients in a possible linear dependence vanish, the
+second family is isolated by its overlapping-pair entry.  The first
+family is then isolated by its diagonal entry.  Thus the matrices are
+independent.  Their number is \eqref{eq:kernel-dim}, so they form a basis.
+\end{proof}
+
+Consequently any two lifts of the same quartic are connected by at most
+$\dim\ker\tau$ moves \eqref{eq:move}, with no monotonicity condition.
+This says nothing about the maximum Gram length along that path.
+
+\section{A quadratic trap for every nonincreasing descent}
+
+\begin{lemma}\label{lem:outside}
+If $C$ is symmetric and $u\notin\col(C)$, then
+$\rk(C+uu^\top)=\rk(C)+1$.  If $C$ is nonalternating, so is
+$C+uu^\top$; hence $g(C+uu^\top)=g(C)+1$.
+\end{lemma}
+\begin{proof}
+By congruence put $C$ into a nonsingular block $A$ followed by zeros,
+and make the radical part of $u$ the first new coordinate.  The relevant
+block of the update is
+$\left(\begin{smallmatrix}A+aa^\top&a\\a^\top&1\end{smallmatrix}\right)$,
+congruent to $A\oplus[1]$.  Moreover $\diag(C)\in\col(C)$: for every
+$v\in\ker C$,
+$v^\top\diag(C)=v^\top C v=0$.  Thus
+$\diag(C+uu^\top)=\diag(C)+u$ cannot be zero.  Apply
+Lemma~\ref{lem:lempel}.
+\end{proof}
+
+\begin{theorem}\label{thm:trap}
+For every integer $s\ge1$ there is a symmetric matrix $C_s$ on the
+quadratic features of $n=4s+4$ original variables such that
+\[
+ g(C_s)=1+2s^2,\qquad
+ \sigma_4(\tau(C_s))=1.
+\]
+Every sequence of moves \eqref{eq:move} starting at $C_s$ with
+nonincreasing Gram length stays at length $1+2s^2$, even when arbitrary
+neutral moves are allowed.  Nevertheless an explicit sequence reaches
+length one while never exceeding the initial length by more than one.
+The target quartic itself has an ordinary three-gate Boolean circuit.
+\end{theorem}
+\begin{proof}
+Use variables $z_1,\ldots,z_4$, $x_{a,0},x_{a,1}$ and
+$y_{b,0},y_{b,1}$ for $1\le a,b\le s$.  Define
+\begin{align*}
+ q_*&=z_1\wedge z_2+z_3\wedge z_4,\\
+ q_{ab,0}&=x_{a,0}\wedge y_{b,0}+x_{a,1}\wedge y_{b,1},\\
+ q_{ab,1}&=x_{a,0}\wedge y_{b,1}+x_{a,1}\wedge y_{b,0}.
+\end{align*}
+Let $P$ have these $r=1+2s^2$ columns and set $C_s=PP^\top$.
+Their coefficient supports are pairwise disjoint, so $P$ has full
+column rank.  Consequently $C_s$ has rank $r$ and nonzero diagonal.
+The two forms in each cell have the same divided square, so
+\[
+ \tau(C_s)=z_1\wedge z_2\wedge z_3\wedge z_4\ne0.
+\]
+It has divided-square length one and is the Boolean monomial
+$z_1z_2z_3z_4$.
+
+Put $W=\col P$.  We claim that every decomposable $u\in W$, written
+$u=Pd$, has
+\begin{equation}\label{eq:D}
+ d\in D=\{(0;d_{11},d_{11},\ldots,d_{ss},d_{ss})\}.
+\end{equation}
+A nonzero coefficient on $q_*$ already creates a rank-four alternating
+block, which is impossible for a decomposable form.  On the remaining
+variables the alternating matrix is bipartite, with $x$-by-$y$ blocks
+$\left(\begin{smallmatrix}\alpha_{ab}&\beta_{ab}\\
+\beta_{ab}&\alpha_{ab}\end{smallmatrix}\right)$.  Its rank is twice the
+rank of the rectangle.  Rank two of the alternating form therefore
+forces rectangle rank one.  Each displayed minor then gives
+$\alpha_{ab}+\beta_{ab}=0$, proving \eqref{eq:D}.
+Not every vector of $D$ needs to be decomposable.
+
+The space $D$ is totally isotropic for the binary dot product.
+Initially a nonincreasing move must have $u\in W$ by
+Lemma~\ref{lem:outside}.  After any sequence of such moves, inductively
+the matrix is
+\[
+ C=P(I+K)P^\top,\qquad K=\sum_j d_jd_j^\top,\quad d_j\in D.
+\]
+Total isotropy implies $K^2=0$, so $I+K$ is invertible.  Thus
+$\col C=W$ and $\rk C=r$.  The untouched $q_*$ block ensures a nonzero
+diagonal.  At the next step Lemma~\ref{lem:outside} again prohibits an
+outside-column-space move, while every allowed inside move has its
+coordinate vector in $D$.  Induction proves the claimed trap, with no
+bound on the number of neutral moves.
+
+For the escape, abbreviate the four cell features as
+$a=x_0\wedge y_0$, $b=x_0\wedge y_1$, $c=x_1\wedge y_0$,
+$d=x_1\wedge y_1$.  Direct expansion gives
+\begin{align*}
+ &(a+d)(a+d)^\top+(b+c)(b+c)^\top\\
+ &\quad=(a+b+c+d)(a+b+c+d)^\top
+ +(a+b)(a+b)^\top+(c+d)(c+d)^\top\\
+ &\qquad\quad +(a+c)(a+c)^\top+(b+d)(b+d)^\top.
+\end{align*}
+All five vectors on the right are decomposable.  Adding their outer
+products in the displayed order changes the cell ranks as
+$2,2,3,2,1,0$.  The separate $q_*$ block keeps the entire matrix
+nonalternating, so the global Gram lengths are
+$r,r,r+1,r,r-1,r-2$.  Removing cells successively reaches length one
+with global peak at most the initial $r+1$.
+\end{proof}
+
+This is a failure of the specified descent rule from arbitrary starting
+lifts.  It is not a lower bound for finding some short lift.  The target
+in Theorem~\ref{thm:trap} is deliberately trivial, and direct cancellation
+of equal quartic contributions already supplies its short representation.
+
+\section{The strict-move problem}\label{sec:hardness}
+
+\begin{definition}
+\textnormal{Strict Gram Move} takes an explicitly given symmetric binary
+matrix $C$ indexed by the pairs of $n$ coordinates, and asks whether
+there is a nonzero two-form $u$ such that
+\[
+ \gamma_2(u)=0\quad\text{and}\quad g(C+uu^\top)<g(C).
+\]
+\end{definition}
+
+\begin{theorem}\label{thm:npcomplete}
+\textnormal{\textnormal{Strict Gram Move}} is $\NP$-complete, including the restriction
+to nonalternating matrices of positive even rank.
+\end{theorem}
+\begin{proof}
+Membership in $\NP$ follows by guessing the $\binom n2$ bits of $u$
+and checking its divided square, the matrix ranks, and the diagonal
+conditions in Lemma~\ref{lem:lempel}.
+
+For hardness start from an ordinary Boolean circuit.  Circuit
+satisfiability is $\NP$-complete: the standard SAT problem of
+Cook's theorem~\cite{Cook} maps to it by connecting clause and conjunction
+gates, and a circuit assignment is a polynomial certificate.  Associate a bit
+$t_i$ with each input and gate-output wire, with $w$ wires in total.
+For a binary gate its equation over $\F$ is
+\begin{equation}\label{eq:circuit}
+ t_z+\alpha_0+\alpha_1t_p+\alpha_2t_q+\alpha_{12}t_pt_q=0.
+\end{equation}
+Constants, copies, and negations are included, and the output equation
+is $t_o+1=0$.  Given the input bits, gate equations uniquely determine
+all other wires.
+
+Use the exterior-coordinate basis
+$a,b,X_1,\ldots,X_w,Y_1,\ldots,Y_w$, and let $h(u)=u_{ab}$.
+Define a linear space $W\subseteq\bigwedge^2\F^{2w+2}$ by
+\begin{align*}
+ u_{aX_i}&=0,&u_{bY_i}&=0,&u_{bX_i}&=u_{aY_i},\\
+ u_{X_iX_j}&=0,&u_{Y_iY_j}&=0&&(i<j),
+\end{align*}
+and by one linear equation
+\begin{equation}\label{eq:linear-circuit}
+ u_{bX_z}+\alpha_0u_{ab}+\alpha_1u_{bX_p}
+ +\alpha_2u_{bX_q}+\alpha_{12}u_{X_pY_q}=0
+\end{equation}
+for each gate, together with $u_{bX_o}+u_{ab}=0$.
+
+If $u$ is decomposable and $h(u)=1$, its two factors have a unique
+basis with respective $(a,b)$ coordinates $(1,0)$ and $(0,1)$.
+The preceding constraints force the form
+\begin{equation}\label{eq:normalized-u}
+ u=\left(a+\sum_i t_iX_i\right)\wedge
+   \left(b+\sum_i t_iY_i\right).
+\end{equation}
+Its $X_iY_j$ coefficient is $t_it_j$.  Hence the remaining linear
+equations are exactly \eqref{eq:circuit} and the accepting output
+condition.  Conversely every satisfying wire assignment gives
+\eqref{eq:normalized-u} in $W$.  Thus circuit satisfiability is equivalent
+to the existence of a decomposable $u\in W$ with $h(u)=1$.
+
+Compute a basis of $W$ by binary elimination.  If $h$ vanishes on $W$,
+output the fixed negative instance described below.  Otherwise make
+$r=\dim W$ even, if necessary, by adjoining two fresh exterior coordinates
+$c,d$ and the single direction $c\wedge d$, on which $h$ is zero.
+A normalized form with $h=1$ has a nonzero old block; adding the new
+block would give alternating rank at least four.  The padding therefore
+introduces no normalized decomposable solutions.  Now $r\ge2$ is even.
+
+Choose a basis $w_1,k_2,\ldots,k_r$ of $W$ with $h(w_1)=1$ and
+$h(k_i)=0$.  The columns
+$q_1=w_1$, $q_i=w_1+k_i$ for $i\ge2$ form another basis, all with
+$h(q_i)=1$.  Let $P$ have these columns and put $C=PP^\top$.
+It has rank $r$ and diagonal $P\mathbf1\ne0$; moreover
+$h(\diag C)=r\bmod2=0$.
+
+For $u=Pz$,
+\[
+ C+uu^\top=P(I+zz^\top)P^\top.
+\]
+The middle matrix has rank $r-1$ precisely when $z^\top z=1$, and
+rank $r$ otherwise.  Since $z^\top z=\sum_i z_i=h(u)$, a rank drop
+occurs precisely when $h(u)=1$.  In that case the new diagonal is still
+nonzero because its $h$ value is one, so its Gram length is $r-1$.
+When $h(u)=0$ the Gram length is at least $r$.  Outside $W$, the length
+increases by Lemma~\ref{lem:outside}.  We have proved
+\begin{equation}\label{eq:strict-iff}
+ g(C+uu^\top)<g(C)\quad\Longleftrightarrow\quad
+ u\in W\text{ and }h(u)=1.
+\end{equation}
+Together with Lemma~\ref{lem:plucker} this proves the reduction.
+
+For the fixed negative instance take four coordinates and columns
+$q_1=x_1\wedge x_2+x_3\wedge x_4$ and
+$q_2=x_1\wedge x_3+x_2\wedge x_4$.
+For $C=q_1q_1^\top+q_2q_2^\top$, the only nonzero decomposable vector
+in its two-dimensional column space is $q_1+q_2$.  Its update produces
+a nonzero alternating rank-two matrix and has Gram length three,
+whereas $g(C)=2$.  Outside-space moves increase rank.  This is therefore
+a nonalternating even-rank negative instance.
+
+The exterior space uses $O(w)$ coordinates, its two-form space has
+$O(w^2)$ coordinates, and the explicit output matrix has $O(w^4)$ bits.
+All construction steps are polynomial-time binary linear algebra.
+\end{proof}
+
+\subsection{Hard local search despite supplied global compression}
+
+We record the strengthening because it prevents misreading
+Theorem~\ref{thm:npcomplete} as a lower bound for global representation
+search or for computation of the target quartic.
+
+\begin{lemma}[Paid divided-square circuit]\label{lem:compiler}
+Let $q$ have $e$ nonzero pair coefficients on $n$ variables.  Its divided
+square has an ordinary Boolean circuit of at most $10e$ gates.  For a
+list of $p$ such forms, with total support $E$, their sum has a formal
+$\F$ arithmetic circuit of syntactic degree at most four and size at
+most $10E+n+p-1$ when $p\ge1$.
+\end{lemma}
+\begin{proof}
+Use the graph with edge set given by $q$ and put $z_{ij}=x_ix_j$.
+In the formal polynomial ring,
+\begin{equation}\label{eq:compiler}
+ \gamma_2(q)=e_2((z_e)_{e\in E(q)})
+   +\sum_i x_i^2 e_2((x_j)_{j\in N(i)}).
+\end{equation}
+Disjoint edge pairs give exactly \eqref{eq:gamma}.  Each intersecting
+pair has one common vertex and occurs once in each displayed summand,
+so cancels.  For $\ell\ge2$, parity and second elementary-symmetric
+prefix sums compute $e_2$ in $3\ell-5$ binary gates.  Computing edge
+features and their $e_2$ costs at most $4e$.  A vertex of degree $t\ge2$
+costs at most $3t-3$ additional gates for its $e_2$, the multiplication
+and its accumulation; summing over vertices gives at most $6e$.
+On Boolean inputs $x_i^2=x_i$, proving the $10e$ bound.  For formal
+circuits precompute the $n$ squares once and use \eqref{eq:compiler}
+for each list member; then add the outputs with at most $p-1$ XOR gates.
+Zero and one-edge forms have zero divided square and may be omitted.
+Every intermediate formal degree is at most four.
+\end{proof}
+
+\begin{theorem}\label{thm:easy-target}
+Theorem~\ref{thm:npcomplete} remains valid when the input includes both
+\begin{enumerate}
+ \item a list of at most $n\lfloor\log_2 n\rfloor$ two-forms whose
+ divided squares sum to $\tau(C)$, and
+ \item a formal $\F$ circuit of size at most $n^2$, with syntactic
+ degree at most four at every gate, computing $\tau(C)$,
+\end{enumerate}
+and the input matrix is required to satisfy
+$g(C)>n\lfloor\log_2 n\rfloor$.
+Here $n$ is the actual number of exterior/Boolean coordinates; auxiliary
+certificates are checked, and malformed inputs are rejected.
+\end{theorem}
+\begin{proof}
+Pad the source circuit of Theorem~\ref{thm:npcomplete} with unused
+constant-zero gates and a final output copy so that $w\ge256$, without
+changing satisfiability.  Let $K\le w$ be the number of distinct ordered
+products $t_it_j$ used by nonlinear gate equations.  Before imposing
+those equations, the allowed two-forms have coordinates
+\[
+ h(a\wedge b)+\sum_i t_i(b\wedge X_i+a\wedge Y_i)
+                 +\sum_{i,j}z_{ij}X_i\wedge Y_j.
+\]
+Every unused product coordinate is free.  Thus $W=E\oplus U$, where
+$U$ has a unit-coordinate basis for the $w^2-K$ unused products and
+$E$ is contained in the coordinate space of $h$, the $w$ wires, and
+the $K$ used products.  In particular $\dim E\le2w+1$.
+The parity padding, if needed, adds one more unit direction to $U$.
+There are at most the number of source gates plus one further linear
+equations, so $\dim W\ge w^2$.
+
+In the branch $h|_W\ne0$, take an $h$-normal basis $w_1,E_0$ of $E$
+and append the unit basis of $U$ to the $h$-zero vectors.  Write the
+latter vectors as $k_2,\ldots,k_r$ and set $R=\sum_{i=2}^r k_i$.
+The all-$h$-one construction used above has, since $r$ is even,
+\[
+ C=\sum_{i=2}^r k_ik_i^\top+w_1R^\top+Rw_1^\top.
+\]
+Let $C_{\mathrm{good}}$ be the Gram matrix of the list
+\begin{equation}\label{eq:good-list}
+ E_0,\quad w_1+R,\quad w_1,\quad R.
+\end{equation}
+Then
+\[
+ C+C_{\mathrm{good}}=\sum_{u\text{ in the unit basis of }U}uu^\top.
+\]
+The right-hand side is diagonal, so $\tau(C)=\tau(C_{\mathrm{good}})$.
+The list has at most $\dim E+2\le2w+3$ members and is obtained by
+linear algebra without finding any satisfying assignment.
+
+There are $n_0\le2w+4$ exterior coordinates before final padding and
+$m_0=\binom{n_0}{2}$ pair features.  Each vector in $E_0$ and $w_1$
+has support at most $3w+1$.  The two other vectors in
+\eqref{eq:good-list} have support at most $m_0$ each.  Hence the list's
+total support is at most
+\[
+ (2w+1)(3w+1)+2\binom{2w+4}{2}=10w^2+19w+13.
+\]
+Lemma~\ref{lem:compiler} gives a formal circuit of size at most
+\[
+ 100w^2+194w+136 < (14w)^2\qquad(w\ge4).
+\]
+Pad to $n=14w$ coordinates.  Zero rows and columns on all new pair
+features preserve the rank, diagonal and strict-move answer: every
+improving direction must lie in the old column space.  Moreover,
+\[
+ g(C)\ge w^2>14w\lfloor\log_2(14w)\rfloor
+       =n\lfloor\log_2 n\rfloor\qquad(w\ge256),
+\]
+where $w>14\log_2(14w)$ holds at $256$ and its left-minus-right
+difference is increasing thereafter.  The good list has at most $2w+3$
+members and meets the claimed bound.
+
+In the branch $h|_W=0$, use the trap of Theorem~\ref{thm:trap} with
+$s=16$, replacing its one good four-coordinate block by two disjoint
+good blocks.  It has $n=72$, even rank $514>72\lfloor\log_2 72\rfloor
+=432$, a two-term representation and a seven-gate target circuit.
+A decomposable column-space form has zero coefficients on both good
+blocks and lies in the same totally isotropic paired-coordinate
+space.  Thus no strict move exists.  This fixed negative instance
+satisfies all additional restrictions.
+
+To verify the certificates, expand the supplied syntactically
+degree-four circuit in the polynomial-size space of monomials of
+degree at most four, and compare coefficients with $\tau(C)$ and the
+supplied list.  These checks and the numerical bounds are polynomial
+in the explicit input size.  A strict-move witness is verified as in
+Theorem~\ref{thm:npcomplete}, establishing membership in $\NP$ as well
+as hardness for this restricted language.
+\end{proof}
+
+The supplied good representation in this reduction exists in both
+positive and negative instances.  Solving the local yes/no question is
+therefore unnecessary for globally compressing these particular inputs.
+No hardness assertion for canonical graph-clique lifts follows.
+
+\section{A tractable coordinated move}
+
+For nonalternating $C$, equip $W=\col C$ with the nonsingular inverse
+bilinear form
+\[
+ B_C(u,v)=x^\top C y\quad(Cx=u,\ Cy=v).
+\]
+This is independent of the chosen preimages.  If
+$C=PMP^\top$ with $P$ of full column rank and $M$ invertible, then
+$B_C(Pa,Pb)=a^\top M^{-1}b$.  Restricting the matrix $C$ to its column
+space is generally a different operation.
+
+\begin{proposition}\label{prop:common-factor}
+Fix a nonzero linear form $\ell\in V$ and put
+\[
+ S_\ell=W\cap\{\ell\wedge a:a\in V\},\qquad
+ N_\ell=\{u\in S_\ell:B_C(u,u)=0\}.
+\]
+If $B_C|_{N_\ell}$ is nonzero, a polynomial-time computation finds
+$u,v\in N_\ell$ such that
+\[
+ \tau(uv^\top+vu^\top)=0,\qquad
+ g(C+uv^\top+vu^\top)=g(C)-2.
+\]
+The update can be implemented by three permitted moves whose successive
+Gram lengths are $g(C),g(C),g(C)-1,g(C)-2$.
+\end{proposition}
+\begin{proof}
+The spaces are obtained by linear elimination, since binary
+self-pairing is a linear function.  A nonzero restriction supplies
+$u,v$ with self-pairings zero and $B_C(u,v)=1$.  Their common factor
+implies $u\wedge v=0$ and hence the asserted kernel identity by
+polarization.  The plane they span is nondegenerate hyperbolic for
+$B_C$, so choose it as the first block in an orthogonal basis of $W$.
+In the corresponding factorization $C=PMP^\top$, both the inverse
+block and its inverse are $H$.  Adding $uv^\top+vu^\top$ cancels this
+block, lowering rank by exactly two.  Its diagonal is zero, so the
+nonalternating diagonal of $C$ is unchanged and Lemma~\ref{lem:lempel}
+converts the rank drop to a Gram-length drop.
+
+The three rank-one updates are $u+v$, $u$, and $v$, all decomposable
+because of their common factor.  On the hyperbolic block their effect is
+$H\to I_2\to\diag(0,1)\to0$.  The orthogonal complement retains a
+nonalternating part, giving the stated global length sequence.
+\end{proof}
+
+The proposition is an algorithm for a supplied $\ell$, or for a
+polynomial-size supplied family of such factors.  It gives no complete
+descent method: in the trap spaces the relevant directions are totally
+isotropic and the hypothesis fails.
+
+\section{Verification and limits}
+
+The proofs above are algebraic and apply at all stated sizes.  An
+independently written standard-library checker,
+\texttt{check\_gram\_descent.py}, uses integer bit vectors and exact
+binary elimination.  It checks fixed-matrix Gram lengths by breadth-first
+search through all symmetric matrices of orders one through four,
+the explicit kernel bases, decomposable directions in the trap spaces,
+their neutral moves and five-step escapes, and circuit-to-move reductions
+by enumerating the corresponding finite linear spaces.  Satisfying input
+assignments are counted separately from the matrix construction.  The
+checker does not prove the asymptotic theorems or provide a general
+minimum-circuit verifier.  The executed run verified all $1,098$ symmetric
+matrices of orders one through four, kernel dimensions $20,50,105,196$
+at $n=4,5,6,7$, and all decomposable column-space directions of the
+trap at $s=1,2,3$ (respectively $1,9,49$ nonzero directions).  It
+checked the full $512$-state neutral-update span at $s=2$ and the
+five-move escapes at all three tested sizes.  The reduction tests used
+$33$ circuits: $30$ nontrivial linear-space constructions and three
+linear-inconsistency branches.  Across $62,340$ column-space vectors,
+the number of strict decomposable improvements equalled the separately
+enumerated number of satisfying input assignments.  Earlier notebook
+run totals are not asserted as newly reproduced evidence.
+
+The results separate three tasks.  Fixed-matrix Gram factorization is
+polynomial-time by the classical theorem.  One constrained strict move
+is $\NP$-complete.  A good global lift can nevertheless be explicitly
+available on the same hard local-search inputs.  Thus neither local
+hardness nor the descent trap supplies an unrestricted circuit lower
+bound, a hard quartic family, or a proof of P$\ne$NP.  Conversely, neither
+positive coordinated moves nor the supplied short completions imply a
+polynomial algorithm for arbitrary quartic decomposition.
+
+\appendix
+\section{Proof sources and related work}\label{sec:provenance}
+
+{\small
+\par\noindent\textbf{Gram formulation and full kernel basis.} Lempel~\cite{Lempel}, fixed-matrix minimal factorization.  The
+affine-fiber equality and explicit kernel basis are proved here.
+
+\par\noindent\textbf{Nonincreasing trap and one-step-height escape.} Lempel's fixed-matrix result does not imply that moves through a
+constrained affine fiber can be chosen nonincreasing.  This paper gives
+the explicit counterfamily and all-sequence invariant.
+
+\par\noindent\textbf{Strict-move $\NP$-completeness.} Bl\"aser et al.~\cite[Theorem 8.7 and Corollary 8.8]{BIKPS} give
+homogeneous quadratic/rank-one subspace equivalence.  The prescribed
+even-rank Gram matrix and strict-improvement equivalence are supplied
+in Theorem~\ref{thm:npcomplete}.
+
+\par\noindent\textbf{Easy-target strengthening and coordinated moves.} The same two primary comparisons.  Theorem~\ref{thm:easy-target}
+provides the short global certificate, and
+Proposition~\ref{prop:common-factor} is an explicit inverse-form update.
+
+\par\noindent\textbf{Paid divided-square circuit.} The elementary-symmetric prefix recurrence and the cancellation of
+intersecting edge pairs are proved in Lemma~\ref{lem:compiler}; no
+claim of a new general circuit-synthesis technique.
+
+
+Lempel's publisher abstract and bibliographic record were accessible;
+the complete publisher article was not freely exposed in the retrieved
+page.  Lemma~\ref{lem:lempel} was therefore independently proved above,
+without claiming a fresh reading of the complete 1975 article.
+The complete primary arXiv text of \cite{BIKPS}, including Section 8.2,
+was accessible and its theorem hypotheses were checked.  No assertion
+that these local-descent statements are absent from all literature is
+made.  The exact comparison supports a focused manuscript on the
+specified move model, not a claim of a general minimum-rank breakthrough.
+
+\clearpage
+\section*{AI assistance}
+This manuscript was recovered and developed with OpenAI ChatGPT from a
+private AI-assisted research record.  AI assistance included source
+recovery, proof reconstruction, adversarial checking, literature lookup,
+and writing an independent exact checker.  The finite checks are not
+formal verification, and no external peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{Cook}
+S. A. Cook,
+\emph{The Complexity of Theorem-Proving Procedures},
+Proceedings of the Third Annual ACM Symposium on Theory of Computing
+(1971), 151--158.
+\href{https://doi.org/10.1145/800157.805047}{doi:10.1145/800157.805047}.
+Author-hosted copy:
+\url{https://www.cs.toronto.edu/~sacook/homepage/1971.pdf}.
+
+\bibitem{Lempel}
+A. Lempel,
+\emph{Matrix Factorization over $GF(2)$ and Trace-Orthogonal Bases of
+$GF(2^n)$},
+SIAM Journal on Computing \textbf{4}(2) (1975), 175--186.
+\href{https://doi.org/10.1137/0204014}{doi:10.1137/0204014}.
+
+\bibitem{BIKPS}
+M. Bl\"aser, C. Ikenmeyer, V. Lysikov, A. Pandey, and F.-O. Schreyer,
+\emph{Variety Membership Testing, Algebraic Natural Proofs, and Geometric
+Complexity Theory}, arXiv:1911.02534v1 (2019), Section 8.2,
+Theorems 8.6--8.7 and Corollary 8.8.
+\url{https://arxiv.org/abs/1911.02534}.
+\end{thebibliography}
+\end{document}
