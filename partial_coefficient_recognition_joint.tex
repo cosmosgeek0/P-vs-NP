@@ -1,0 +1,2147 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[unicode,pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},pdftitle={Recognition from Partial Coefficient Traces and Obstructions from Shared Boolean Circuits},colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wh}{\operatorname{wt}}
+\newcommand{\BC}{C_{B_2}}
+\newcommand{\Ball}{\operatorname{Ball}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\calI}{\mathcal I}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\title{Recognition from Partial Coefficient Traces\\
+       and Obstructions from Shared Boolean Circuits}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{2 December 2026\\\small Working paper}
+\renewcommand{\ttdefault}{\rmdefault}
+\begin{document}
+\maketitle
+\begin{abstract}
+We investigate which computational structure can be recovered from the
+squarefree algebraic-normal-form (ANF) coefficients of a Boolean function
+observed only through total degree $d$.  The source complexity is measured
+by unrestricted fan-in-two Boolean circuits on the original variables,
+where all sixteen binary operations and arbitrary gate reuse are permitted.
+For disjoint-variable multiplicative architecture, a degree-truncated
+ordinary-polynomial commutator gives an exact, canonical partition
+criterion and an anchored factor-reconstruction method, including
+zero-constant traces.  When a source has $s+1$ essential original
+variables but at most $s$ gates, a general DAG must be read-once;
+this yields an exact classification of homogeneous saturated traces,
+using the established cograph-and-normality criterion, and sharp
+labels on structured matrix coefficient charts.  In contrast, a
+reconvergent one-fork Boolean source admits neither an additive nor
+a phase-aware multiplicative root split.  A five-variable padding
+construction embeds arbitrary source circuits inside a fixed graph
+signature, and an isoperimetric argument forces actual adjacent
+YES--mandatory-NO coefficient words with identical observed graphs.
+The conclusions distinguish existing complete-polynomial/read-once
+results from the truncated-trace and shared-fanout statements.
+They do not give a general source-membership algorithm, an unrestricted
+circuit lower bound, or a resolution of $P$ versus $NP$.
+\end{abstract}
+
+\section{Introduction and common conventions}
+\label{sec:introduction}
+The input to a \emph{trace recognizer} is a complete vector of
+coefficients of degrees at most $d$, rather than a program for the
+source function or its entire $2^n$-entry truth table.  Agreement
+of a source circuit with this vector is required only on the
+Hamming information ball $I_{n,d}$, where coefficients and values
+are related by Boolean M\"obius inversion.  Crucially, a source
+circuit may be an arbitrary shared DAG; a formula is not assumed.
+The same traces support two different questions: recovering a
+variable-disjoint algebraic product partition, and identifying
+those traces attainable within a specified unrestricted gate budget.
+These notions must not be conflated.
+
+Our first group of results proves the \emph{exact} product-partition
+criterion for truncated polynomials, with its characteristic-two
+rational-function argument.  The full-polynomial commutator and
+variable-disjoint factorization theory are due to Shpilka and
+Volkovich~\cite{SV10,SV14}; we include their needed special case
+for completeness.  Our second group places homogeneous partial-source
+membership at the gate-saturation boundary into classical
+read-once/cograph theory, with exact matrix-chart gate costs.
+Gurvich's characterization is credited through the primary
+reproof of Karchmer, Linial, Newman, Saks, and
+Wigderson~\cite{KLNSW} and the DNF-based recognition work
+of Golumbic, Mintz, and Rotics~\cite{GMR06,GMR08}.
+The third group shows why this promising partition architecture is
+incomplete for unrestricted reuse.  It exhibits specific low-gate
+sources with indecomposable signatures and, without claiming an
+efficiently constructible negative instance, proves that genuine
+opposite-labelled coefficient words share those signatures.
+
+All algebraic commutators and formal derivatives in the factorization
+and obstruction results are taken in the \emph{ordinary} polynomial
+ring over $\mathbb F_2$: neither $x_i^2=x_i$ nor $x_i^2=0$ is imposed
+before truncating the commutator.  On the other hand, circuit sources
+are evaluated on Boolean inputs and their output is represented by its
+unique multilinear ANF.  These are different operations.
+
+We deliberately exclude prior work on general source-membership
+hashing, near-$2D$ gate upper bounds, and global rank factorizations.
+Those topics have a separate account and are not needed in the proofs
+below.  We also make no claim of priority over unexamined research on
+truncated factorization or finite jets.
+
+\section{Saturated source complexity and shared-gate controls}
+\label{sec:saturated-source}
+
+\subsection{Circuit model, information set, and saturation}
+For $1\le d\le n$, let
+\[
+ I_{n,d}=\{x\in\{0,1\}^n:\wh(x)\le d\},\qquad
+ D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The degree-at-most-$d$ coefficient vector $a\in\F^{D_{n,d}}$ describes the
+squarefree ANF
+\[
+ F_a(x)=\bigoplus_{S\subseteq[n],\,|S|\le d}a_Sx_S,
+ \qquad x_S=\prod_{i\in S}x_i.
+\]
+Its \emph{information-set source complexity} is
+\[
+ \rho_{n,d}(a)=\min\{\text{number of gates of }C:
+          C(x)=F_a(x)\ \text{for all }x\in I_{n,d}\}.
+\]
+Here a $B_2$ circuit permits every Boolean function of at most two inputs
+as a charged gate, arbitrary depth and fanout, complemented intermediate
+signals, and repeated use of previous gates. Positive input wires and
+constant wires are free, but a separate nontrivial gate is not. All
+source circuits use the \emph{original} $n$ Boolean variables; the
+output circuit recognizing coefficient words is a different circuit on
+$D_{n,d}$ inputs. Agreement on $I_{n,d}$ determines every coefficient of
+degree at most $d$, since for $|S|\le d$,
+\begin{equation}\label{eq:mobius-low}
+ a_S=\bigoplus_{T\subseteq S}F_a(1_T).
+\end{equation}
+In particular, arbitrary behavior outside $I_{n,d}$ does not permit
+altering any such coefficient.
+
+A variable is called \emph{essential on the care} if two points of
+$I_{n,d}$ differing only in that variable have different values.
+If $F_a$ is nonzero and homogeneous of degree $d$, and $x_i$ occurs
+in one of its monomials $x_S$, then $F_a(1_S)=1$ whereas
+$F_a(1_{S\setminus\{i\}})=0$; hence $i$ is essential on the care.
+
+\begin{lemma}[Unrestricted gate saturation]\label{lem:saturation}
+If a partial Boolean function on $I_{n,d}$ has $q\ge2$ essential
+original variables, every agreeing $B_2$ circuit has at least $q-1$
+gates. If it is computed by exactly $q-1$ gates, its output ancestry
+is a read-once binary tree on precisely those $q$ variables: every
+gate has two distinct predecessors, no raw input or gate is reused,
+and no constant or additional raw input occurs in that ancestry.
+\end{lemma}
+\begin{proof}
+Trim away gates not feeding the output. Write $g$ for the number of
+remaining gates and $r\ge q$ for the number of distinct raw inputs in the
+ancestry. Any constant input is counted as an additional source vertex.
+The underlying connected undirected multigraph has at least
+$g+r-1$ edges, whereas all gate indegrees together give at most $2g$
+edges. Thus $g\ge r-1\ge q-1$. At equality, there must be exactly $q$
+raw sources, no constants, $2g$ predecessor edges, and exactly
+$g+q-1=2g$ edges connecting $g+q$ vertices. The underlying multigraph
+is therefore a tree. Parallel predecessor edges, a repeated raw input
+and any reused gate would create an undirected cycle (or a parallel-edge
+cycle). Unary and constant-input gates cannot occur at equality. The
+remaining rooted circuit is read-once. This argument assumes neither
+monotonicity nor a degree bound on intermediate or output circuits.
+\end{proof}
+
+\begin{lemma}[Lowest homogeneous layer of a read-once Boolean tree]
+\label{lem:leading}
+Let $C$ be a read-once $B_2$ formula and let $P$ be the lowest nonzero
+homogeneous layer of its full ANF, after subtracting the constant term.
+If $P$ contains every raw variable appearing in the formula, then $P$
+is computed by a read-once arithmetic formula whose gates are $+$ and
+$\times$ over $\F$, whose leaves are distinct unnegated variables,
+and whose two children always use disjoint variable sets. Every
+monomial of $P$ has coefficient one, with no cancellation between
+product terms.
+\end{lemma}
+\begin{proof}
+At each internal node complement its output, if necessary, so its
+value at the all-zero assignment is zero. Absorb this complementation
+into the truth table of its parent; no gate is added. The output's
+constant can similarly be restored at the end. Both children $U,V$
+of a normalized nonconstant gate have zero constant and disjoint
+variable sets. Its most general normalized gate function is
+\[
+       \alpha U+\beta V+\gamma UV,
+       \qquad\alpha,\beta,\gamma\in\F.
+\]
+Let $u,v\ge1$ be the first nonzero degrees of $U,V$, with first
+layers $U_u,V_v$. Terms from $U$ alone, $V$ alone and $UV$
+use respectively the first child, the second child and both child
+variable sets. They cannot cancel each other. If $\alpha=\beta=0$,
+nonconstancy forces $\gamma=1$ and the lowest layer is $U_uV_v$.
+If exactly one of $\alpha,\beta$ is one, the lowest layer contains
+no variable of the other child; that is impossible at a node all of
+whose variables occur in its lowest layer. If both are one, the
+lowest layer covers both children only if $u=v$, in which case it is
+$U_u+V_v$; the product term has strictly higher degree.
+
+Full variable coverage at the root propagates to the relevant lowest
+layers of both children. Inducting from normalized leaves $x_i$ gives
+the asserted read-once $+$/$\times$ presentation. Because child
+variable sets are disjoint, each product monomial has a unique
+parent-pair of monomials, so no coefficient cancels modulo two.
+\end{proof}
+
+\begin{theorem}[Exact homogeneous saturated-source classification]
+\label{thm:saturated}
+Let $1\le d\le n$ and $q=s+1\le n$, $q\ge2$. Let $F$ be a nonzero,
+homogeneous, squarefree degree-$d$ ANF using \emph{exactly} $q$ original
+variables, every one appearing in at least one monomial. Let $a$ be
+its full degree-at-most-$d$ coefficient word. Then
+\begin{equation}\label{eq:saturated-iff}
+ \boxed{\quad \rho_{n,d}(a)\le s
+ \quad\Longleftrightarrow\quad
+ F\text{ has a positive read-once }\{+,\times\}\text{ formula.}\quad}
+\end{equation}
+In the affirmative case $\rho_{n,d}(a)=s=q-1$; in the negative case
+$\rho_{n,d}(a)\ge s+1$. The source-complexity statement allows every
+unrestricted $B_2$ DAG and all higher-degree off-care completions.
+\end{theorem}
+\begin{proof}
+If a source with at most $s=q-1$ gates agrees with $F$ on $I_{n,d}$,
+all $q$ variables are care-essential. Lemma~\ref{lem:saturation} forces
+exactly $s$ gates and a read-once tree. By~\eqref{eq:mobius-low}, that
+tree has zero lower nonconstant homogeneous layers and degree-$d$
+layer exactly $F$. Since $F$ contains all $q$ variables,
+Lemma~\ref{lem:leading} makes $F$ a positive read-once arithmetic
+polynomial. Conversely, interpret the $q-1$ gates of such an arithmetic
+formula as paid Boolean XOR/AND gates on the same original variables.
+It computes $F$ on the full cube, so $\rho\le q-1$. Equality follows
+from the essential-input lower bound.
+\end{proof}
+
+\subsection{Classical recognition, exact hypotheses, and bit complexity}
+A homogeneous monomial support
+$\mathcal T\subseteq\binom{[q]}d$ is an antichain. Define
+its co-occurrence graph $G_{\mathcal T}$ on $[q]$ by
+\[
+ ij\in E(G_{\mathcal T})\quad\Longleftrightarrow\quad
+  \exists S\in\mathcal T:\{i,j\}\subseteq S.
+\]
+A positive read-once $+$/$\times$ formula maps to a monotone
+read-once $\lor$/$\land$ formula by changing operations. Its monomial
+supports become precisely the minimal true sets of the monotone
+formula, because all child-variable sets are disjoint and there are
+no absorption or cancellation events. Conversely, replacing
+$\lor$/$\land$ by $+$/$\times$ in a monotone read-once formula
+reconstructs the polynomial with that antichain of supports.
+
+The classical Gurvich characterization, stated as Theorem~2.6 in
+Karchmer--Linial--Newman--Saks--Wigderson~\cite{KLNSW}, therefore yields
+an \emph{already known} characterization of the positive arithmetic
+read-once part:
+\begin{equation}\label{eq:classical-normality}
+ F\text{ positive read-once}
+ \quad\Longleftrightarrow\quad
+ G_{\mathcal T}\text{ is }P_4\text{-free and }
+ \mathcal T=\operatorname{MaxCliques}(G_{\mathcal T}).
+\end{equation}
+The second condition (normality) is indispensable. For example,
+$F=x_1x_2+x_1x_3+x_2x_3$ has co-occurrence graph $K_3$, which is
+$P_4$-free, but its maximal clique $\{1,2,3\}$ is not a monomial
+support; it is not read-once. Thus $P_4$-freeness by itself is only a
+necessary condition. Golumbic--Mintz--Rotics~\cite{GMR06,GMR08} already
+give polynomial-time factoring and recognition from the complete
+prime-implicant DNF, with the 2008 refinement proving $O(q|\Phi|)$
+time for total input DNF length $|\Phi|$.
+
+For completeness, here is an explicit algorithm not using an
+unpaid algebraic factoring oracle. Given the $T=|\mathcal T|$ listed
+supports, build $G_{\mathcal T}$ in $O(q^2T)$ elementary operations.
+At a non-singleton induced subgraph, decompose into connected
+components if it is disconnected (a $+$ node); otherwise decompose
+its complement into connected components (a $\times$ node). Reject
+if both are connected. Construct the support family for the resulting
+cotree using disjoint union at a $+$ node and Cartesian union
+$\{A\cup B\}$ at a $\times$ node. Abort a node if its support count
+exceeds $T$ and compare the final sorted family with $\mathcal T$.
+The test is sound because an accepted cotree is an explicit positive
+read-once formula with exactly the proposed support; completeness is
+the canonical cograph decomposition in~\eqref{eq:classical-normality}.
+Even an elementary implementation requires only
+$O(q^3(T+1)^2)$ bit-level set/comparison operations up to polynomial
+bitset factors. In particular the runtime is polynomial in the
+\emph{explicit monomial-list length}. If supplied instead as values on
+$I_{q,d}$, its ANF is obtained by a downward-set M\"obius transform
+in $O(qD_{q,d})$ XORs before the support test.
+
+This is \emph{not} a polynomial-$n$ algorithm for deciding membership of
+every word in the full $D_{n,d}$-coefficient source range: $T$ itself
+can be $D_{q,d}$, and verifying that the other $D_{n,d}$ coefficient
+positions vanish has its own cost. Nor does classical monotone
+read-once recognition alone establish Lemma~\ref{lem:saturation} or
+Lemma~\ref{lem:leading}, which concern arbitrary Boolean DAGs and a
+restricted information set. The arithmetic read-once recognition
+literature, such as Shpilka--Volkovich~\cite{SV14}, addresses another
+input representation and does not eliminate these model distinctions.
+
+\subsection{Complete binary block-chart factorization}
+\label{subsec:block-chart}
+Now fix the project parameters
+\[
+ d=\lceil\log_2 n\rceil,\qquad s=d^2,\qquad q=s+1,
+ \qquad n\ge q,\quad d\ge5.
+\]
+Set $p=d-1$, $u=\lfloor d/2\rfloor$ and $v=d-u$; hence $u,v\ge2$.
+Choose $q=d+1+pd$ \emph{distinct original variables}: a base
+set $x_1,\dots,x_{d+1}$, groups $A_i$ of size $u$ and groups $B_j$
+of size $v$ for $i,j\in[p]$, all disjoint. Define
+\[
+ P=x_1\cdots x_{d-1}(x_d+x_{d+1}),\qquad
+ U_i=\prod_{x\in A_i}x,\qquad V_j=\prod_{y\in B_j}y.
+\]
+For any $p\times p$ binary matrix $M$ with \emph{fixed diagonal}
+$M_{ii}=1$, let
+\begin{equation}\label{eq:matrix-source}
+ F_M=P+\sum_{i,j=1}^p M_{ij}U_iV_j.
+\end{equation}
+Every displayed summand is a distinct degree-$d$ monomial, and every
+one of the $q=s+1$ original variables is care-essential, regardless of
+the off-diagonal entries. The $m=p(p-1)$ off-diagonal coefficient bits
+are independent raw inputs to the \emph{outer} chart classifier.
+
+\begin{theorem}[All-matrix YES classification]\label{thm:equiv}
+For every such $M$,
+\begin{equation}\label{eq:matrix-equivalence}
+ \boxed{\quad \rho_{n,d}(F_M)=s
+ \quad\Longleftrightarrow\quad
+ M_{ij}=1\ \text{iff $i,j$ lie in the same class of a partition of $[p]$.}\quad}
+\end{equation}
+Otherwise $\rho_{n,d}(F_M)\ge s+1$. Thus there are exactly
+$\mathrm{Bell}(p)$ actual YES matrices in the $2^m$-point fixed-diagonal
+chart. An exact outer classifier on all $2^m$ chart matrices has a
+$B_2$ circuit of at most
+\begin{equation}\label{eq:all-matrix-classifier}
+       m+5\binom p3-1
+\end{equation}
+gates, without imposing a formula restriction on that classifier.
+\end{theorem}
+\begin{proof}
+If the matrix describes an equivalence relation $\Pi$ on $[p]$, then
+\[
+ F_M=P+\sum_{C\in\Pi}
+       \biggl(\sum_{i\in C}U_i\biggr)
+       \biggl(\sum_{j\in C}V_j\biggr).
+\]
+This is a read-once $+$/$\times$ formula using each of the $q$
+original variables once. Theorem~\ref{thm:saturated} gives cost $s$.
+
+Conversely, every positive read-once $+$/$\times$ polynomial has a
+$P_4$-free co-occurrence graph: addition on disjoint variable sets is
+disjoint union of the two graphs, and multiplication is their complete
+join. If $M_{ij}=1$ and $M_{ji}=0$, choose one raw variable from each
+of $B_i,A_i,B_j,A_j$. They induce the path
+\[
+                  B_i-A_i-B_j-A_j;
+\]
+its three nonedges are forced by distinct $A$ blocks, distinct $B$
+blocks, and the missing reciprocal entry. Therefore $M$ must be
+symmetric. If $M$ is symmetric but not transitive, take distinct
+$i,j,k$ with $M_{ij}=M_{jk}=1$, $M_{ik}=0$. Representatives from
+$A_i,B_j,A_k,B_k$ induce the path
+\[
+                  A_i-B_j-A_k-B_k.
+\]
+The base polynomial is on disjoint original variables and cannot
+alter either induced path. Theorem~\ref{thm:saturated} then excludes
+size $s$. Reflexivity is already fixed by the diagonal, so symmetry
+and transitivity characterize the displayed equivalence matrices.
+
+For the gate upper bound, put $k=\binom p2$ and $t=\binom p3$.
+For each $i<j$, one XNOR gate checks $M_{ij}=M_{ji}$, costing $k$.
+Under symmetry, transitivity fails exactly when one triple of
+undirected pair values $(a,b,c)$ has Hamming weight two. The predicate
+\[
+       T(a,b,c)=(a\oplus b\oplus c)\lor(\neg a\land\neg b)
+\]
+is true at weights zero, one and three, and false at weight two.
+It needs four charged $B_2$ gates: two XORs, one NOR and one OR.
+Compute it for all $t$ triples. ANDing the $k+t$ tests costs
+$k+t-1$ gates, for a total $k+4t+k+t-1=m+5t-1$.
+The input representation is the $m$ coefficient bits with the
+other coefficient positions fixed to the stated matrix-chart values;
+this does not recognize all of the ambient $W$.
+\end{proof}
+
+\subsection{Rank-controlled source synthesis and linear transposition}
+A fixed matrix's binary rank gives a constructive \emph{upper}, not a
+lower, on its source complexity. We include the precise bound because it
+is an effective countercheck to proposed coefficient-rank hardness.
+
+\begin{lemma}[Paid transposition of an XOR network]\label{lem:transpose}
+Let $A\in\F^{p\times r}$ have column rank $r\ge1$. If the forward
+linear map $z\mapsto Az$ is computed by an XOR network of $t$ gates
+with free output fanout, then $y\mapsto A^Ty$ has an XOR network
+with at most $t+p-r$ gates.
+\end{lemma}
+\begin{proof}
+Trim forward gates that do not reach an output. Each forward gate has
+two input edges. If $p'$ nonzero output ports are retained, there are
+$2t+p'$ edges terminating at gates or output ports. Reverse these
+edges, seed every nonzero output port with its corresponding distinct
+input $y_i$, and propagate adjoint signals backwards. Each forward
+XOR passes its reverse adjoint to both predecessors free of charge;
+when multiple signals reach one wire, their XOR requires one fewer
+gate than their number. Since $A$ has column rank $r$, all $r$
+forward raw inputs are active. Every one of the $t$ trimmed gates is
+active. Summing the number of reverse accumulations gives at most
+$(2t+p')-(t+r)=t+p'-r\le t+p-r$. The adjoint at raw input $j$ is
+$(A^Ty)_j$. This uses only XOR and wiring, never transposes a general
+Boolean gate or treats a nonlinear operation as linear.
+\end{proof}
+
+\begin{proposition}[Binary-rank source upper bound]\label{prop:rank}
+For the family~\eqref{eq:matrix-source}, let $r=\rk_{\F}(M)$.
+Then, using only the original $n$ source variables,
+\begin{equation}\label{eq:rank-source-cost}
+ \boxed{\quad \rho_{n,d}(F_M)\le \BC(F_M)
+              \le s+2(2^r-1-r).\quad}
+\end{equation}
+The inequality concerns a fixed \emph{coefficient matrix}, not a
+uniform cheap algorithm for finding an optimal source over all
+matrices or a lower bound on the classifier.
+\end{proposition}
+\begin{proof}
+Factor $M=AB^T$ over $\F$, where $A,B$ are $p\times r$ matrices
+of full column rank. All nonzero linear forms in $r$ variables can be
+precomputed with exactly at most $c_r=2^r-1-r$ XOR gates:
+the $r$ singleton forms are wires, and for each other nonzero
+binary mask remove one set bit and XOR its already available form
+with the associated original bit. Consequently both forward maps
+$z\mapsto Az$ and $z\mapsto Bz$ use at most $c_r$ gates, allowing
+repeated and zero output forms to be wired or given as constants.
+Lemma~\ref{lem:transpose} constructs the $r$ required source-side
+linear combinations of the $U_i$ and $V_j$ with at most
+$p-r+c_r$ XOR gates \emph{each}. The $p$ block monomials $U_i,V_i$
+require
+$\sum_i[(u-1)+(v-1)]=p(d-2)$ ANDs in total; $P$ costs $d$
+gates. The $r$ products of the two linear-combination outputs cost
+$r$ ANDs, and joining them and $P$ costs at most $r$ XORs. Therefore
+\[
+ p(d-2)+d+2(p-r+c_r)+r+r
+   =pd+d+2c_r=s+2(2^r-1-r),
+\]
+since $p=d-1$. Every gate is explicitly charged and every product is
+a polynomial identity in disjoint $A$- and $B$-variables; no
+Boolean-square shortcut, field extension, or free coefficient
+projection is used.
+\end{proof}
+
+For instance rank one with diagonal one forces $M$ to be the all-ones
+matrix, and~\eqref{eq:rank-source-cost} gives the sharp $s$-gate
+source. Rank two yields only $\rho\le s+2$; it does not declare all
+rank-two matrices to be YES. More generally a large representation
+rank is neither ordinary source-circuit hardness nor an outer
+classifier lower bound.
+
+\subsection{True radius-two charts and a forced nonlinear compatibility gate}
+Let
+\[
+ E=\{a\in\F^{D_{n,d}}:\rho_{n,d}(a)\le s\},\qquad
+ W=E+\Ball_{D_{n,d}}(2),
+\]
+with the labels on $W$ being their \emph{true} membership in $E$.
+Write $\alpha(t)$ for the coefficient word of~\eqref{eq:matrix-source}
+when $M_{ii}=1$ and $M_{ij}=t_{ij}$ for $i\ne j$.
+Define $\mathcal C_0=\{\alpha(t):\wh(t)\le2\}$, the radius-two
+matrix chart about $M=I_p$. Let $k=\binom p2$, so $m=2k$.
+
+\begin{corollary}[Exact matching chart]\label{cor:matching}
+The true labels on $\mathcal C_0\subseteq W$ are
+\[
+ \alpha(t)\in E\quad\Longleftrightarrow\quad
+     t_{ij}=t_{ji}\text{ for all }i<j.
+\]
+The optimal unrestricted outer completion size on this \emph{care
+subset} is exactly $m-1$. In particular, a single nonreciprocal edit
+of the matrix $I_p$ has source complexity exactly $s+1$.
+\end{corollary}
+\begin{proof}
+With at most two off-diagonal ones, symmetry occurs only at the zero
+matrix and at one reciprocal pair, each of which describes an
+equivalence relation. Every asymmetric word is NO by
+Theorem~\ref{thm:equiv}. A circuit computing the XNOR of each of the
+$k$ reciprocal bit pairs and ANDing the $k$ outputs costs
+$k+(k-1)=m-1$ gates. Conversely the zero-toggle word is a YES and
+every one-bit toggle is a NO, so all $m$ input coefficients are
+essential on this care; Lemma~\ref{lem:saturation}'s connectedness
+count, applied to the \emph{outer} $m$ inputs, gives $m-1$ gates.
+For a singleton edit $(i,j)$ the three affected matched/cross terms
+factor as $U_i(V_i+V_j)+U_jV_j$; compared with the two original
+matched products this pays exactly one additional XOR, giving
+$\rho\le s+1$. The non-equivalence lower gives equality.
+\end{proof}
+
+The $m-1$ lower bound does \emph{not} add once per chart under arbitrary
+gate sharing. The next assertion nevertheless isolates one genuine
+extra compatibility condition, using an actual NO at distance two from
+another actual YES; it does not assume an arbitrary off-care label.
+
+\begin{proposition}[One extra gate on a larger actual care subset]
+\label{prop:one-extra}
+For $p\ge3$, let $\mathcal A$ consist of $\mathcal C_0$ and the
+word whose only off-diagonal ones are
+$t_{12},t_{21},t_{23},t_{32}$. All its labels are fixed by $W$, and
+\[
+              \BC(\mathcal A)\ge m.
+\]
+This is an $m$-gate lower bound on a \emph{specified subset}, not an
+additive $D/\mathrm{poly}(d)$ lower bound for the entire $W$.
+\end{proposition}
+\begin{proof}
+The extra matrix has two reciprocal edges sharing vertex $2$ but
+lacks the reciprocal pair $(1,3)$. It violates transitivity and is
+NO. Adding precisely those two missing coefficients makes one
+three-element equivalence class, hence a YES at coefficient distance
+two. Thus the extra point lies in the genuine care $W$.
+
+Suppose a correct outer circuit used at most $m-1$ gates. Every raw
+coefficient input is essential on $\mathcal C_0$, so
+Lemma~\ref{lem:saturation} forces a read-once tree on the $m$ free
+inputs. Normalize its output by complementing the final answer, so
+$h(0)=0$. Correctness on the origin and unit vectors forces the
+linear ANF coefficient of every variable in $h$ to be one. Therefore
+at every normalized internal gate both child linear contributions
+must propagate, and its Boolean ANF has the form
+$U+V+\gamma UV$ with $\gamma\in\{0,1\}$.
+
+Correctness on two-toggle points forces the quadratic coefficient
+of $x_ex_f$ in $h$ to be zero exactly when $e,f$ are the two
+orientations of the same reciprocal pair, and one otherwise. In a
+read-once tree of the displayed form, this coefficient is exactly
+$\gamma$ at the lowest common ancestor of leaves $e,f$ (all
+intervening linear coefficients equal one). The graph of quadratic
+coefficients is therefore $K_m$ with a perfect matching removed.
+Its complement has exactly the $k$ reciprocal-pair connected
+components; the canonical union/join cotree forces a root join of
+$k$ two-variable XOR blocks. Consequently the \emph{entire} function
+is the one fixed completion
+\[
+ h(t)=\bigvee_{i<j}(t_{ij}\oplus t_{ji}),\qquad
+ \neg h(t)=\bigwedge_{i<j}(t_{ij}\leftrightarrow t_{ji}).
+\]
+It accepts the extra four-toggle matrix, contradicting its true NO
+label. Thus at least $m$ gates are necessary. The argument uses a
+read-once tree only because a hypothetical $m-1$-gate unrestricted
+DAG is forced to be one; it does not assume every minimal circuit
+has fanout one.
+\end{proof}
+
+\begin{proposition}[One shared decoder for both endpoint neighborhoods]
+\label{prop:two-centres}
+For $p\ge3$, the two actual radius-two coefficient neighborhoods of
+$M=I_p$ and $M=J_p$ have a \emph{common}, fixed outer classifier
+costing at most
+\begin{equation}\label{eq:two-centres}
+                     3m/2+3=3k+3
+\end{equation}
+$B_2$ gates. Only $I_p$ and $J_p$ are treated as the two centers;
+the statement is not about every translated chart or all $W$.
+\end{proposition}
+\begin{proof}
+For each reciprocal pair compute the equality bit
+$e_{ij}=(t_{ij}\leftrightarrow t_{ji})$ ($k$ gates) and AND them to
+form $E_{\mathrm{sym}}$ ($k-1$ gates). Choose one orientation bit
+$a,b,c$ from each of three \emph{distinct} reciprocal pairs.
+Compute their majority as
+$z=(a\land b)\lor((a\lor b)\land c)$ (four gates). Also compute
+$A=\bigwedge_{i<j}t_{ij}$, taking one representative bit per pair;
+reuse the wire $a\land b$ from the majority circuit, so this
+costs only another $k-2$ ANDs. Output
+\[
+       E_{\mathrm{sym}}\land(\neg z\lor A),
+\]
+with two final gates. The exact total is
+$k+(k-1)+4+(k-2)+2=3k+3$.
+
+On the radius-two ball about the all-zero off-diagonal matrix,
+if symmetry holds there are zero or one positive reciprocal pair,
+so $z=0$ and the classifier accepts, correctly by
+Corollary~\ref{cor:matching}. On the ball about the all-ones
+matrix, if symmetry holds there are zero or one \emph{missing}
+reciprocal pair. Because $p\ge3$, the latter breaks transitivity;
+all-ones itself is the only YES in that ball. Here $z=1$, and
+$A=1$ holds exactly at the all-ones center. Asymmetric points are
+rejected on both balls. These are complete statements about the
+true care labels of the two neighborhoods.
+\end{proof}
+
+\begin{remark}[Why chart copies do not yield a direct sum]
+\label{rem:sharing}
+Suppose $K$ copies of the entire block chart have disjoint sets of
+\emph{all} their nonzero coefficient positions (the two base
+monomials and all $p^2$ possible block monomials), though their
+original address variables need not be disjoint. On the union
+of the $K$ translated full-chart cares, the $Km$ free off-diagonal
+coefficient inputs can be combined into $m$ aggregate bits with
+$m(K-1)$ XOR gates, after which one
+Theorem~\ref{thm:equiv} classifier suffices. Thus on this union,
+\[
+ Km-1\ \le\ C_{B_2}(\text{union care})
+ \ \le\ Km+5\binom p3-1.
+\]
+The lower follows from essentiality of all $Km$ bits at the
+respective chart centers. The upper exploits the fact that only one
+chart's variable bits are live on any one cared point. This is an
+explicit reuse counterexample to adding local nonlinear penalties
+per chart. Disjointness is a hypothesis on coefficient supports,
+not a claim that arbitrary copies or the full $W$ admit this decoder.
+\end{remark}
+
+\subsection{Independent finite controls, prior art, and exact boundary}
+The saturated-source branch reports a separately written Python 3 verifier.  It implements
+\emph{separate} (i) cotree reconstruction from the monomial
+co-occurrence graph and (ii) exhaustive positive read-once support
+generation. Comparing them for every homogeneous full-support
+polynomial through $q=5$ gives respectively
+\[
+\begin{array}{c|rrrr}
+q&2&3&4&5\\ \hline
+\text{candidate polynomials}&2&6&54&1754\\
+\text{recognized and independently generated}&2&5&18&97
+\end{array}
+\]
+with zero discrepancies. Every fixed-diagonal matrix was checked at
+$p=2,3,4$, giving respectively $2$ of $4$, $5$ of $64$, and $15$
+of $4096$ actual YES matrices. All set partitions through $p=7$
+were also checked as positive instances; their counts are
+$2,5,15,52,203,877$ for $p=2,3,4,5,6,7$. That implementation also ran 2,000 fixed-seed
+random matrices at each $p=5,6,7$, 400 rank-factor and paid
+transpose-network tests at each $p=2,\dots,7$, 300 exact
+ANF-reconstruction tests at each $p=2,\dots,6$, and all radius-two
+inputs in both endpoint neighborhoods at $p=3,\dots,7$ (3,364
+label evaluations). The forced four-toggle NO and its distance-two
+YES completion were verified for $p=3,\dots,8$. All comparisons use
+binary integers and sets, without floating point or external code.
+These are finite falsification controls, not an exhaustive oracle for
+unrestricted circuit minimization, an external referee, or a formal
+proof-checker.
+
+\subsubsection*{Separation from the established literature}
+The co-occurrence/normality criterion, cograph cotree algorithm and
+polynomial explicit-DNF factoring follow from
+Gurvich~\cite{KLNSW}, Golumbic--Mintz--Rotics~\cite{GMR06,GMR08};
+Shpilka--Volkovich~\cite{SV14} treats arithmetic read-once testing in
+specified representations. This section does \emph{not} claim novelty
+for those classical statements. The specialized bridge that makes
+them applicable to $\rho_{n,d}$ is the saturation and lowest-layer
+argument, with unrestricted source gates and an information-set
+rather than a global equality condition. The exact matrix-chart
+classification, paid rank-$r$ synthesis, two-centre sharing and the
+one-extra-gate witness are project-specific consequences with
+self-contained proofs above; their originality relative to the
+entire literature has not been certified by an external referee.
+
+
+\clearpage
+\section{Canonical product partitions from truncated
+multilinear commutators}
+\label{sec:truncated-commutators}
+
+\subsection{Setting and distinction from Boolean multiplication}
+
+All polynomial calculations in this section are over
+\(\mathbb F_2\). Put
+\[
+  R=\mathbb F_2[x_1,\ldots,x_q],
+  \qquad \mathfrak m=(x_1,\ldots,x_q).
+\]
+For \(S\subseteq[q]\), write \(x^S=\prod_{i\in S}x_i\).
+A polynomial is \emph{multilinear} if each variable has
+individual degree at most one.
+
+For \(d\geq0\), let
+\[
+  F=\sum_{\substack{S\subseteq[q]\\|S|\leq d}}
+           f_S x^S
+\]
+be the observed truncated multilinear polynomial.
+Two polynomials agree through degree \(d\) if they are
+congruent modulo \(\mathfrak m^{d+1}\).
+
+For multilinear polynomials, this congruence is equivalent
+to agreement of the represented Boolean functions on
+the information set
+\[
+  I_{q,d}=\{x\in\{0,1\}^q:|x|\leq d\}.
+\]
+Indeed, the coefficient and value tables on this downset
+are related by the invertible Boolean subset-zeta transform.
+
+\emph{Crucial convention.} Derivatives and products used
+to construct the commutator are taken in the ordinary
+integral domain \(R\). We do not impose \(x_i^2=0\) or
+\(x_i^2=x_i\) during those calculations. Exponents of two
+are retained. Only after constructing the commutator do
+we discard terms above a specified total degree.
+
+For a nonzero polynomial \(P\), define its order
+\[
+  \nu(P)=\min\{\deg m:m\text{ is a monomial of }P
+                           \text{ with nonzero coefficient}\}.
+\]
+Let \(\pi_{\leq k}\) denote truncation to total degree at
+most \(k\).
+
+\subsection{The full-polynomial commutator}
+
+For distinct \(i,j\), define
+\begin{equation}
+  \Delta_{ij}(P)
+  =P\,\partial_i\partial_jP
+    +(\partial_iP)(\partial_jP).
+  \label{eq:ordinary-commutator}
+\end{equation}
+Every occurrence of \(\Delta_{ij}\) in this section means
+the ordinary-ring expression \eqref{eq:ordinary-commutator}.
+
+For a multilinear polynomial, write
+\[
+  P=P_{00}+x_iP_{10}+x_jP_{01}+x_ix_jP_{11},
+\]
+with the four coefficient polynomials independent of
+\(x_i,x_j\). Expanding gives
+\begin{equation}
+  \Delta_{ij}(P)
+    =P_{00}P_{11}+P_{10}P_{01}.
+  \label{eq:four-cofactor-commutator}
+\end{equation}
+Thus our expression is the characteristic-two version of
+the multilinear commutator used by Shpilka and Volkovich
+\cite{SV10,SV14}.
+
+\begin{lemma}[Full-polynomial product graph]
+\label{lem:full-product-graph}
+Let \(P\in R\) be nonzero and multilinear. Construct a
+graph \(\Gamma(P)\) on the variables occurring in \(P\),
+joining \(i\ne j\) when \(\Delta_{ij}(P)\ne0\).
+
+Its connected components are exactly the variable sets
+of the irreducible factors of \(P\) in the ordinary
+polynomial ring.
+\end{lemma}
+
+\begin{proof}
+Because \(P\) is multilinear, any factorization of \(P\)
+has factors on pairwise disjoint variable sets: individual
+degrees add under multiplication in the integral domain
+\(R\).
+
+Write its irreducible factorization as
+\[
+  P=P_1\cdots P_m.
+\]
+If \(i,j\) belong to different factors, grouping the
+factors into \(A(X)B(Y)\), with \(i\in X\), \(j\in Y\), gives
+\[
+  P_i=A_iB,\quad P_j=AB_j,\quad P_{ij}=A_iB_j.
+\]
+Consequently
+\[
+  PP_{ij}+P_iP_j
+    =AA_iBB_j+AA_iBB_j=0.
+\]
+
+Conversely, suppose distinct \(i,j\) occur in one
+irreducible factor \(Q\). We claim
+\(\Delta_{ij}(Q)\ne0\).
+
+If this commutator vanished, then
+\[
+  Q Q_{ij}=Q_iQ_j.
+\]
+The polynomial ring is a unique factorization domain,
+so the irreducible polynomial \(Q\) is prime.
+It would divide \(Q_i\) or \(Q_j\). But both derivatives
+are nonzero, because \(Q\) is multilinear and depends
+on both variables, and neither derivative contains its
+differentiated variable. Hence neither can be divisible
+by \(Q\). This is a contradiction.
+
+Let \(T=P/Q\). Its variables are disjoint from those
+of \(Q\). Direct differentiation gives
+\[
+  \Delta_{ij}(P)=T^2\Delta_{ij}(Q)\ne0.
+\]
+Thus all pairs inside a nonsingleton irreducible factor
+are joined, and no pair in different factors is joined.
+The assertion follows.
+\end{proof}
+
+\begin{remark}[Established full-polynomial result]
+Lemma~\ref{lem:full-product-graph} is not claimed as new.
+The commutator and its variable-disjoint factorization
+criterion appear in Shpilka--Volkovich
+\cite[Definition 4.5 and Lemma 4.6]{SV10}; the graph
+of nonzero commutators is used in their proof of
+Theorem 4.1. The proof above is included to make the
+characteristic-two conventions explicit.
+\end{remark}
+
+\subsection{Exact recovery from a degree-truncated trace}
+
+Let \(F\ne0\) have degree at most \(d\) and order
+\(h=\nu(F)\). For each distinct pair \(i,j\), define the
+\emph{visible commutator}
+\begin{equation}
+  \Delta^{[d]}_{ij}(F)
+    =\pi_{\leq d+h-2}\Delta_{ij}(F).
+  \label{eq:visible-commutator}
+\end{equation}
+
+Let \(\Gamma_d(F)\) be the graph on
+\(\operatorname{var}(F)\) joining \(i,j\) exactly when
+\(\Delta^{[d]}_{ij}(F)\ne0\).
+
+\begin{theorem}[Truncated product-partition criterion]
+\label{thm:truncated-product-partition}
+Let \(F\ne0\) be multilinear of degree at most \(d\),
+and let \(X\sqcup Y=\operatorname{var}(F)\).
+The following are equivalent:
+\begin{enumerate}
+\item There exist multilinear polynomials
+  \(A\in\mathbb F_2[X]\) and
+  \(B\in\mathbb F_2[Y]\) such that
+  \[
+    F\equiv AB\pmod{\mathfrak m^{d+1}}.
+  \]
+\item No edge of \(\Gamma_d(F)\) crosses the partition
+  \(X\mid Y\).
+\end{enumerate}
+\end{theorem}
+
+We give the degree-lifting argument in full. Its key
+point is that an ordinary rational logarithmic derivative
+can be used in characteristic two, even though a
+characteristic-zero formal logarithm cannot be assumed.
+
+\begin{lemma}[Restricted mixed-derivative kernel]
+\label{lem:restricted-mixed-kernel}
+Let \(X,Y\) be disjoint variable sets, and let
+\(A(X),B(Y)\) be nonzero multilinear polynomials.
+Suppose \(E(X,Y)\) is multilinear and
+\[
+  \partial_i\partial_j
+        \left(\frac{E}{AB}\right)=0
+       \qquad(i\in X,\ j\in Y)
+\]
+in the rational-function field.
+
+Then there are multilinear polynomials \(U(X),V(Y)\)
+such that
+\begin{equation}
+  E=B\,U+A\,V.
+  \label{eq:tangent-product}
+\end{equation}
+If \(A,B,E\) are homogeneous of degrees \(p,q,k\),
+respectively, \(U,V\) may be chosen homogeneous of
+degrees \(k-q\) and \(k-p\).
+\end{lemma}
+
+\begin{proof}
+Consider the finite-dimensional \(\mathbb F_2\)-spaces
+\[
+ {\cal V}_X=
+ \{N(X)/A(X):N\text{ multilinear in }X\},
+ \qquad
+ {\cal V}_Y=
+ \{N(Y)/B(Y):N\text{ multilinear in }Y\}.
+\]
+Both contain the constant function \(1\).
+Since \(E\) is multilinear,
+\[
+  \frac{E}{AB}\in{\cal V}_X\otimes{\cal V}_Y.
+\]
+
+We first establish that the common kernel of all
+\(X\)-partial derivatives acting on \({\cal V}_X\)
+is precisely \(\mathbb F_2\cdot1\).
+
+Indeed, write numerator and denominator as affine
+polynomials in any chosen \(x_i\):
+\[
+  N=N_0+x_iN_1,\qquad A=A_0+x_iA_1.
+\]
+Then
+\[
+  \partial_i(N/A)=0
+  \quad\Longleftrightarrow\quad
+  N_1A_0+N_0A_1=0.
+\]
+Over the rational-function field in the other variables,
+this equality makes \(N/A\) independent of \(x_i\).
+Applying it successively to every variable shows that
+the ratio is constant.
+
+This restriction to multilinear numerators and
+denominators matters in characteristic two: the
+ordinary rational-function field also contains
+nonconstant squares whose derivatives vanish, but
+those cannot arise here as nonconstant ratios with
+numerator and denominator separately multilinear.
+
+Define
+\[
+ D_X:{\cal V}_X\longrightarrow
+       \bigoplus_{i\in X}\mathbb F_2(X),
+       \quad
+       R\mapsto(\partial_iR)_{i\in X},
+\]
+and similarly \(D_Y\).
+We have established
+\[
+  \ker D_X=\mathbb F_2\cdot1,\qquad
+  \ker D_Y=\mathbb F_2\cdot1.
+\]
+
+All mixed derivatives of \(E/(AB)\) vanish, so
+\[
+  (D_X\otimes D_Y)(E/(AB))=0.
+\]
+Elementary linear algebra, after choosing complementary
+subspaces to the two one-dimensional kernels, yields
+\[
+ \ker(D_X\otimes D_Y)
+ =
+ (\mathbb F_2\cdot1)\otimes{\cal V}_Y
+ +{\cal V}_X\otimes(\mathbb F_2\cdot1).
+\]
+Hence
+\[
+  E/(AB)=U(X)/A(X)+V(Y)/B(Y)
+\]
+for multilinear numerators \(U,V\).
+Multiplication by \(AB\) proves
+\eqref{eq:tangent-product}.
+
+In the homogeneous case, take the homogeneous
+degree-\(k\) part of this equality. It retains
+multilinearity and gives the claimed degrees.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:truncated-product-partition}]
+First suppose
+\(F\equiv AB\pmod{\mathfrak m^{d+1}}\),
+with the factors depending on disjoint variable sets.
+Write \(P=AB\) and \(E=F-P\).
+Since \(F\) is nonzero through degree \(d\),
+\(\nu(P)=\nu(F)=h\), and
+\(\nu(E)\ge d+1\).
+
+For \(i\in X,j\in Y\), the full commutator
+\(\Delta_{ij}(P)\) vanishes. Expanding
+\(\Delta_{ij}(P+E)\), every term containing \(E\)
+has degree at least \(d+h-1\):
+two derivatives lower degree by at most two.
+Therefore
+\[
+  \pi_{\le d+h-2}\Delta_{ij}(F)=0.
+\]
+This proves necessity.
+
+For sufficiency, assume every visible cross-commutator
+vanishes.
+
+Write the homogeneous decomposition
+\[
+  F=F_h+F_{h+1}+\cdots+F_d,
+  \qquad F_h\ne0.
+\]
+The degree-\((2h-2)\) term of every cross-commutator
+is \(\Delta_{ij}(F_h)\). Since
+\(2h-2\le d+h-2\), it vanishes.
+
+By Lemma~\ref{lem:full-product-graph}, the homogeneous
+polynomial \(F_h\) factors across \(X\mid Y\):
+\[
+  F_h=A_p(X)B_q(Y),
+  \qquad p+q=h,
+\]
+where \(A_p,B_q\) are nonzero homogeneous multilinear
+polynomials. A constant factor is allowed when
+\(p=0\) or \(q=0\).
+
+We construct multilinear factors \(A,B\) degree by
+degree, with lowest homogeneous parts \(A_p,B_q\).
+
+Suppose \(AB\) agrees with \(F\) through degree \(k-1\),
+for some \(h<k\le d\). Let
+\[
+  E_k=F_k-(AB)_k.
+\]
+All operations are in characteristic two, so the sign
+may also be written as \(+\).
+Put \(P=A_pB_q=F_h\).
+
+Because the error first occurs in degree \(k\),
+the homogeneous degree-\((h+k-2)\) part of the difference
+of cross-commutators equals
+\[
+  P(E_k)_{ij}
+  +P_{ij}E_k
+  +P_i(E_k)_j
+  +P_j(E_k)_i.
+\]
+The commutator of \(AB\) vanishes identically across
+\(X\mid Y\); the observed commutator of \(F\) vanishes
+through \(d+h-2\), which includes this degree.
+Thus the displayed expression is zero.
+
+In the rational-function field, the quotient rule in
+characteristic two gives the exact identity
+\[
+ P^2\partial_i\partial_j(E_k/P)
+  =
+  P(E_k)_{ij}+P_{ij}E_k
+   +P_i(E_k)_j+P_j(E_k)_i.
+\]
+Since \(P\ne0\),
+\[
+  \partial_i\partial_j(E_k/P)=0
+   \qquad(i\in X,j\in Y).
+\]
+
+Apply Lemma~\ref{lem:restricted-mixed-kernel} to
+\(P=A_pB_q\). There exist homogeneous multilinear
+polynomials \(U(X)\) and \(V(Y)\), of degrees
+\(k-q\) and \(k-p\), for which
+\[
+  E_k=B_qU+A_pV.
+\]
+Replace
+\[
+  A\longleftarrow A+U,
+  \qquad B\longleftarrow B+V.
+\]
+The degree-\(k\) change in their product is exactly
+\(E_k\). Lower degrees are unchanged, and the extra
+term \(UV\) has degree \(2k-h>k\).
+
+Inducting to \(k=d\) constructs multilinear factors
+with
+\[
+  F\equiv AB\pmod{\mathfrak m^{d+1}}.
+\]
+This proves sufficiency.
+\end{proof}
+
+\begin{corollary}[Canonical finest partition]
+\label{cor:finest-product-partition}
+The connected components of \(\Gamma_d(F)\) form
+the unique finest variable partition for which \(F\)
+admits a product representation through degree \(d\).
+Every coarser partition obtained by grouping these
+components is also admissible.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:truncated-product-partition} says
+exactly that an admissible bipartition cannot cut an
+edge. Thus every admissible block is a union of graph
+components.
+
+For simultaneous factorization into all components,
+first split off one component using the theorem.
+If its factor has order \(p\), the complementary factor,
+of order \(h-p\), is needed only through degree \(d-p\).
+
+For a pair of variables in different remaining graph
+components, the cross-commutator of the original
+product equals the square of the extracted factor
+times the complementary commutator. The extracted
+factor is nonzero, and its lowest degree is \(p\).
+Consequently, a nonzero complementary commutator
+within the degree bound required for the residual
+factor would yield a nonzero original commutator
+within degree \(d+h-2\), contradicting the graph
+construction.
+
+The theorem therefore applies recursively to the
+complementary factor. This constructs a product over
+all connected components. Uniqueness of the finest
+partition follows because every product partition
+must respect the original graph.
+\end{proof}
+
+\subsection{Explicit reconstruction from a minimum monomial}
+
+The graph criterion can be supplemented by an elementary
+coefficient certificate which works whether or not
+\(f_\varnothing=0\).
+
+\begin{lemma}[Minimum-monomial anchor]
+\label{lem:anchored-product}
+Let \(F\ne0\), and choose a monomial \(x^M\)
+of minimum degree \(h\) with \(f_M=1\).
+For a proposed partition \(X\sqcup Y\), put
+\[
+  M_X=M\cap X,\qquad M_Y=M\cap Y.
+\]
+Define coefficients, whenever the indicated positions
+are observable, by
+\[
+  a_A=f_{A\cup M_Y}\quad(A\subseteq X),\qquad
+  b_B=f_{M_X\cup B}\quad(B\subseteq Y).
+\]
+Set unavailable coefficients to zero.
+
+Then a disjoint-variable factorization through degree
+\(d\) exists if and only if
+\begin{equation}
+ f_S=a_{S\cap X}b_{S\cap Y}
+       \qquad\text{for all }|S|\le d.
+ \label{eq:anchored-check}
+\end{equation}
+When it exists, these coefficients give explicit
+factors whose truncated product is \(F\).
+\end{lemma}
+
+\begin{proof}
+Suppose \(F\equiv AB\) with \(A\) on \(X\) and \(B\)
+on \(Y\). The coefficient of \(x^M\) is
+\(a_{M_X}b_{M_Y}=1\), so both factors have that
+coefficient equal to one.
+
+Minimality of \(M\) implies that every nonzero
+coefficient of \(A\) has degree at least \(|M_X|\),
+and every nonzero coefficient of \(B\) has degree
+at least \(|M_Y|\). Otherwise multiplication by
+the corresponding anchor coefficient of the other
+factor would produce a nonzero monomial of \(F\)
+below degree \(h\).
+
+Because the variable sets are disjoint, every product
+coefficient is an individual product:
+\[
+ f_{A\cup B}=a_A b_B
+\]
+where observable. Taking \(B=M_Y\) or \(A=M_X\)
+proves the forced coefficient formulas.
+
+If a coefficient of \(A\) is unavailable, then
+\(|A|+|M_Y|>d\). It cannot contribute to a product
+coefficient of degree at most \(d\), since every
+nonzero coefficient of \(B\) has degree at least
+\(|M_Y|\). The symmetric argument applies to
+unavailable coefficients of \(B\).
+
+Thus setting unavailable coefficients to zero
+preserves the observed product, and
+\eqref{eq:anchored-check} is necessary.
+Conversely, that identity directly verifies the
+product of the constructed factors, so it is
+sufficient.
+\end{proof}
+
+\begin{remark}[Computational cost and scope]
+Let
+\[
+  L=\sum_{j=0}^{d}\binom qj.
+\]
+All visible commutators can be constructed by ordinary
+sparse polynomial arithmetic in
+\(O(q^2L^2\operatorname{poly}(q,d))\) bit operations,
+using exponent vectors with entries \(0,1,2\).
+Connected components and the anchored coefficient
+checks require polynomial additional work.
+
+This is polynomial in the explicit coefficient-table
+length. It is not a statement about polynomial-time
+factorization of arbitrary succinct arithmetic circuits,
+and it does not imply that an arbitrary shared Boolean
+circuit admits a read-once representation.
+\end{remark}
+
+\subsection{Why the ordinary ring is necessary}
+
+The nilpotent and Boolean quotient algebras are useful
+for other purposes, but must not replace \(R\) in
+\eqref{eq:ordinary-commutator}.
+
+For example, set
+\[
+  F=z(x+y).
+\]
+Then
+\[
+  \Delta_{xy}(F)=z^2\ne0
+\]
+in \(\mathbb F_2[x,y,z]\).
+The full and truncated product graph correctly joins
+\(x\) to \(y\) and separates the factor \(z\).
+
+In the quotient with \(z^2=0\), this decisive
+commutator disappears. The resulting graph would
+incorrectly permit a product split separating
+\(x\) from \(y\).
+
+Output phase also matters. The polynomial \(xy\)
+factors into \(x\cdot y\), whereas \(1+xy\) is
+irreducible as a multilinear polynomial in \(x,y\):
+\[
+  \Delta_{xy}(xy)=0,\qquad
+  \Delta_{xy}(1+xy)=1.
+\]
+Thus the zero-constant case cannot be reduced to
+the unit-constant case simply by replacing \(F\)
+with \(1+F\).
+
+\subsection{Overlapping semantic interfaces do not form
+a compatible product partition}
+
+We next distinguish genuine polynomial product
+partitions from one-bit interfaces of Boolean circuits.
+
+Let \(X\) be a subset of original Boolean variables
+and let \(y\) denote all remaining originals.
+A \emph{one-input/one-output semantic interface}
+for \(X\) consists of a Boolean function \(H(b,x)\),
+an outside selector \(\beta(y)\), and unary outside
+contexts \(G_y\) such that
+\[
+  f(x,y)=G_y(H(\beta(y),x)).
+\]
+The selector and contexts are allowed to depend on
+the outside variables but not on \(x\).
+
+For fixed \(x\), define its interface signature
+\[
+  \tau_H(x)=(H(0,x),H(1,x))\in\{0,1\}^2.
+\]
+
+\begin{lemma}[Four-row bound]
+\label{lem:interface-four-rows}
+If \(X\) has a one-bit incoming and one-bit outgoing
+semantic interface, then the complete truth table
+of \(f\), viewed with rows indexed by assignments
+to \(X\) and columns indexed by assignments to
+its complement, has at most four distinct rows.
+\end{lemma}
+
+\begin{proof}
+For any fixed outside assignment \(y\), the output
+depends on \(x\) only through the selected coordinate
+\(H(\beta(y),x)\) of \(\tau_H(x)\).
+Therefore two private assignments having the same
+two-bit signature produce identical outside-row
+functions. There are only four possible signatures.
+\end{proof}
+
+\begin{proposition}[Crossing fully observable interfaces]
+\label{prop:crossing-interfaces}
+There is a six-essential-variable Boolean function of
+exact unrestricted binary-gate complexity six which
+has no binary pair merge and no canalizing or
+XOR-separable original input, yet admits two crossing
+fully observable, two-gate read-once semantic interfaces
+whose union admits no one-bit interface.
+\end{proposition}
+
+\begin{proof}
+Use original variables \(t,a,b,c,d,e\) and define
+\begin{equation}
+ f=
+ ((t\lor a)\land\neg b)
+ \oplus
+ \neg\!\left(((t\land\neg c)\oplus d)\lor e\right).
+ \label{eq:crossing-example}
+\end{equation}
+Its displayed implementation has exactly six binary
+gates: two on the left, three on the right, and one
+final XOR.
+
+For clarity, all remaining calculations use ANF over
+\(\mathbb F_2\). Put
+\[
+  P=t+a+ta,\qquad Q=t(1+e).
+\]
+Then \(P Q=Q\), and direct expansion gives
+\begin{equation}
+  f=P(1+b)+(1+e)(1+d+t+tc).
+  \label{eq:crossing-anf}
+\end{equation}
+
+First take \(X=\{b,c\}\). Define
+\[
+  H_X(\beta,b,c)=b+\beta c.
+\]
+This is a two-gate read-once interface. Using \(PQ=Q\),
+equation \eqref{eq:crossing-anf} becomes
+\begin{equation}
+ f=
+ \underbrace{P+(1+e)(1+d+t)}_{K(t,a,d,e)}
+ +P\,H_X(Q,b,c).
+ \label{eq:first-interface}
+\end{equation}
+The incoming selector is \(Q=t(1+e)\).
+Both selector states occur in contexts with \(P=1\),
+so both nonconstant slices of the interface are
+observable.
+
+Its four private assignments realize all four
+signatures:
+\[
+  (H_X(0,b,c),H_X(1,b,c))=(b,b+c)
+      \in\{00,01,10,11\}.
+\]
+
+Next take \(Y=\{c,d\}\). Define
+\[
+  H_Y(\beta,c,d)=d+\beta c.
+\]
+Equation \eqref{eq:crossing-anf} also gives
+\begin{equation}
+ f=
+ \underbrace{P(1+b)+(1+e)(1+t)}_{K'(t,a,b,e)}
+ +(1+e)\,H_Y(t,c,d).
+ \label{eq:second-interface}
+\end{equation}
+Again \(H_Y\) has two read-once gates.
+For \(e=0\), both incoming states \(t=0,1\) are
+observable. The four assignments to \(c,d\) again
+realize all four signatures.
+
+The two private sets cross:
+\[
+  X\cap Y=\{c\},\qquad
+  X\setminus Y=\{b\},\qquad
+  Y\setminus X=\{d\}.
+\]
+
+Their union is \(Z=\{b,c,d\}\). Index outside
+assignments by \(t+2a+4e\), and represent each
+eight-entry outside row as a hexadecimal byte.
+Direct evaluation of \eqref{eq:crossing-example}
+gives
+\[
+\begin{array}{c|c}
+ (b,c,d)&\text{outside-row mask}\\ \hline
+ (0,0,0)&\mathrm{EB}\\
+ (1,0,0)&\mathrm{05}\\
+ (0,1,0)&\mathrm{E1}\\
+ (1,1,0)&\mathrm{0F}\\
+ (0,0,1)&\mathrm{E4}\\
+ (1,0,1)&\mathrm{0A}\\
+ (0,1,1)&\mathrm{EE}\\
+ (1,1,1)&\mathrm{00}
+\end{array}
+\]
+All eight rows are distinct. By
+Lemma~\ref{lem:interface-four-rows},
+\(Z\) cannot have a one-bit incoming/outgoing interface.
+Thus the two valid crossing interfaces cannot be fused.
+
+It remains to certify the claimed exact source
+complexity and reduced status. The complete
+six-variable truth-table mask of \(f\), with input
+index \(t+2a+4b+8c+16d+32e\), is
+\[
+  \mathrm{0x0E0E0E0E0EA4F15B}.
+\]
+For each pair of original variables, count the
+distinct cofactors on the other four variables
+obtained from its four assignments. The counts are
+\[
+\begin{array}{c|ccccc}
+ &a&b&c&d&e\\ \hline
+ t&3&4&3&4&4\\
+ a& &3&4&4&4\\
+ b& & &4&4&4\\
+ c& & & &4&3\\
+ d& & & & &3
+\end{array}
+\]
+Every count exceeds two, so no pair can be replaced
+by the output of a single binary gate.
+
+A trimmed circuit on six essential originals must
+have at least five binary gates, by connectedness
+of its output ancestry. Equality would force a
+read-once tree, which necessarily has a gate joining
+two original-variable leaves. Such a pair would
+have at most two distinct cofactors, contrary to
+the table. Hence at least six gates are required.
+The displayed source attains six.
+
+Finally, every single-variable cofactor is
+nonconstant. The pairs of cofactor support sizes,
+over the remaining five variables, are
+\[
+\begin{array}{c|rrrrrr}
+ \text{pinned variable}&t&a&b&c&d&e\\ \hline
+ f|_{x=0}&12&12&20&14&16&16\\
+ f|_{x=1}&16&16&8&14&12&12
+\end{array}
+\]
+None is constant, and the two cofactors of any
+variable cannot be complementary, since their
+support sizes do not sum to \(32\).
+Therefore no variable is canalizing or an XOR peel.
+
+This establishes the proposition.
+\end{proof}
+
+\begin{remark}[Precise obstruction]
+The proposition does not say that the commutator
+product graph is incorrect. The two semantic
+interfaces are not independent-variable product
+factors of \(f\).
+
+Instead, it disproves the following proposed
+global recovery rule:
+\[
+ \text{``If two overlapping private subsets each have
+ a fully observable four-state interface, merge them.''}
+\]
+Each local representation is valid, but their union
+may require more than one incoming bit.
+
+The example also distinguishes semantic
+factorization from gate-optimal realization:
+a locally valid interface need not coincide with
+a module in a chosen minimum-gate source.
+Any algorithm charging an unrestricted source budget
+must account for incoming-selector computation
+and the surrounding circuit, not merely for
+the internal read-once interface.
+\end{remark}
+
+\subsection{Relation to prior factorization and
+read-once recognition}
+
+The full commutator characterization, the full
+factor graph, and polynomial-time factorization
+of explicitly sparse multilinear polynomials are
+established results
+\cite{SV10,SV14,VolkovichSparse}.
+
+The truncated criterion in
+Theorem~\ref{thm:truncated-product-partition}
+addresses a different input specification:
+only the coefficient positions of total degree at most
+\(d\) are supplied, and higher coefficients are
+unspecified. It establishes existence and explicit
+construction of disjoint-variable product factors
+matching that trace. No claim of priority over
+unexamined finite-jet or truncated-series
+factorization literature is made.
+
+Existing arithmetic read-once reconstruction and
+characterization results
+\cite{SV14,VolkovichROP} concern related but
+different access models and hypotheses.
+Boolean read-once learning also has a substantial
+prior literature \cite{AHK93}.
+The present product-partition criterion must not be
+advertised as a general deterministic reconstruction
+theorem for unrestricted shared Boolean circuits,
+or as a proof of a Boolean circuit lower bound.
+
+In particular, the crossing-interface example
+shows why a canonical multiplicative partition
+cannot automatically be promoted to a canonical
+partition of reusable computational modules.
+
+\paragraph{Scope.}
+The results in this section concern exact
+factorization of truncated multilinear coefficient
+data and one explicit obstruction to interface
+fusion. They do not establish a lower bound for
+all completions of the project's Boolean
+circuit-size promise and do not resolve
+unrestricted \(P\) versus \(NP\).
+
+
+\clearpage
+\section{Shared-gate obstructions to truncated additive and multiplicative decomposition}
+\label{sec:shared-gate}
+
+\paragraph{Scope.}
+We give an explicit, small, shared-gate architecture whose observed low-degree
+polynomial has no disjoint additive or multiplicative root decomposition, even
+after complementing the output.  A five-variable selector hides an arbitrary
+source circuit behind this fixed indecomposable quadratic signature.  More
+importantly, source counting and cube edge isoperimetry produce \emph{actual}
+positive/negative adjacent pairs in the original radius-two care set whose
+additive and both phase-aware multiplicative graphs are identical.  The
+negative endpoint exists by a finite counting argument: no efficient algorithm
+or closed-form coordinate list for that endpoint is established.  We do
+\emph{not} claim an unrestricted separator lower bound, a complete
+source-membership algorithm, or a resolution of \(P\) versus \(NP\).
+
+\subsection{Model, observed graphs, and a necessary product-cut test}
+
+Fix an integer \(n\), put
+\begin{equation}\label{eq:parameters}
+ d=\lceil\log_2 n\rceil,\qquad s=d^2,\qquad
+ D=\sum_{j=0}^{d}\binom{n}{j},\qquad
+ \calI_{n,d}=\{x\in\{0,1\}^{n}:|x|\le d\}.
+\end{equation}
+An input \(a\in\F^D\) is the squarefree ANF coefficient vector
+of the unique degree-at-most-\(d\) multilinear polynomial
+\(
+ P_a(x)=\sum_{|S|\le d}a_S x_S
+\), where \(x_S=\prod_{i\in S}x_i\).  Its \emph{source
+complexity} \(\rho_{n,d}(a)\) is the minimum number of unrestricted
+fan-in-two Boolean gates in a circuit agreeing with \(P_a\) at every
+point of \(\calI_{n,d}\); each gate may implement any one of the 16
+binary Boolean operations, and fanout is unrestricted.  Define
+\begin{equation}\label{eq:care}
+ E=\{a:\rho_{n,d}(a)\le s\},\qquad
+ W=E+\operatorname{Ball}_{D}(2).
+\end{equation}
+Every point of \(W\setminus E\) has mandatory negative label in the
+\emph{fixed-care} problem.  This is not the differently thresholded global
+Gap-MCSP promise.
+
+We work in the \emph{ordinary} polynomial ring \(\F[x_1,\ldots,x_n]\)
+when taking formal derivatives and products: \(x_i^2\) is \emph{not}
+identified with \(x_i\).  For a nonzero observed polynomial \(P\) and
+\(c\in\F\), define
+\begin{equation}\label{eq:commutator}
+ \mathcal M^{(c)}_{ij}(P)
+   =(P+c)\,\partial_i\partial_j P
+       +(\partial_iP)(\partial_jP),\quad i\ne j.
+\end{equation}
+For a nonzero \(P+c\), write \(h_c\) for its least total monomial
+degree.  The phase-aware \emph{product graph} \(G_c(P)\) has an edge
+\(ij\) when \(\mathcal M^{(c)}_{ij}(P)\) has a nonzero monomial of
+degree at most \(d+h_c-2\).  The \emph{additive graph} \(G_+(P)\)
+has an edge \(ij\) if the quadratic coefficient \([x_ix_j]P\) is one.
+The graphs are taken on the \emph{active} original variables; unused
+original variables are common isolated vertices and carry no information.
+Connectivity of \(G_+\) is a sufficient obstruction to an additive root,
+but the absence of an additive graph edge need not prove an additive
+factorization of an arbitrary higher-degree polynomial.
+
+The full-polynomial version of \eqref{eq:commutator} is the familiar
+cofactor commutator of Shpilka and Volkovich
+\cite[Definition~2.13, Lemma~2.15, Corollary~2.17]{SV14}.
+Its degree-truncated use here requires the following independently checked
+necessary condition.
+
+\begin{lemma}[Degree-truncated product obstruction]\label{lem:trunc-product}
+Let \(P=\tr_{\le d}H\ne0\) be the observed multilinear polynomial
+of a Boolean function \(H\).  Suppose \(H+c=A(X)B(Y)\) with
+\(X\cap Y=\varnothing\) and both factors nonconstant on their
+respective variable sets.  Put \(h_c=\deg_{\min}(P+c)\).  For each
+\(i\in X\), \(j\in Y\), the polynomial
+\(\mathcal M^{(c)}_{ij}(P)\) has no nonzero monomial of total degree
+at most \(d+h_c-2\).  If \(H=A(X)+B(Y)\), then \(G_+(P)\) has no
+edge crossing \(X\mid Y\).
+\end{lemma}
+\begin{proof}
+Write \(Q=H+c\), \(R=P+c=\tr_{\le d}Q\), and \(T=Q-R\).
+Every nonzero monomial of \(T\) has degree at least \(d+1\).
+Since \(Q=A(X)B(Y)\), for crossing \(i,j\) the formal identity
+\(
+ Q Q_{ij}+Q_iQ_j=0
+\)
+holds in characteristic two.  Expanding \(Q=R+T\), each term of
+\((Q Q_{ij}+Q_iQ_j)-(R R_{ij}+R_iR_j)\)
+contains \(T\) or one of its derivatives.  The minimum degrees of
+\(R,R_i,R_{ij}\) are respectively at least
+\(h_c,h_c-1,h_c-2\), while those of
+\(T,T_i,T_{ij}\) are at least \(d+1,d,d-1\).
+Consequently every difference term has degree at least
+\(d+h_c-1\).  The terms through degree \(d+h_c-2\) in
+\(R R_{ij}+R_iR_j=\mathcal M^{(c)}_{ij}(P)\) vanish.
+For an additive split, no monomial in the full ANF meets both sides,
+so no observed quadratic monomial does.  Notice that this argument
+requires only a \emph{necessary} product-cut condition, not a claimed
+converse for arbitrary truncated source circuits.
+\end{proof}
+
+Every essential-in-both-inputs binary Boolean gate is, after allowing
+constant output complementation, either XOR-type (a sum of functions on
+disjoint variable sets) or a product of affine shifts of its two input
+functions.  This follows by writing its truth table as
+\(\alpha+\beta u+\gamma v+\delta uv\): if \(\delta=0\)
+it is affine and otherwise
+\(\alpha+\beta u+\gamma v+uv=(u+\gamma)(v+\beta)
+ +\alpha+\beta\gamma\).
+Thus if both graphs \(G_0(P),G_1(P)\) admit no nontrivial product cut
+and \(G_+(P)\) is connected, no read-once binary source on the active
+variables can agree with \(P\) on \(\calI_{n,d}\).
+This last conclusion uses the displayed necessary graph tests only;
+it does not assert that connected/complete graphs certify large
+\emph{general} circuit complexity.
+
+\subsection{An exact fork count and an indecomposable quadratic backbone}
+
+Choose a disjoint partition of a set \(X\) of \(q\) original variables
+into three nonempty blocks, denoted \(\mathrm T,\mathrm U,\mathrm V\),
+and write
+\(
+ T=\sum_{i\in\mathrm T}x_i,
+ U=\sum_{i\in\mathrm U}x_i,
+ V=\sum_{i\in\mathrm V}x_i
+\)
+for their binary parities.  Define
+\begin{equation}\label{eq:mux}
+ B(X)=T+(T+U)V=T+TV+UV.
+\end{equation}
+This is the \emph{one-fork backbone}.  All its monomials have degree
+one or two.  There are exactly \(q-3\) XOR gates to compute the
+three block parities, followed by the three binary gates
+\(T+U\), \((T+U)V\), and \(T+(T+U)V\).  Hence its explicit
+presentation has exactly
+\begin{equation}\label{eq:gate-mux}
+ q-3+3=q
+\end{equation}
+ordinary gates; the already-computed \(T\) wire is reused at the
+branch and at the output.  No XOR or shared wire is free except the
+ordinary fanout itself.
+
+\begin{lemma}[Complete two-phase product graphs]\label{lem:complete-mux}
+Let \(d\ge4\).  For the quadratic polynomial \(B\) in
+\eqref{eq:mux}, \(G_+(B)\) is connected and
+\(G_0(B)=G_1(B)=K_X\), the complete graph on the \(q\) active
+variables.  The same statements hold for every multilinear
+\(P=B+G\) in which all monomials of \(G\) have total degree at least
+five, with the product-graph cutoff computed using the
+\emph{respective} phases \(P+c\).
+\end{lemma}
+\begin{proof}
+The quadratic edges of \(B\) are precisely
+\(
+ (\mathrm T\times\mathrm V)
+ \cup(\mathrm U\times\mathrm V)
+\), so \(G_+(B)\) is connected.
+The derivatives of \(B\) with respect to an original variable in
+\(\mathrm T,\mathrm U,\mathrm V\) are, respectively,
+\(1+V,V,T+U\).  For distinct \(i,j\), direct multiplication in
+the ordinary polynomial ring gives the following \emph{formal}
+commutators (the line records the types of \(i,j\)):
+\begin{equation}\label{eq:mux-table}
+\begin{array}{c|c}
+ \text{types of }i,j&\mathcal M^{(c)}_{ij}(B)\\\hline
+ \mathrm T,\mathrm T&(1+V)^2\\
+ \mathrm U,\mathrm U&V^2\\
+ \mathrm V,\mathrm V&(T+U)^2\\
+ \mathrm T,\mathrm U&(1+V)V\\
+ \mathrm T,\mathrm V&U+c\\
+ \mathrm U,\mathrm V&T+c
+\end{array}
+\end{equation}
+Every entry is nonzero and has a nonzero monomial of degree at most
+two, for both \(c=0,1\): the squared nonempty parity forms are
+nonzero \emph{formal} polynomials, even when they would simplify under
+Boolean idempotence.  Since \(B\) has least degree one and \(B+1\)
+has least degree zero, the cutoffs are \(d-1\) and \(d-2\), both at
+least two for \(d\ge4\).
+
+Now put \(P=B+G\) with \(\deg_{\min}G\ge5\).
+The difference between its commutator and that of \(B\) is
+\begin{align*}
+ \mathcal M^{(c)}_{ij}(P)-\mathcal M^{(c)}_{ij}(B)
+  ={}&(B+c)G_{ij}+G B_{ij}+G G_{ij}\\
+    &+B_iG_j+G_iB_j+G_iG_j .
+\end{align*}
+Its every nonzero term has degree at least three, using
+\(\deg_{\min}G_{ij}\ge3\),
+\(\deg_{\min}G_i\ge4\), and
+\(\deg_{\min}G\ge5\).
+Therefore the degree-at-most-two commutator coefficients are
+\emph{identical} for \(P\) and \(B\), in both phases.  The degree-one
+and degree-two coefficients of \(P\) are likewise those of \(B\).
+The least degrees of \(P\) and \(P+1\) remain one and zero,
+respectively, so every graph is unchanged.  This proves the claim.
+\end{proof}
+
+\begin{proposition}[The first shared-gate stratum]\label{prop:first-fork}
+Assume \(d\ge4\), \(n\ge s\), and \(q=s\).  The observed word of
+\(B\) has \emph{exact} partial source complexity
+\(\rho_{n,d}(B)=s\).  It is not read-once, although the displayed
+source has only one reconvergent parity wire.  More generally, for
+\(r\ge1\) and pairwise disjoint nonempty groups
+\(\mathrm T,\mathrm U_1,\mathrm V_1,\ldots,
+\mathrm U_r,\mathrm V_r\) of total size \(q\), the source
+\begin{equation}\label{eq:multifork}
+ F_r=T+\sum_{i=1}^{r}(T+U_i)V_i
+\end{equation}
+has a paid \((q+r-1)\)-gate presentation, all \(q\) originals are
+essential on \(\calI_{n,d}\) when \(d\ge2\), its additive graph
+is connected, and its two product graphs are complete for \(d\ge4\).
+The \(r>1\) display is an \emph{upper} circuit count, not a claim
+that every member has minimum complexity \(q+r-1\).
+\end{proposition}
+\begin{proof}
+Every variable of \(\mathrm T\) appears with singleton ANF
+coefficient one.  Every variable of \(\mathrm U\) has a quadratic
+interaction with any variable of \(\mathrm V\), and conversely.
+Thus all \(q\) original variables are essential already on the
+weight-two information ball.  Any circuit has at least \(q-1\)
+gates by the connected input-to-output ancestry bound.
+If a circuit with \(q-1\) gates existed, its trimmed ancestry would
+have \(q\) essential input nodes and \(q-1\) gate nodes with at most
+\(2(q-1)\) gate-input occurrences.  Connectivity forces each live
+non-output node to have exactly one outgoing occurrence, so this
+ancestry is a binary read-once tree.  Lemmas~\ref{lem:trunc-product}
+and~\ref{lem:complete-mux}, including both output phases, exclude
+its possible root gates.  Thus \(q-1\) gates are impossible, and
+\eqref{eq:gate-mux} gives \(\rho(B)=q=s\).
+
+For \eqref{eq:multifork}, the \(2r+1\) block parities cost
+\(q-(2r+1)\) XOR gates.  Each branch costs exactly three gates:
+\(T+U_i\), multiplication by \(V_i\), and addition into the running
+accumulator.  This totals \(q+r-1\).  Its quadratic graph has all
+edges \(\mathrm T\times\mathrm V_i\) and
+\(\mathrm U_i\times\mathrm V_i\), so is connected.  The formal
+mixed determinants fall into the same types as
+\eqref{eq:mux-table}, with the additional cases
+\(\mathrm U_i\)-\(\mathrm U_j\),
+\(\mathrm V_i\)-\(\mathrm V_j\), and
+\(\mathrm U_i\)-\(\mathrm V_j\) for \(i\ne j\).
+They have respective nonzero quadratic parts \(V_iV_j\),
+\((T+U_i)(T+U_j)\), and \(V_i(T+U_j)\).
+The same-block cases have formal squares, and the crossing
+\(\mathrm T\)-\(\mathrm V_i\) and
+\(\mathrm U_i\)-\(\mathrm V_i\) cases have respective nonzero
+linear parts \(U_i\) and \(T\) for either output phase.
+Consequently every unordered pair has a nonzero commutator term of
+degree at most two.  For \(d\ge4\) the required cutoffs include
+these terms.  The formula displays \(r\) extra uses of the shared
+\(T\) wire relative to a tree; no lower bound equal to its displayed
+size is asserted for \(r>1\).
+\end{proof}
+
+\subsection{Universal five-selector padding and the source-complexity interval}
+
+\begin{theorem}[Small-circuit padding with both product graphs complete]
+\label{thm:padding}
+Let \(d\ge6\), \(6\le q\le n\), choose an active set \(X\)
+of \(q\) original variables with fixed nonempty partition
+\(\mathrm T\sqcup\mathrm U\sqcup\mathrm V\), and fix any five-set
+\(Z\subset X\).  Put \(Y=X\setminus Z\) and \(z_Z=\prod_{i\in Z}x_i\).
+For an arbitrary Boolean function \(f\) on \(Y\), including one
+computed by a circuit with arbitrary shared gates, define
+\begin{equation}\label{eq:padding}
+ P_f(X)=B(X)+z_Zf(Y),\qquad
+ \Phi(f)=\tr_{\le d}P_f\in\F^D.
+\end{equation}
+Then:
+\begin{enumerate}
+\item The \(q\) active originals are essential on \(\calI_{n,d}\),
+\(G_+(\Phi(f))\) is the same connected graph for every \(f\), and
+\(G_0(\Phi(f))=G_1(\Phi(f))=K_X\) for every \(f\).
+\item If \(f\) has a \(g\)-gate arbitrary-fanout \(B_2\) circuit,
+\begin{equation}\label{eq:padding-cost}
+  \rho_{n,d}(\Phi(f))\le g+q+6.
+\end{equation}
+Thus every such \(f\) for which \(g+q+6\le s\) gives a true
+\(E\) word.
+\item The trace of \(f\) on the smaller information ball
+\(\calI_{q-5,d-5}\) is exactly recoverable from \(\Phi(f)\), by setting
+all five selector variables to one and subtracting the known
+backbone.  If \(a\) is a degree-at-most-\(d-5\) coefficient word
+on \(Y\), then the induced affine injection \(a\mapsto\Phi(a)\)
+satisfies the two-sided, all-DAG bounds
+\begin{equation}\label{eq:two-sided}
+ \rho_{q-5,d-5}(a)-q-1
+ \le \rho_{n,d}(\Phi(a))
+ \le \rho_{q-5,d-5}(a)+q+6.
+\end{equation}
+Here the smaller source radius is clamped to \(q-5\) when necessary.
+\end{enumerate}
+No reverse preservation of the original fixed-care labels is claimed.
+\end{theorem}
+\begin{proof}
+Because the variables of \(f\) are disjoint from \(Z\), the
+product \(z_Z f(Y)\) is multilinear with every nonzero monomial of
+degree at least five.  Lemma~\ref{lem:complete-mux} applies after
+truncation to degree \(d\); in particular, the relevant mixed
+commutator coefficients of degrees zero, one and two are unchanged.
+The degree-one and degree-two coefficients are those of \(B\).
+These already witness that each active original is essential on the
+weight-two information ball, so the first claim holds.
+
+Compute the three block parities and their mux output using exactly
+\(q\) gates.  Compute \(z_Z\) using four AND gates, multiply it by
+an independently supplied \(g\)-gate circuit for \(f\) using one
+AND gate, and add this to \(B\) using one XOR gate.  This uses at
+most \(g+q+6\) gates.  Sharing of raw inputs or internal gates inside
+\(f\) is unrestricted and does not change the accounting.  The
+constructed source agrees with \(\Phi(f)\) on the original
+\(\calI_{n,d}\) by the definition of multilinear truncation, giving
+\eqref{eq:padding-cost}.
+
+For an assignment \(y\in\{0,1\}^{Y}\) of weight at most \(d-5\),
+set all \(Z\) variables to one and unused original variables to
+zero.  The resulting \(n\)-input assignment lies in
+\(\calI_{n,d}\).  On it,
+\(
+ f(y)=P_f(1_Z,y)+B(1_Z,y)
+\),
+so all indicated core values are recovered from the observed trace.
+In ANF coefficients, \([x_S]f\) for \(|S|\le d-5\) is copied to the
+unique coordinate \([x_{Z\cup S}]\Phi(f)\), while the fixed backbone
+has no terms of degree at least five.  This proves injectivity on
+that coefficient word and establishes the upper half of
+\eqref{eq:two-sided} by using a minimum core circuit.
+
+For the lower half, start instead with any \(g'\)-gate source circuit
+agreeing with \(\Phi(a)\) on the full original information ball.
+Hardwire the five selectors to one and all unused originals to zero.
+The resulting circuit computes \(f_a(y)+B(1_Z,y)\) on the entire
+smaller information ball.  Computing \(B(1_Z,y)\) with at most \(q\)
+gates and adding one XOR yields a legal core source of size
+\(g'+q+1\).  Thus \(\rho_{q-5,d-5}(a)\le g'+q+1\), and minimizing
+\(g'\) proves the claimed lower bound.  Neither this inequality nor
+its proof makes a core-NO-to-\(W\)-NO inference.
+\end{proof}
+
+\subsection{Genuine mandatory YES--NO edges with identical graphs}
+
+\begin{theorem}[Top-degree full-care obstruction]
+\label{thm:boundary}
+Let the parameters satisfy \eqref{eq:parameters}, put
+\(
+ q=\lfloor s/2\rfloor,\ m=q-5,\ k=d-5
+\), and assume
+\(q\le n\), \(q\ge6\), \(1\le k\le m\).
+Fix one partition \(\mathrm T\sqcup\mathrm U\sqcup\mathrm V=X\),
+\(|X|=q\), and one five-element set \(Z\subset X\).
+Let
+\begin{equation}\label{eq:top-flat}
+ M=\binom{m}{k},\quad
+ \Psi(a)=B+z_Z\sum_{\substack{S\subseteq Y\\|S|=k}} a_Sx_S,
+ \quad a\in\F^{M},\quad Y=X\setminus Z.
+\end{equation}
+All \(\Psi(a)\) are degree-at-most-\(d\) squarefree ANF words in the
+\emph{original} \(D\)-coordinate space.  Let
+\begin{equation}\label{eq:description}
+ w=\lceil\log_2(n+s+2)\rceil,\qquad
+ B_*=s(4+2w)+w,\qquad
+ r=\left\lfloor\frac{s-q}{d}\right\rfloor.
+\end{equation}
+If \(d\ge6\), \(M>B_*\), and \(r\le M\), then the image
+\(\mathcal A=\Psi(\F^M)\) contains at least
+\begin{equation}\label{eq:boundary-result}
+ \boxed{(M-B_*)\sum_{j=0}^{r}\binom Mj}
+\end{equation}
+\emph{distinct edges} \((e,u)\) such that
+\begin{equation}\label{eq:actual-labels}
+ e\in E,\quad u\in W\setminus E,\quad \Ham_D(e,u)=1.
+\end{equation}
+For each such edge, all lower-than-\(d\) coefficients and all
+essential original variables agree, and \(G_+\), \(G_0\), and \(G_1\)
+are identical at its endpoints (the last two are complete on \(X\)).
+The positive endpoint has an unrestricted source of at most \(s\)
+gates; the negative endpoint has a source of at most \(s+d\) gates,
+but by definition has no source of at most \(s\) gates.  The theorem
+asserts existence and a numerical count of edges, \emph{not an
+explicit polynomial-time procedure for naming one of them}.
+For all sufficiently large \(n\) the hypotheses hold.
+\end{theorem}
+\begin{proof}
+The map \(\Psi\) is an affine coordinate embedding: each input bit
+\(a_S\) appears at the distinct coefficient coordinate \(Z\cup S\),
+which has total degree \(5+k=d\).  Hence
+\begin{equation}\label{eq:isometry}
+ \Ham_D(\Psi(a),\Psi(a'))=\Ham_M(a,a').
+\end{equation}
+The coefficients below degree \(d\) are exactly those of \(B\), and
+all support variables are contained in \(X\).  Since \(B\) already
+makes every member of \(X\) essential at weights one or two, the
+\emph{essential set equals \(X\)} for every point of the image.
+By Lemma~\ref{lem:complete-mux}, the three decomposition graphs
+are therefore identical throughout \(\mathcal A\).
+
+We next count all true \(s\)-gate source traces, allowing arbitrary
+fanout, gate truth tables, dead gates, and use of any of the original
+\(n\) variables.  With constants available as two named input wires,
+a circuit padded to \(s\) gates is described by four bits per gate
+truth table, two \(w\)-bit predecessor addresses per gate, and one
+\(w\)-bit output address.  Some words may be invalid, which only
+increases the upper count.  Thus
+\begin{equation}\label{eq:E-count}
+ |E|\le 2^{B_*}.
+\end{equation}
+In particular, with
+\(A_0=\{a\in\F^M:\Psi(a)\in E\}\), its size \(t=|A_0|\)
+satisfies \(t\le2^{B_*}\).  The zero core gives \(\Psi(0)=B\)
+with a \(q\)-gate source, so \(t\ge1\).
+
+More quantitatively, if \(a\) has \(j\) nonzero core coefficients,
+construct \(B\) in \(q\) gates and append each degree-\(d\)
+monomial using at most \(d-1\) AND gates and one XOR.  The source
+cost is at most \(q+jd\), with every gate and input in the original
+arity paid.  Thus the Hamming ball \(\operatorname{Ball}_{M}(r)\)
+around \(0\) is contained in \(A_0\), giving
+\begin{equation}\label{eq:t-lower}
+ t\ge\sum_{j=0}^{r}\binom Mj.
+\end{equation}
+The assumption \(M>B_*\) makes \(A_0\) a proper subset of
+\(\F^M\), because \(|A_0|\le2^{B_*}<2^M\).
+
+For completeness, if \(S\subset\F^M\) has \(|S|=t\), its induced
+edge count is at most \(t\log_2 t/2\).  Induct on \(M\): splitting
+\(S\) by its first coordinate into pieces of sizes \(a\le b\),
+internal edges contribute at most
+\((a\log_2a+b\log_2b)/2\) by induction, and cross edges at most
+\(a\).  The required inequality is
+\(
+ a\log_2a+b\log_2b+2a\le(a+b)\log_2(a+b)
+\), which is equivalent to \(H_2(p)\ge2p\) for
+\(p=a/(a+b)\le1/2\).  It follows from concavity of binary entropy
+between \(0\) and \(1/2\), with \(0\log0=0\).  Subtracting twice
+this induced-edge bound from the \(Mt\) incident edge ends gives
+the edge-isoperimetric inequality
+\begin{equation}\label{eq:boundary-iso}
+ |\partial S|\ge t(M-\log_2t).
+\end{equation}
+This is the standard hypercube edge inequality
+\cite{Harper04}; we included the proof to keep its exact constant
+independent of an external theorem.
+
+Apply \eqref{eq:boundary-iso} to \(A_0\).  Using
+\eqref{eq:E-count} and \eqref{eq:t-lower} yields
+\(
+ |\partial A_0|\ge(M-B_*)\sum_{j=0}^{r}\binom Mj
+\).
+Every such edge maps by \eqref{eq:isometry} to one original
+coefficient flip from a genuine \(E\) source to a non-\(E\) word.
+The latter is within one edit of \(E\), so it is in the \emph{actual}
+mandatory \(W\setminus E\).  Adding the flipped degree-\(d\)
+monomial to the positive source uses at most \(d\) more gates,
+showing that the negative source has complexity at most \(s+d\).
+This proves \eqref{eq:actual-labels} and every graph claim.
+Finally \(M=\binom{\Theta(d^2)}{\Theta(d)}=2^{\Theta(d\log d)}\)
+while \(B_*=\Theta(d^3)\), so \(M>B_*\) eventually.  The other
+parameter inequalities likewise hold for all sufficiently large
+\(n\).\end{proof}
+
+\paragraph{Effective, but not efficient, endpoints.}
+If an actual pair of coefficient words and concrete small circuit descriptions
+are required instead of the cardinality certificate, there is a canonical
+finite procedure: enumerate all padded \(s\)-gate source descriptions,
+evaluate them on \(\calI_{n,d}\), and tabulate their distinct observed
+coefficient words.  Restrict the resulting YES set to the affine flat
+\(\mathcal A\), and choose the lexicographically first edge from its YES
+subset to the complement.  Retain the first source circuit for the YES
+endpoint; adding the edge's degree-\(d\) monomial produces an explicit
+at-most-\(s+d\)-gate circuit for the mandatory NO endpoint.
+The theorem guarantees that this deterministic procedure terminates.
+Its time and resulting coefficient descriptions can be enormous, so it is
+\emph{not} a polynomial-time explicit family, a closed-form negative
+instance, or a practical method for computing \(\rho_{n,d}\).
+
+\begin{corollary}[Fully numerical instance]\label{cor:n256}
+At \(n=256\), \(d=8\), \(s=64\), and \(q=32\), one may choose
+\(m=27\), \(k=3\).  The theorem gives
+\[
+ M=\binom{27}{3}=2925,\quad w=9,\quad B_*=1417,
+ \quad r=4,
+\]
+\[
+ \sum_{j=0}^{4}\binom{2925}{j}=3{,}047{,}865{,}120{,}301,
+ \qquad
+ |\partial A_0|\ge
+ \boxed{4{,}596{,}180{,}601{,}413{,}908}.
+\]
+These are forced genuine one-edit YES--mandatory-NO edges in the
+\emph{same} fixed graph-equivalence class.  The integer is not the
+number of minimal circuits, not a computed list of the edges, and
+not a gate lower bound.
+\end{corollary}
+
+\begin{remark}[Why the result does not decide the full care]
+\label{rem:scope}
+The graphs are an economical \emph{structural statistic}, not the
+whole coefficient word.  The degree-\(d\) coefficients vary within
+\(\mathcal A\), and a circuit can read them with arbitrary sharing.
+Therefore the number of boundary edges cannot be added as a lower
+bound on \(C(W)\), nor does it imply a nonnegative-rank lower bound
+for the full compulsory NO-by-YES shifted-Hamming matrix.  The
+core-transfer interval \eqref{eq:two-sided} has additive slack
+\(2q+7\); it does not transfer a sharp source-gate threshold.
+Likewise, a core outside its small-source class may map to an
+uncared word outside \(W\).  No \(P\ne NP\) consequence follows.
+\end{remark}
+
+\subsection{Comparison with previous decomposition theory and checks}
+
+\paragraph{Closest primary literature.}
+Gurvich's classical read-once characterization, discussed and
+reproved by Karchmer, Linial, Newman, Saks and Wigderson
+\cite{KLNSW}, concerns read-once Boolean formulas.
+The cograph algorithms of Corneil, Perl and Stewart
+\cite{CPS85} and the cograph/normality read-once
+recognition work of Golumbic, Mintz and Rotics
+\cite{GMR06} are related, but their prime-implicant
+co-occurrence graph is \emph{not} our low-degree ANF additive graph.
+The exact full-polynomial multiplicative commutator and separation
+lemma are already standard in Shpilka--Volkovich
+\cite[\S2.2, Lemma~2.15 and Corollary~2.17]{SV14}.
+Hence \eqref{eq:commutator} is \emph{not claimed as a new invariant}.
+The specific five-selector construction, its degree-truncated
+constant two-phase graph signature and the true fixed-care boundary
+bound \eqref{eq:boundary-result} are the contributions being
+isolated for further novelty review.  The primary references
+inspected do not by themselves establish or refute those exact
+claims; this is not an exhaustive literature search.  The original
+1977 Gurvich article was not directly accessible in this review;
+its role is documented through the independent 1993 primary treatment
+of Karchmer and coauthors.  The full Corneil--Perl--Stewart article
+was behind publisher access; only its primary abstract and publication
+metadata were checked.
+
+
+\section{Compatibility of the three results}
+\label{sec:compatibility}
+The saturated-source classification concerns a homogeneous
+$F$ of degree exactly $d$, supported on precisely $s+1$
+essential original variables.  Its conclusion is about
+\emph{existence of a read-once arithmetic polynomial}, forced by a
+\emph{Boolean} gate-count equality on $I_{n,d}$.
+The truncated commutator criterion, by contrast, applies to any
+nonzero multilinear trace of minimum degree $h$, including $h=0$,
+and characterizes \emph{disjoint-variable product partitions}
+modulo terms above degree $d$; it makes no gate-minimality claim.
+Finally, the shared-gate obstruction constructs traces with
+$q\le s$ essential originals whose source uses reconvergent wires.
+It demonstrates that neither a canonical factor partition nor a
+cograph-only strategy extends automatically from the saturated
+case to unrestricted fanout.  Its opposite labels occur in the
+actual coefficient care $W=E+\Ball_D(2)$ and are not assigned by
+an arbitrary completion.
+
+For clarity, in the truncated commutator section we denote the
+observed polynomial by $F$ and its minimum degree by $h$.
+In the saturated and shared-gate sections $D$ denotes the original
+coefficient-input length; $q$ always counts original source variables,
+not the $D$ coordinates presented to an outer recognizer.
+The product graph for an output phase $c\in\F$ is formed from
+$P+c$ and uses the phase-specific least degree.  Thus a factorization
+claim at phase zero cannot simply be transferred to phase one.
+\emph{Complete} polynomial factorization from the cited literature
+is different from the \emph{degree-truncated} extension criterion
+used here.
+
+\section{Limits, verification, and disclosure}
+\label{sec:limits}
+The section-specific theorems are confined to exact coefficient traces,
+restricted source strata, and structural graph signatures.
+In particular, the many adjacent source YES--NO edges established
+in Theorem~\ref{thm:boundary} cannot be charged individually to
+an arbitrary separating circuit, whose gates may be shared across
+all input charts.  Nor does the presence of those edges prove a
+nonnegative-rank lower bound or an unrestricted $P\ne NP$ separation.
+The described finite enumeration of a specific negative boundary
+point is not a polynomial-time method; it is an existence witness.
+
+\paragraph{Independent cross-checks in this assembly.}
+The AI-assisted assembly checked the source
+hypotheses and the consistency of the three sections, rederived the
+edge-isoperimetric arithmetic, and ran an independent finite
+polynomial computation comparing the truncated commutator criterion
+with anchored product reconstruction in 2,448 exhaustive tests on
+at most three variables and 4,200 additional four-variable sampled
+partition tests.  The two-phase one-fork graph was checked on
+1,400 source/phase/variable-pair trials, and the six-variable
+crossing-interface table was checked directly.
+A separate check compared the visible-commutator graph directly
+with all products of pairs of factors for each selected cut.
+On four variables it covered every nonzero polynomial through degree two
+and all seven unordered nontrivial cuts (14,329 pairs), and every
+nonzero polynomial through degree three for one fixed two-by-two cut
+(32,767 pairs). The two predicates agreed throughout.
+The author-supplied saturated-source section additionally reports
+finite controls up to five variables and complete fixed-diagonal
+matrix-chart tests for $p\le4$.  These are separate from the
+assembly's tests; no proof-assistant formalization or independent
+external referee has certified the combined manuscript.
+Finite computations are falsification controls, not substitutes
+for the all-size proofs.
+
+\paragraph{Use of AI.}
+This manuscript combines mathematical sections produced and
+revised through three private research conversations using
+OpenAI's GPT-6, including proof drafting, counterexample searches,
+symbolic calculations, source comparison, and LaTeX editing.
+The assembling assistant performed additional internal checks.
+This is substantial generative-AI assistance, not independent
+human peer review.  
+
+\begin{thebibliography}{99}\small
+\bibitem{KLNSW}
+M. Karchmer, N. Linial, I. Newman, M. Saks, and A. Wigderson,
+``Combinatorial characterization of read-once formulae,''
+\emph{Discrete Mathematics} 114 (1993), 275--282.
+\url{https://doi.org/10.1016/0012-365X(93)90372-Z}.
+\bibitem{GMR06}
+M. C. Golumbic, A. Mintz, and U. Rotics,
+``Factoring and recognition of read-once functions using cographs
+and normality, and the readability of functions associated with
+partial $k$-trees,''
+\emph{Discrete Applied Mathematics} 154 (2006), 1465--1477.
+\url{https://doi.org/10.1016/j.dam.2005.09.016}.
+\bibitem{GMR08}
+M. C. Golumbic, A. Mintz, and U. Rotics,
+``An improvement on the complexity of factoring read-once Boolean functions,''
+\emph{Discrete Applied Mathematics} 156 (2008), 1633--1636.
+\url{https://doi.org/10.1016/j.dam.2008.02.011}.
+\bibitem{CPS85}
+D. G. Corneil, Y. Perl, and L. K. Stewart,
+``A linear recognition algorithm for cographs,''
+\emph{SIAM Journal on Computing} 14 (1985), 926--934.
+\url{https://doi.org/10.1137/0214065}.
+\bibitem{SV10}
+A. Shpilka and I. Volkovich,
+``On the relation between polynomial identity testing and
+finding variable disjoint factors,''
+ICALP 2010, LNCS 6198, 408--419; expanded author version.
+\url{https://www.cs.tau.ac.il/~shpilka/publications/ShpilkaVolkovich10.pdf}.
+\bibitem{SV14}
+A. Shpilka and I. Volkovich,
+``On reconstruction and testing of read-once formulas,''
+\emph{Theory of Computing} 10 (2014), 465--514.
+\url{https://doi.org/10.4086/toc.2014.v010a018}.
+\bibitem{VolkovichSparse}
+I. Volkovich,
+``Deterministically factoring sparse polynomials into multilinear
+factors and sums of univariate polynomials,''
+\emph{LIPIcs APPROX/RANDOM} (2015), pp. 943--958.
+\url{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2015.943}.
+\bibitem{VolkovichROP}
+I. Volkovich,
+``Characterizing arithmetic read-once formulae,''
+\emph{ACM Transactions on Computation Theory} 8(1) (2016), article 2, pp. 1--19; arXiv:1408.1995.
+\url{https://arxiv.org/abs/1408.1995}.
+\bibitem{AHK93}
+D. Angluin, L. Hellerstein, and M. Karpinski,
+``Learning read-once formulas with queries,''
+\emph{Journal of the ACM} 40 (1993), 185--210.
+\url{https://doi.org/10.1145/138027.138061}.
+\bibitem{Harper04}
+L. H. Harper,
+\emph{Global Methods for Combinatorial Isoperimetric Problems},
+Cambridge University Press, 2004.
+\url{https://doi.org/10.1017/CBO9780511616679}.
+\end{thebibliography}
+\end{document}
