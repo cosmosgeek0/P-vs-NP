@@ -6,4 +6,8 @@
 
 These manuscripts concern restricted circuit and representation problems. Unrestricted P versus NP remains outside their conclusions. The finite checks accompany the written proofs and were developed in the original research project.
 
-The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip) contains five original branch checkers, the exact six-variable crossing fixture and a labeled reconstruction of the joint-paper checks. The original joint sample list and its seed could not be recovered. The coordinator’s separate 47,096 exhaustive comparisons are outside this package. Extract it and run `python3 run_all.py` with assertions enabled.
+The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip) contains five original branch checkers, the exact six-variable crossing fixture and a labeled reconstruction of the joint-paper checks. The original joint sample list and its seed could not be recovered. The original program for the coordinator’s separate 47,096 exhaustive comparisons is available below. Extract it and run `python3 run_all.py` with assertions enabled.
+
+## Exhaustive polynomial and cut comparisons
+
+[Original four-variable checker](check_polynomial_cuts.py). It compares direct enumeration of products across a variable partition with the criterion in the joint manuscript. The 14,329 degree-two polynomial–cut pairs run over seven partitions. The 32,767 degree-three pairs use the designated two-by-two partition. The count excludes the zero coefficient vector. The program also checks the separate combinatorial boundary count 4,596,180,601,413,908. Run `python3 check_polynomial_cuts.py` with Python 3.10 or later and assertions enabled. These are deterministic finite tests of the stated criterion.
