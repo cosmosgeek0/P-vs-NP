@@ -1,0 +1,714 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!45!black,citecolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\RO}{\mathrm{RO}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\Ball}{\operatorname{Ball}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\tr}{\operatorname{tr}_{\le d}}
+\newcommand{\Bx}{B_2}
+\title{A Unique-Centre, Two-Coefficient Obstruction to\\ Zero-Pinned Read-Once Recognition of Boolean Source Traces}
+\author{\texttt{admin@cosmosgeek.org}\\[2pt]
+        \texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026\\\small Research extraction; not externally peer reviewed}
+\hypersetup{pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},pdftitle={A Unique-Centre Two-Coefficient Obstruction to Zero-Pinned Read-Once Recognition}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $d=\lceil\log_2 n\rceil$, $s=d^2$, and consider the binary
+algebraic-normal-form coefficients of degree at most $d$ of functions on
+the \emph{original} $n$ variables.  Their source cost is the minimum size
+of an unrestricted fan-in-two Boolean circuit agreeing with the
+coefficients on inputs of weight at most $d$; arbitrary fanout and
+high-degree intermediate functions are allowed.  We give an explicit
+$s$-gate read-once source with $s+1$ essential variables and a two-coefficient
+perturbation $b$ which is outside the source range.  Its radius-two
+coefficient ball has exactly one source-range point, the original source.
+Nevertheless every \emph{coordinate-zero restriction of the displayed
+polynomial} to at most $d+1$ original variables is read-once; the smallest
+non-read-once such restriction has exactly $d+2$ variables.  A four-variable
+second-order coefficient witness, robust to unobserved higher degrees,
+proves the source lower bound and uniqueness.
+
+A complementary explicit example consists of two true saturated read-once
+source words differing in one coefficient, one of whose displayed
+truncated polynomials first fails a read-once test at arity $d+1$.
+A degree-$(d+1)$ term of its read-once source repairs that failure.
+Together the examples distinguish testing a displayed ANF polynomial
+from recognizing whether its \emph{partial data admit a read-once
+completion}.  They give no unrestricted outer-circuit lower bound and do
+not resolve $\mathrm P$ versus $\mathrm{NP}$.
+\end{abstract}
+
+\section{Introduction and precise scope}
+The construction begins with four disjoint pairs of variable groups,
+whose two parities are joined by OR, and an AND-selector $x_Z$:
+\[
+\mathsf e=x_Z\bigoplus_{j=1}^{4}(p_j\lor q_j),\qquad
+\mathsf b=\mathsf e+x_Zx_{a_1}x_{b_1}+x_Zx_{a_2}x_{b_2}.
+\]
+The two extra monomials cross different pairs of components.  We prove
+that their coefficient word is a true source NO with exactly one YES
+centre within coefficient distance two, even though every zero-pinned
+restriction through $d+1$ original variables is read-once.
+
+A read-once formula may compute a function whose full truth table is
+available, or it may be required only to agree with a given collection
+of low-weight input values.  The latter problem allows undisplayed
+high-degree monomials.  In particular, a local rejection rule applied to
+the polynomial written in the available coefficients may reject a
+legitimate read-once source.
+
+This paper isolates a precise boundary in an exact-range version of the
+minimum-circuit-size problem.  The construction puts a quadratic graph
+behind an AND selector of degree $d-2$.  Two disjoint cross edges spoil
+read-once source membership even though every zero-pinned restriction
+through $d+1$ variables is read-once.  The result is stronger than the
+appearance of a single induced four-vertex path: it also makes the genuine
+NO point uniquely close to the source range.
+
+Classical read-once functions, monotone normality and cograph
+factorization are well studied\;\cite{Gurvich,KLNSW,GMRotics,Corneil}.
+The novelty status of the \emph{specialized partial-source, unique-centre
+construction} has not been established against the entire literature.
+All structural statements required below are proved here rather than
+imported from a restricted positive-gate model.
+
+\section{Information-set model and two elementary read-once lemmas}
+\label{sec:basic}
+For a finite variable set $V$, write $x_S=\prod_{i\in S}x_i$
+($x_\varnothing=1$).  Every Boolean function has a unique squarefree
+ANF $f(x)=\sum_{S\subseteq V}a_Sx_S$ over $\F$.
+For $0\le d\le n$ put
+\[
+ I_{n,d}=\{x\in\{0,1\}^n:\wt(x)\le d\},\qquad
+ D=\sum_{j=0}^d\binom nj,
+\]
+and let $a$ denote the complete $D$-bit coefficient word of degree at
+most $d$, with displayed polynomial
+$P_a=\sum_{|S|\le d}a_Sx_S$.
+Its \emph{partial source cost} is
+\[
+ \rho_{n,d}(a)=\min\bigl\{g:\text{an unrestricted $g$-gate $\Bx$
+ circuit $C$ agrees with $P_a$ on $I_{n,d}$}\bigr\}.
+\]
+An ordinary $\Bx$ gate is any of the 16 two-input Boolean functions;
+constants and positive input wires are free, every gate is charged, and
+fanout is unrestricted.  The circuit may compute an arbitrary function
+outside $I_{n,d}$.
+Throughout the main theorem let
+\[
+ d=\lceil\log_2n\rceil\ge7,\quad s=d^2,\quad
+ E=\{a:\rho_{n,d}(a)\le s\},\quad
+ W=E+\Ball_D(2),                                    \tag{2.1}
+\]
+where $+$ is coefficientwise XOR and the ball uses coefficient Hamming
+distance.  A word in $W\setminus E$ is a compulsory NO \emph{for this
+exact-range care}; no wide-gap promise is invoked.
+
+\begin{definition}[Zero-pinned restriction]\label{def:zero}
+For $T\subseteq[n]$, the \emph{zero-pinned restriction} $P_a|_{T,0}$
+sets every variable outside $T$ to zero.  This does \emph{not} mean
+arbitrary pinning of excluded variables to zero \emph{or one}.
+For $|T|\le d$ the entire restricted Boolean function of any agreeing
+source circuit is known from $a$, whereas for $|T|>d$ a possible source
+may contribute high-degree terms unseen by $a$.
+\end{definition}
+
+\begin{lemma}[Saturated gates force a tree]\label{lem:saturation}
+Suppose a coefficient word $a$ has exactly $q=s+1$ essential original
+variables on $I_{n,d}$.  If $\rho_{n,d}(a)\le s$, then every trimmed
+minimum-size source has exactly $s$ binary gates and is a read-once tree
+on those $q$ original variables.  Hence $a$ belongs to $E$ precisely
+when it admits a read-once $\Bx$ completion on its observed $q$
+essential originals.
+\end{lemma}
+\begin{proof}
+Trim the output ancestry of a minimum circuit and remove gates with
+constant or semantically unary outputs, absorbing those operations in
+remaining gates.  Let $g$ be the number of gates and $r$ the number of
+distinct raw input nodes in this ancestry.  The connected undirected
+underlying multigraph has $r+g$ vertices and at least $r+g-1$ edges.
+Every gate has at most two incoming wires, hence at most $2g$ edges.
+Thus $g\ge r-1\ge q-1=s$.  Since by assumption $g\le s$, equality
+holds throughout: $g=s$, $r=q$, every gate has two incoming edges, and
+the underlying multigraph has exactly $r+g-1=2g$ edges.  It is a tree;
+no raw variable or intermediate wire can fork or be duplicated in the
+ancestry.  Therefore the circuit is a read-once Boolean formula on
+exactly those $q$ observed essential originals.  Conversely, any
+read-once formula on these $q$ variables has exactly $q-1=s$ binary
+gates after a free choice of the existing 16 binary gate tables.
+The equivalence concerns a \emph{completion} of the partial coefficient
+word, not necessarily the displayed polynomial $P_a$.
+\end{proof}
+
+A nonzero coefficient $a_S$ involving an original variable $i$ makes
+$i$ essential on $I_{n,d}$.  Indeed, the Boolean derivative in $i$ is
+a nonzero degree-at-most-$(d-1)$ polynomial, hence is nonzero at some
+assignment of weight at most $d-1$ to its remaining inputs (by Boolean
+M\"obius inversion).  The two endpoints of that $i$-edge both lie in
+$I_{n,d}$.
+
+\begin{lemma}[An endpoint-sensitive four-path is forbidden]
+\label{lem:p4}
+Let $f$ be a four-variable function with variables $h,a,b,v$ and
+arbitrary higher ANF terms.  Suppose its \emph{quadratic} ANF graph is
+exactly the induced path $h-a-b-v$ and its \emph{linear} coefficients
+of $h$ and $v$ are one.  Then $f$ is not read-once over the unrestricted
+binary Boolean basis, regardless of its constant term or the linear
+coefficients of $a,b$.
+\end{lemma}
+\begin{proof}
+Assume a trimmed read-once tree exists.  At its root separate the leaf
+sets into nonempty parts $A,B$, and normalize the two child functions
+$u,v$ to have zero constant terms, absorbing phases into the root gate.
+The root has ANF
+\[
+ f=c+\alpha u+\beta v+\gamma uv,\qquad
+ \alpha,\beta,\gamma,c\in\F.
+\]
+For $i\in A,j\in B$ the quadratic cross coefficient is
+$\gamma[u]_{x_i}[v]_{x_j}$, so the cross-edge matrix has rank at most
+one.  Since the path is connected, every nontrivial cut has a cross
+edge and hence $\gamma=1$.
+If $h$ and $v$ lie in opposite root parts, their singleton
+coefficients force both corresponding child linear coefficients and
+$\alpha,\beta$ to equal one.  This forces the missing edge $hv$, a
+contradiction.
+If $h,v$ lie in the same part and the other part consists of both
+middle vertices $a,b$, the crossing edge matrix is a permutation
+matrix of size two, of rank two, again impossible.  Otherwise the
+other part is one middle vertex, say $a$.  The edge $ah$ forces its
+child linear coefficient and the $h$ child coefficient to be one.
+The singleton coefficient of $v$ forces the corresponding root-linear
+factor and the $v$ child coefficient to be one.  The cross edge $av$
+is then forced, contrary to the path.  The case with $b$ as the
+singleton part is symmetric.  All root partitions are exhausted.
+Crucially, no cubic or quartic coefficient was used.
+\end{proof}
+
+\begin{lemma}[Fixed NPN type of two active leaves]\label{lem:npn}
+In a read-once $\Bx$ formula, fix distinct input leaves $a,b$ and
+assign all remaining leaves arbitrarily.  Among those two-variable
+cofactors in which $a,b$ both remain essential, all cofactors are in
+one fixed input-negation, input-permutation and output-negation
+(NPN) class.  In particular such a formula cannot have one
+XOR/XNOR-type cofactor and another AND/OR/NAND/NOR-type cofactor on
+these same leaves.
+\end{lemma}
+\begin{proof}
+Take the least common ancestor of $a,b$.  At this gate each child,
+after the other variables are fixed, must compute a nonconstant unary
+function of its designated leaf, hence that leaf or its complement.
+If a gate above the ancestor were constant on its surviving child,
+both designated leaves would become inessential.  Consequently every
+gate above the ancestor transmits that child by identity or
+complement.  The same fixed two-input gate therefore describes every
+nondegenerate cofactor up to input and output phases and permutation.
+The two stated classes have different algebraic degree and cannot
+coincide under those operations.
+\end{proof}
+
+\section{An explicit two-edit family and its exact zero-restriction threshold}
+\label{sec:family}
+The smallest admissible degree in the family below is $d=7$; then
+$d^2-d+3=45$ gives enough variables for eight groups of size at least
+five.  Assume $n\ge d^2+1$, which is compatible with
+$d=\lceil\log_2 n\rceil$ for all such $d$.
+Put
+\[
+ r=d-2,\qquad q_0=s+1=d^2+1,\qquad q_Y=q_0-r=d^2-d+3.
+\]
+Choose a selector set $Z$ of $r$ original variables, and a disjoint set
+$Y$ of $q_Y$ variables, partitioned into eight nonempty labelled groups
+\[
+ L_1,R_1,L_2,R_2,L_3,R_3,L_4,R_4,
+ \qquad |L_i|,|R_i|\ge5.
+\]
+Other ambient originals are unused.  Write
+\[
+ p_j=\bigoplus_{u\in L_j}x_u,\qquad
+ q_j=\bigoplus_{v\in R_j}x_v,\qquad
+ h_Z=x_Z,
+\]
+and define the Boolean source polynomial
+\begin{equation}\label{eq:centre}
+ \mathsf e=h_Z F(Y),\qquad
+ F(Y)=\bigoplus_{j=1}^4(p_j\lor q_j)
+      =\sum_{y\in Y}x_y+
+        \sum_{j=1}^4\sum_{u\in L_j,v\in R_j}x_ux_v.
+\end{equation}
+Choose $a_1\in L_1,b_1\in L_2$ and
+$a_2\in L_3,b_2\in L_4$, and set
+\begin{equation}\label{eq:no}
+ T_j=Z\cup\{a_j,b_j\}\quad(j=1,2),\qquad
+ \mathsf b=\mathsf e+x_{T_1}+x_{T_2}.
+\end{equation}
+Let $e,b\in\F^D$ be the degree-$\le d$ coefficient words of
+$\mathsf e,\mathsf b$, respectively.  Both displayed polynomials are
+squarefree of degree at most $r+2=d$; there is no hidden term in
+\eqref{eq:centre}--\eqref{eq:no}.
+
+\begin{theorem}[Unique-centre NO and exact $d+2$ threshold]
+\label{thm:main}
+For every construction \eqref{eq:centre}--\eqref{eq:no} with
+$d\ge7$, the following assertions hold simultaneously:
+\begin{align}
+ &\rho_{n,d}(e)=s,\qquad e\in E,\qquad \Ham_D(e,b)=2;\label{eq:maina}\\
+ &b\in W\setminus E,\qquad
+             s<\rho_{n,d}(b)\le s+4;\label{eq:mainb}\\
+ &E\cap\Ball_D(b,2)=\{e\};\label{eq:mainc}\\
+ &\min\bigl\{|T|: \mathsf b|_{T,0}\text{ is not read-once}\bigr\}=d+2.
+ \label{eq:maind}
+\end{align}
+Every source-cost assertion uses unrestricted $\Bx$ DAGs, not a
+read-once-only source definition.  The last line refers \emph{only}
+to coordinate-zero restrictions of the \emph{displayed} polynomial.
+\end{theorem}
+\begin{proof}
+We divide the proof into four parts.
+
+\smallskip\noindent\textit{(1) Positive centre and exact gate count.}
+The eight group parities cost $q_Y-8$ XOR gates.  The four ORs and three
+XORs joining them cost seven gates.  The selector AND costs $r-1$,
+and one final AND joins it to $F$.  The total is
+\[
+ (q_Y-8)+7+(r-1)+1=q_Y+r-1=q_0-1=s.
+\]
+Every $y\in Y$ occurs in the nonzero ANF coefficient of $x_Zx_y$;
+every $z\in Z$ also occurs in such a coefficient.  All $q_0=s+1$
+originals are essential on $I_{n,d}$, by the observation preceding
+Lemma~\ref{lem:p4}.  Lemma~\ref{lem:saturation} gives the opposite
+bound $\rho(e)\ge q_0-1$, proving equality.  The two cross terms in
+\eqref{eq:no} are distinct, absent from $\mathsf e$, and of degree
+$d$, so $\Ham_D(e,b)=2$.  Adding their two AND products to $F$
+using two XOR gates and sharing the final selector AND gives the
+explicit additional four gates, proving $\rho(b)\le s+4$.
+
+\smallskip\noindent\textit{(2) All small zero-pinned restrictions.}
+On $Y$, let $G$ be the graph comprising the four disjoint complete
+bipartite graphs $K_{L_j,R_j}$ and the two additional edges
+$a_1b_1,a_2b_2$.  It remains bipartite: for each pair of crossed
+components reverse the choice of its bipartition on the second
+component.  In particular $G$ is triangle-free.  The polynomial
+$\mathsf b$ is $h_Z$ times the quadratic with all $Y$-singletons one
+and edge set $G$.
+
+If $|T|\le d+1$ and $Z\nsubseteq T$, then
+$\mathsf b|_{T,0}=0$.  If $Z\subseteq T$, at most three variables of
+$Y$ remain.  A triangle-free graph on three or fewer vertices is
+empty, one edge plus isolates, or a two-edge path.  With every
+remaining singleton coefficient one, its quadratic Boolean function
+is respectively an XOR of the variables,
+$(x_u\lor x_v)\oplus x_w$, or
+$x_c\lor(x_u\oplus x_v)$ with $c$ the path centre; degenerate cases
+are immediate.  Each is read-once.  Multiplication by the disjoint
+read-once selector $h_Z$ preserves read-once form.  Thus all
+zero-pinned restrictions of arity at most $d+1$ pass.
+
+Choose $u\in R_1,v\in R_2$ and let
+$T=Z\cup\{u,a_1,b_1,v\}$.  The graph induced on the four $Y$
+variables is exactly the path $u-a_1-b_1-v$; its endpoint singletons
+have coefficient one.  If $\mathsf b|_{T,0}$ were read-once, pinning
+all selectors in $Z$ to one would give a read-once four-variable
+function with the forbidden two-jet of Lemma~\ref{lem:p4}.
+Hence it is not read-once, and $|T|=r+4=d+2$, proving
+\eqref{eq:maind}.
+
+\smallskip\noindent\textit{(3) The NO label is compulsory even with
+unseen high-degree terms.}
+All $q_0$ source originals remain essential in $b$, since the
+coefficients $x_Zx_y$ were not changed.  If an $s$-gate unrestricted
+source agreed with $b$ on $I_{n,d}$, Lemma~\ref{lem:saturation}
+would force a read-once formula on precisely those $q_0$ leaves.
+Pin $Z$ to one and every $Y$ variable outside
+$\{u,a_1,b_1,v\}$ to zero.  Its four-variable cofactor must have the
+same \emph{linear and quadratic} coefficients as
+$\mathsf b|_{T,0}$ with $Z=1$: their values are determined by inputs
+with at most $r+2=d$ ones, which are in $I_{n,d}$.
+Any unseen source monomials of degree $d+1$ or more therefore cannot
+alter this two-jet.  Lemma~\ref{lem:p4} contradicts the read-once
+source.  This proves $b\notin E$ and the strict lower bound in
+\eqref{eq:mainb}; because $\Ham(e,b)=2$, it also proves $b\in W$.
+
+\smallskip\noindent\textit{(4) Uniqueness among every source-range
+centre within two edits.}
+Suppose $e'\in E$ and $\Ham(e',b)\le2$.
+Then $\Ham(e',e)\le4$.  Each original $y\in Y$ appears in
+$x_Zx_y$ and in at least $|R_j|$ or $|L_j|\ge5$ distinct
+$x_Zx_yx_w$ coefficients.  Every selector $z\in Z$ appears in all
+these coefficients.  Thus changing at most four coefficient bits
+cannot remove any of the $q_0$ essential source originals.  A
+source for $e'$ of size at most $s$ must, by saturation, be a
+read-once formula on exactly these $q_0$ originals.  In particular
+it cannot introduce any further essential original.
+
+There are at most two coefficient edits between $b$ and $e'$.
+For each $j=1,2$ select an endpoint $u\in R_{2j-1}$ and
+$v\in R_{2j}$ so that neither changed monomial which uses an endpoint
+of those groups can affect the four-variable $2$-jet on
+$\{u,a_j,b_j,v\}$.  Such a choice exists: a changed monomial
+containing two distinct endpoint variables of the same group
+vanishes on every such four-variable slice; otherwise it can force
+at most one forbidden choice of endpoint per group.  There are at
+most two edits and at least five choices per group.  Edits involving
+variables outside the slice vanish on pinning to zero.
+
+For this clean choice, any edit whose $Y$-support is not exactly
+$\{a_j,b_j\}$ can change only a constant or one of the two
+\emph{middle} singleton coefficients in the four-variable $2$-jet.
+It cannot remove either endpoint singleton or alter any of the three
+path edges and three nonedges, including the central edge
+$a_jb_j$.  By Lemma~\ref{lem:p4}, a read-once source therefore
+requires one edit of the form
+\begin{equation}\label{eq:mandatory-edit}
+ x_{R_j'\cup\{a_j,b_j\}},\qquad R_j'\subseteq Z,
+\end{equation}
+flipping that central edge when $Z$ is pinned to one.
+The two gadgets use disjoint pairs of $Y$ variables, so the same
+monomial cannot do this for both.  There are at most two edits:
+there is therefore exactly one edit \eqref{eq:mandatory-edit}
+for each $j$ and no others.
+
+If $R_j'\subsetneq Z$, consider two fully observed two-variable
+cofactors on the same leaves $a_j,b_j$, with all other $Y$ inputs
+zero.  First set all selectors in $Z$ to one: the original term
+$x_Z(x_{a_j}+x_{b_j})$, the crossed defect $x_Zx_{a_j}x_{b_j}$,
+and the alternate edit $x_{R_j'}x_{a_j}x_{b_j}$ leave the cofactor
+$x_{a_j}\oplus x_{b_j}$.
+Second set precisely the selectors in $R_j'$ to one and at least one
+remaining selector to zero.  The original terms and defect vanish,
+leaving $x_{a_j}x_{b_j}$.  All values used in these two cofactors
+have at most $|Z|+2=d$ original ones; hence they are forced by the
+coefficient agreement on $I_{n,d}$.  They are respectively XOR and
+AND, both essential in $a_j,b_j$, contradicting
+Lemma~\ref{lem:npn}.  Consequently $R_j'=Z$ for $j=1,2$.
+Both edits exactly cancel the two added terms, so $e'=e$.
+This proves \eqref{eq:mainc} and completes the theorem.
+\end{proof}
+
+\begin{example}[Smallest admissible parameter instance]
+\label{ex:d7}
+Take $n=65,d=7,s=49,r=5,q_0=50$.  Use five selectors and
+45 remaining live originals in the eight group sizes
+\[
+ (|L_1|,|R_1|,\ldots,|L_4|,|R_4|)
+  =(6,6,6,6,6,5,5,5).
+\]
+There are $45$ degree-six singleton-core coefficients and
+$6\cdot6+6\cdot6+6\cdot5+5\cdot5=127$
+degree-seven core-edge coefficients.  Thus $e$ has exactly $172$
+nonzero coefficients, and $b$ has $174$, at coefficient distance two.
+The centre has a $49$-gate source on exactly $50$ essential originals.
+For one defect, choose $u\in R_1$, $a_1\in L_1$,
+$b_1\in L_2$, $v\in R_2$.  The restriction to the five selectors
+and these four $Y$ variables is the first forbidden restriction, of
+arity $9=d+2$.  Every zero-pinned restriction to at most eight
+originals is read-once.  The remaining 15 ambient inputs are unused.
+\end{example}
+
+\section{A necessary hidden \texorpdfstring{degree-$(d+1)$}{degree-(d+1)} term: a true YES--YES edge}
+\label{sec:hidden}
+Theorem~\ref{thm:main} has a robust low-degree cofactor obstruction,
+so no unseen high-degree source terms can restore read-once membership.
+The following separate construction shows why merely testing the
+\emph{printed} degree-$\le d$ polynomial at arity $d+1$ is unsound.
+
+\begin{theorem}[A degree-$d+1$ repair of a displayed false negative]
+\label{thm:hidden}
+Let $d\ge5$, $s=d^2$, and $n\ge d^2+1$ with
+$d=\lceil\log_2 n\rceil$.  Partition $q_0-2=d^2-1$
+originals into $d$ disjoint groups $G_0,\ldots,G_{d-1}$ with
+$|G_0|=d-1$ and $|G_i|=d$ for $i\ge1$.  Add disjoint originals $p,q$.
+Set
+\begin{equation}\label{eq:hidden-source}
+ H=\bigvee_{i=0}^{d-1}x_{G_i},\qquad
+ U=H\land(p\leftrightarrow q),\qquad
+ V=p\lor(H\land\neg q).
+\end{equation}
+Let $u,v\in\F^D$ be their degree-$\le d$ coefficient words.
+Then $\rho_{n,d}(u)=\rho_{n,d}(v)=s$ and
+\[
+            \Ham_D(u,v)=1.                         \tag{4.2}
+\]
+Every zero-pinned restriction of $P_v$ to at most $d$ originals is
+read-once, but $P_v$ has a non-read-once zero-pinned restriction on
+$d+1$ originals.  That apparent obstruction is repaired by the
+actual read-once source $V$, whose first indispensable correction
+has degree $d+1$.
+\end{theorem}
+\begin{proof}
+$H$ is an OR of disjoint AND monomials, and has $q_0-3=s-2$
+binary gates, since it has $q_0-2$ distinct input leaves.  Each of
+$U,V$ adds exactly two $\Bx$ gates, so both have source circuits of
+size $s$.  Their Boolean ANFs over $\F$ are exactly
+\[
+ U=H(1+p+q),\qquad
+ V=p+H(1+p+q+pq),\qquad
+ V+U=p+Hpq.
+\]
+Every monomial of $H$ has degree at least $d-1$, so $Hpq$ has degree
+at least $d+1$ and disappears from the printed degree-$\le d$
+trace.  Consequently $v=u+\mathbf e_{\{p\}}$.
+
+Both coefficient words have $q_0=s+1$ essential original variables
+on $I_{n,d}$.  For a variable in $G_i$, the monomial $x_{G_i}$
+appears in both traces (its degree is $d-1$ or $d$).
+The inputs $p,q$ are witnessed in the first trace by
+$x_{G_0}p,x_{G_0}q$ (degree $d$), and in the second by the singleton
+$p$ and the monomial $x_{G_0}q$.  Lemma~\ref{lem:saturation} therefore
+proves the matching source lower bounds $s$.
+
+Set all originals outside $T=G_0\cup\{p,q\}$ to zero.  The
+\emph{displayed} polynomial is
+\[
+ P_v|_{T,0}=p+x_{G_0}(1+p+q),\qquad |T|=d+1.
+\]
+Fix $d-2$ of the $G_0$ variables to one, leaving one variable $z$.
+The remaining three-variable function is
+\begin{equation}\label{eq:g}
+             g(z,p,q)=p+z(1+p+q).
+\end{equation}
+It is not read-once.  Indeed a three-leaf read-once tree has some
+variable as a singleton child of its root, and the two cofactors
+obtained by pinning that variable must be constant, identical, or
+complementary functions of the other subtree.  For the three
+candidate singleton root variables the cofactor pairs are
+\[
+ \begin{array}{c|cc}
+ &\text{value zero}&\text{value one}\\ \midrule
+ z &p&1+q\\
+ p &z(1+q)&1+zq\\
+ q &p\lor z&p(1+z)
+ \end{array}
+\]
+none of which meets that condition.  Hence $P_v|_{T,0}$ cannot be
+read-once, because fixing inputs in a read-once formula preserves
+the read-once property.
+
+For any $T'\subseteq[n]$ of size at most $d$, a source's full
+Boolean function restricted to $T'$ is determined by its degree-$\le d$
+coefficients: every monomial of degree $>d$ vanishes on that
+coordinate subcube.  Thus $P_v|_{T',0}=V|_{T',0}$, and this is
+read-once since $V$ is.  The first failure of the \emph{printed}
+polynomial therefore has arity exactly $d+1$.
+
+On the displayed $T$-subcube the full source restores the missing
+monomial $x_{G_0}pq$:
+\[
+ V|_T=p+x_{G_0}(1+p+q+pq)
+      =p\lor\bigl(x_{G_0}\land\neg q\bigr),
+\]
+a read-once formula.  Its degree-$(d+1)$ term cannot be inferred from
+the observed degree-$\le d$ coefficients, finishing the proof.
+\end{proof}
+
+\begin{example}[Small admissible hidden-term control]
+For $n=26,d=5,s=25$, take five groups of sizes
+$(4,5,5,5,5)$ and two additional originals $p,q$.  The two
+$25$-gate read-once sources in \eqref{eq:hidden-source} differ in the
+observed trace only by the coefficient of $p$.  Their displayed
+polynomial fails read-once at $|G_0\cup\{p,q\}|=6$, while the full
+source restores $x_{G_0}pq$ of degree six.  This is an instance of the
+\emph{actual} $d=\lceil\log_2 n\rceil$ parameters, not a toy
+with an inconsistent source arity.
+\end{example}
+
+\section{What can and cannot be recognized from truncated coefficients}
+\label{sec:recognition}
+Lemma~\ref{lem:saturation} gives the exact conceptual equivalence
+for \emph{saturated input support}:
+\[
+\boxed{\begin{gathered}
+a\in E,\quad \ess(a)=s+1\\
+\Longleftrightarrow\\
+\exists\text{ a read-once Boolean function on these originals}\\
+\text{whose degree-}\le d\text{ coefficient trace equals }a.
+\end{gathered}}
+\]
+The completion is allowed arbitrary monomials above degree $d$.
+For every $|T|\le d$, the complete zero-pinned restriction of any
+completion is already observed, so a non-read-once such restriction
+is a valid NO certificate in the saturated case.  However:
+\begin{enumerate}[label=(\roman*)]
+\item The true NO $b$ in Theorem~\ref{thm:main} passes \emph{all}
+read-once tests on the displayed zero-restrictions of arity at most
+$d+1$.  Such tests are incomplete even on genuine radius-two care.
+\item The true YES $v$ in Theorem~\ref{thm:hidden} fails a read-once
+test of the \emph{printed} polynomial at arity $d+1$.  Such a test
+would be unsound if it rejected without allowing hidden high-degree
+completion terms.
+\item Arbitrarily pinning the $d-2$ selectors of Theorem~\ref{thm:main}
+to \emph{one} exposes a four-variable forbidden quadratic jet.
+Thus $d+2$ is not a minimal arity for arbitrary constant pinning; it
+is specifically the minimum for \emph{zero-pinned restrictions}.
+\end{enumerate}
+The counterexamples do not exclude recognition by an algorithm which
+uses the original full coefficient input, translated pinnings and
+cofactor consistency, global sharing, or explicit witness search.
+In fact, for the fixed selector set $Z$ in the main construction,
+reading its degree-$d$ coefficients as edges of a graph and rejecting
+induced $P_4$ gives a single $O(n^4)$-gate classifier of the selected
+centre/NO family.  This is a \emph{subpromise} recognizer, not a full
+$W$ circuit, and it underlines why unique centres and many local
+witnesses imply no unrestricted gate lower bound.
+
+\section{Independent finite controls, corrections, and literature scope}
+\label{sec:audit}
+The central statements are all-size proofs.  To challenge them,
+we independently implemented a standard-library-only exhaustive
+read-once generator for arbitrary $\Bx$ gates on up to four variables,
+including unused-variable functions.  It produced $2{,}680$ read-once
+functions among the $65{,}536$ four-variable Boolean functions.
+There are $2{,}154$ functions using all four variables that were
+read-once.  Among these, ten have quadratic graph precisely a fixed
+$P_4$, but \emph{none} has singleton coefficients one at both
+endpoints, matching Lemma~\ref{lem:p4}.  The degree-three triangle-free
+quadratic cases passed.
+
+For Example~\ref{ex:d7}, exact ANF generation gave $172$ centre
+coefficients, $174$ NO coefficients and distance two.  We checked all
+$1+45+990+14{,}190=15{,}226$ zero-pinned cores involving the selector
+set and at most three of its $45$ $Y$ variables against the
+independently enumerated read-once catalogue; every test passed.
+Both possible crossed defects and all $2^{5}-1$ proper-selector
+alternate repair masks passed the explicit XOR-versus-AND cofactor
+contradiction.  These are finite tests of the proof mechanisms, not
+an exhaustive circuit-minimality search over $D$ coefficient bits.
+
+For the hidden-term example, the smaller algebraic $d=4$ control
+checked $3{,}214$ low-weight assignments and the three-input
+non-read-once truth table with integer mask $78$ (index order
+$z+2p+4q$); adding $zpq$ made it read-once.  At the actual
+$n=26,d=5$ parameters we separately checked all
+$\sum_{j=0}^5\binom{26}{j}=83{,}682$ observed assignments and the
+one-bit coefficient change.  No random or numerical approximation is
+used in these controls; the universal statements use the proofs above.
+
+\paragraph{Original private source and later corrections.}
+The immediate source is the original project memorandum
+\emph{read-once-source.txt}, Sections 0C.49--0C.57, in particular
+0C.50--0C.52 and 0C.54.  The later master
+\emph{P vs NP.md}, 21 November 2026, preserves these sections and
+adds 0C.58--0C.69; its 0C.58 retraction concerns a distinct signed
+rank-certificate method, not this source family.  Section 0C.52
+constructs the fixed-selector $O(n^4)$ recognition control;
+0C.55--0C.57 only improve paid \emph{partial-care} recognition of
+smaller zero-restrictions and do not extend to a full-$W$ classifier.
+The older 17 November \emph{research-state.txt} archive supplies the
+saturation antecedent and earlier warnings about read-once
+normalizations; it predates 0C.51.  No later correction found in
+these inspected sources retracts 0C.51 or 0C.54.  This source audit
+is not a search of inaccessible or unpublished external notebooks.
+
+\paragraph{Overlap with the three public manuscripts.}
+We inspected the source of all three manuscripts in the public
+\href{https://github.com/cosmosgeek0/P-vs-NP}{P-vs-NP repository}
+(as accessed 11 December 2026).
+\href{https://github.com/cosmosgeek0/P-vs-NP/blob/main/partial_coefficient_recognition_joint.tex}
+{\texttt{partial\_coefficient\_recognition\_joint.tex}}
+(Section 2) already proves the gate-saturation and read-once
+foundation and discusses truncated factorization; those foundations
+are not claimed new here.
+\href{https://github.com/cosmosgeek0/P-vs-NP/blob/main/source_membership.tex}
+{\texttt{source\_membership.tex}} treats short source signatures,
+range recognition and a different matching chart.
+\href{https://github.com/cosmosgeek0/P-vs-NP/blob/main/gram_descent.tex}
+{\texttt{gram\_descent.tex}} concerns binary Gram-lift moves.
+The exact two-edit $d+2$ unique-centre construction and the paired
+hidden-degree YES--YES counterexample were not found in those public
+sources.  This establishes nonduplication against \emph{those three
+manuscripts only}; it does not establish publication priority.
+
+\paragraph{Prior work.}
+Gurvich's original monotone read-once characterization and the
+Karchmer--Linial--Newman--Saks--Wigderson proof characterize genuine
+read-once Boolean functions on complete domains\;\cite{Gurvich,KLNSW}.
+Golumbic--Mintz--Rotics use cographs and normality to recognize
+positive read-once functions in a specified implicant input
+model\;\cite{GMRotics}.  Corneil--Lerchs--Burlingham introduce
+complement-reducible graphs\;\cite{Corneil}.
+Shpilka--Volkovich study testing and reconstruction of arithmetic
+read-once formulas, with precise distinctions between formal
+polynomials and function values\;\cite{ShpilkaVolkovich}.
+Their published results do not, merely by themselves, establish the
+radius-two source-centre uniqueness or the truncated-degree repair
+claimed here.  Conversely, no claim is made that a similar special
+construction is absent from all prior work.  The proof is fully
+spelled out to permit independent assessment.
+
+\paragraph{Limits.}
+The theorem concerns one explicit labelled subfamily of the fixed
+exact-range $W$.  It proves neither a lower bound above $2D$ for all
+unrestricted outer separators, nor a high nonnegative-rank lower
+bound for their shifted-Hamming matrix.  No implication resolving
+standard unrestricted $\mathrm P$ versus $\mathrm{NP}$ is derived.
+
+\section*{AI assistance and verification status}
+This manuscript was extracted, reconstructed and checked with
+OpenAI ChatGPT from private AI-assisted project notes.  The
+independent Python implementation and the adversarial proof audit
+were carried out in this session, without contacting third parties.
+The finite controls are not formal verification and no independent
+human referee or external peer review is claimed.  Nothing was
+submitted or posted externally.
+
+\begin{thebibliography}{9}
+\bibitem{Gurvich}
+V. A. Gurvich, ``On repetition-free Boolean functions,''
+\emph{Uspekhi Matematicheskikh Nauk} 32(1) (1977), 183--184.
+The original Russian reference is recorded and credited in
+\cite{KLNSW}; the original text was not inspected independently here.
+
+\bibitem{KLNSW}
+M. Karchmer, N. Linial, I. Newman, M. Saks, and A. Wigderson,
+``Combinatorial characterization of read-once formulae,''
+\emph{Discrete Mathematics} 114 (1993), 275--282,
+\href{https://doi.org/10.1016/0012-365X(93)90372-Z}
+{doi:10.1016/0012-365X(93)90372-Z}.
+\url{https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/KLNSW93/paper.pdf}.
+
+\bibitem{Corneil}
+D. G. Corneil, H. Lerchs, and L. Stewart Burlingham,
+``Complement reducible graphs,''
+\emph{Discrete Applied Mathematics} 3 (1981), 163--174,
+\href{https://doi.org/10.1016/0166-218X(81)90013-5}
+{doi:10.1016/0166-218X(81)90013-5}.
+
+\bibitem{GMRotics}
+M. C. Golumbic, A. Mintz, and U. Rotics,
+``Factoring and recognition of read-once functions using cographs
+and normality, and the readability of functions associated with
+partial $k$-trees,''
+\emph{Discrete Applied Mathematics} 154 (2006), 1465--1477,
+\href{https://doi.org/10.1016/j.dam.2005.09.016}
+{doi:10.1016/j.dam.2005.09.016}.
+
+\bibitem{ShpilkaVolkovich}
+A. Shpilka and I. Volkovich,
+``On reconstruction and testing of read-once formulas,''
+\emph{Theory of Computing} 10 (2014), 465--514,
+\href{https://doi.org/10.4086/toc.2014.v010a018}
+{doi:10.4086/toc.2014.v010a018}.
+
+\end{thebibliography}
+\end{document}
