@@ -6,7 +6,7 @@
 
 These manuscripts concern restricted circuit and representation problems. Unrestricted P versus NP remains outside their conclusions. The finite checks accompany the written proofs and were developed in the original research project.
 
-The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip) contains five original branch checkers, the exact six-variable crossing fixture and a labeled reconstruction of the joint-paper checks. The original joint sample list and its seed could not be recovered. The original program for the coordinator’s separate 47,096 exhaustive comparisons is available below. Extract it and run `python3 run_all.py` with assertions enabled.
+The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip) contains five original branch checkers, the exact six-variable crossing fixture and a labeled reconstruction of the joint-paper checks. The original sample files were not saved. The December assembly source, seed and output have since been recovered below. The original program for the coordinator’s separate 47,096 exhaustive comparisons is available below. Extract it and run `python3 run_all.py` with assertions enabled.
 
 ## Exhaustive polynomial and cut comparisons
 
@@ -15,3 +15,7 @@ The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip
 ## Two graphs with the same spectrum and different four-clique counts
 
 [Explicit graph data and exact checker](fixed-host-graph-check.zip). Two induced ten-vertex subgraphs of the same fourteen-vertex graph have the same characteristic polynomial and labelled degrees. One contains exactly one four-clique and the other contains none. The data and checker reconstruct the original example from its listed edges using classical Godsil–McKay switching. This tests a particular family of spectral summaries and makes no complexity lower-bound claim.
+
+## Original December sampling procedure
+
+[Executed source, historical output and regenerated input sets](december-assembly-checks.zip). The assembly code used seed **1041**. Its reported 4,200 partition checks come from 300 coefficient sets tested against 14 partitions each. The 1,400 shared-gate checks cover 28 generated inputs, both phases and every variable pair. The program checked the degree-two signatures; one higher-degree assertion was tautological. The archive identifies the two historical loop edits and labels the regenerated samples separately from the original command record.
