@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\C}{\operatorname{C}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\one}{\mathbf 1}
+\title{Coherent masks for low-weight Boolean source traces and limits of restriction arguments}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\E$ consist of coefficient words of degree at most $d=\lceil\log_2 n\rceil$ whose values on the radius-$d$ Boolean ball admit an unrestricted binary-gate source of size at most $n^2$. We construct a single sound positive mask $\A\subseteq\E$, inherited under every original-variable zeroing, which contains all traces on at most $d+\lceil\log_2\log_2 n\rceil$ active variables and costs $(1+o(1))D_m$ gates on every $m$-variable restriction, where $D_m=\sum_{j\le d}\binom mj$. Nevertheless every total completion of the exact negative predicate outside the mask requires $(2-o(1))D_m$ gates. The proof extends dense-face cost calibration by forcing occupied mask blocks. A proper positive subfamily has the same local lower bounds and small global size, but omits explicit genuine sources. Guarded faces of the complete residual and an obstruction to a particular internal mask normalization further distinguish full recognition from these weaker tasks. On the negative side, an affine-summary rank bound and a nonlinear upward rejector separate zeroing closure from exact negative coverage. These results are linear-size bounds and counterexamples to specified restriction arguments, not a superlinear lower bound or a separation of complexity classes.
+\end{abstract}
+
+\section{Model and parameters}
+Write $[n]=\{1,\dots,n\}$ and identify a Boolean word $a=(a_S)_{S\subseteq[n],\,|S|\le d}$ with the squarefree polynomial
+\[
+ f_a(x)=\sum_{|S|\le d}a_S\prod_{i\in S}x_i\quad(\text{over }\F).
+\]
+Let $\I_{m,d}=\{x\in\F^m:\wt(x)\le d\}$, and put $D_m=\sum_{j=0}^{\min(d,m)}\binom mj$. The source cost $\rho_{m,d}(a)$ is the minimum number of binary Boolean gates in a circuit agreeing with $f_a$ on $\I_{m,d}$. All sixteen two-input gate functions are permitted, including XOR. Inputs and constants are free; fanout is unrestricted. No agreement away from $\I_{m,d}$ is required. The coefficients are uniquely determined by these values, by Boolean M\"obius inversion. In contrast to source cost, $\C(H)$ denotes the minimum ordinary binary-gate size of a total scalar function of \emph{coefficient} bits.
+
+Throughout, $s=n^2$, $d=\lceil\log_2 n\rceil$, and $\E_m=\{a:\rho_{m,d}(a)\le s\}$. For any $U\subseteq[n]$, let $R_Ua$ retain exactly the coefficients whose supports are contained in $U$, setting the rest to zero; $H|_U$ denotes this restriction of an outer predicate, with the unused coordinates removed. Adding ignored originals does not change source cost: one direction pads a source and the other sets the additional inputs to zero. Thus $\E_n|_U$ is exactly the local acceptance set $\E_m$, $m=|U|$, after relabeling. The budget $s$ and cutoff $d$ do not change with $m$. In asymptotic statements $m=n$ or $m=\lfloor n^\alpha\rfloor$, for fixed $0<\alpha<1$. All limits are for sufficiently large $n$.
+
+We use two elementary facts about source cost. If a trace depends on an original input and its zero cofactor has cost at least two, setting that input to zero deletes at least one gate. In a trimmed circuit, a gate directly fed by that input becomes unary or constant; signs of eliminated unary wires can be absorbed into the truth tables of consumers. A complemented-literal output is the only relevant terminal exception and has cost at most one. Repeated deletion shows that a trace depending on an original variable in a set $X$ has cost at least $\rho(f|_{X=0})+1$ when the latter cost is at least two. Also, if an essential variable $z$ of a trace of cost $r\ge2$ is replaced by $z+y_1+\cdots+y_g$ for fresh inputs, the new cost is exactly $r+g$. The upper bound composes a source with $g$ XORs; the map does not increase Hamming weight. Each fresh input is essential and setting all of them to zero recovers the old trace, so deletion proves the reverse bound. The arguments concern partial source cost, not the unrestricted polynomial on the whole cube. These calibration tools are also treated in \cite{restrictions}.
+
+A nonconstant coefficient word with $u$ nonzero terms (counting the constant if present) can be synthesized using at most $du$ gates. For $r\ge1$ nonconstant terms, the sharper bound $dr-1$ holds when $d\ge2$: evaluate the monomials and join them by XORs, absorbing a constant term in the last gate. The isolated signed-literal and constant cases also satisfy the soundness estimates below. The number of traces with source cost at most $s$ on $m\le n$ inputs is at most
+\[
+ 2^{B},\qquad B=\left\lceil\log_2\big((s+1)(n+s+2)[16(n+s+2)^2]^s\big)\right\rceil
+       =O(n^2\log n).
+\]
+Indeed a topologically ordered description gives each gate a truth table and two predecessor indices and specifies the output. In our regime $\binom md$ grows faster than every fixed power of $n$, and $D_m/\binom md=1+O(d/m)$.
+
+\section{One mask coherent under original-variable zeroing}
+Put
+\[
+ t=\lceil\log_2\log_2 n\rceil,\qquad q=2^{d+t},\qquad
+ h=\left\lfloor\frac{s+1}{dq}\right\rfloor.
+\]
+Here $q=O(n\log n)$ and $h=\Omega(n/\log^2n)$. Partition the nonempty coefficient indices as follows. For each core $R$ of size at most $d-1$, list the indices $R\cup\{j\}$, $j>\max R$, in increasing order (with $\max\varnothing=0$). Cut that list into consecutive blocks of at most $h$ indices. Call the resulting partition $\mathcal B$. The constant coefficient is ignored. A block is occupied if it contains a nonzero coefficient. Define
+\[
+ A(a)=\one[\text{at most }q\text{ blocks of }\mathcal B\text{ are occupied}],
+ \qquad G=1-A,
+ \qquad K=\one_{\E_n}-A.
+\]
+The last expression takes only the values zero and one by the next proposition; subtraction also agrees with XOR. We write $F=1-\one_{\E_n}$ for the exact negative indicator. In particular $F=GH$ for any total $H$ equal to $F$ on $G=1$, and $F=G\oplus K$.
+
+\begin{proposition}[Soundness and inherited cost]\label{prop:mask}
+$A$ is the indicator of a subset $\A\subseteq\E_n$. It accepts every degree-at-most-$d$ trace on at most $d+t$ original variables. On every $U$ of cardinality $m$ as above,
+\[
+ \C(A|_U)\le (1+o(1))D_m,
+\]
+uniformly in $U$. In fact the same block partition and threshold are inherited under all zeroings; no local repartition is needed.
+\end{proposition}
+\begin{proof}
+Acceptance gives at most $qh$ nonconstant terms, and $dqh-1\le s$. A trace on at most $d+t$ originals has fewer than $2^{d+t}$ nonconstant terms. For the circuit bound let $b_U$ be the number of blocks meeting the nonempty indices inside $U$. Each such block has a core inside $U$; there are at most $\lceil n/h\rceil$ blocks per core. Consequently
+\[
+ b_U\le \lceil n/h\rceil D_{m,d-1},
+ \qquad D_{m,d-1}=\sum_{j=0}^{d-1}\binom mj.
+\]
+The block ORs require exactly $D_m-1-b_U$ gates (singleton blocks need no gate). An ordinary binary counter and a comparison use $O(b_U\log(b_U+2))$ further gates. The error relative to $D_m$ is $O(\log^5n/m)=o(1)$, since $D_{m,d-1}/D_m=O(d/m)$. This is a synthesis bound for the inherited predicate, not a claim about literal pruning of a particular full-size counter.
+\end{proof}
+
+\section{A lower bound robust to erasing the masked labels}
+The exact-recognition lower bound of \cite{restrictions} uses dense pure-top coefficient faces and classical two-gate elimination. Here we extend its calibration so that all distinguishing words stay \emph{outside} the mask. This additional restriction on the witnesses is needed: changing labels inside a set of genuine YES words need not preserve the original lower bound.
+
+\begin{theorem}[All completions outside the mask]\label{thm:robust}
+Fix $U\subseteq[n]$ of size $m$, set $L=\binom md$, and put $T_0=\lceil20d^2L/m\rceil$. Every total Boolean function $H$ on the $D_m$ local coefficient bits agreeing with $F|_U$ whenever $G|_U=1$ satisfies
+\[
+ \C(H)\ge 2L-T_0-1=(2-o(1))D_m.
+\]
+In particular $\C(K|_U)\ge 2L-T_0-1$. These are ordinary binary-gate lower bounds with sharing allowed.
+\end{theorem}
+\begin{proof}
+We prove the needed pair obstruction on every dense surviving pure-top face. Let $\mathcal F$ be an arbitrary family of at least $T_0$ $d$-sets in $U$ and set all coefficient bits outside it to zero. Fix distinct focal sets $S,T\in\mathcal F$. Let $X$ be a set of at most two excluded original variables, and optionally prescribe $a_S=1$ if $S$ avoids $X$. We construct a word of exact source cost $s$ in this face, independent of $X$, respecting the optional prescription and possessing $q+1$ occupied blocks apart from the focal blocks.
+
+First remove the sets meeting $S\cup T\cup X$. At most $(2d+2)dL/m$ sets are removed. Counting incidences with $(d-1)$-sets shows that the average $(d-1)$-codegree in the remaining family is at least
+\[
+ (18d^2-2d)(m-d+1)/m>d-1.
+\]
+Choose a core $R$ and $d$ distinct extensions $Z=\{z,y_1,\dots,y_{d-1}\}$ with $R\cup\{v\}\in\mathcal F$ for every $v\in Z$, all avoiding $S\cup T\cup X$. Reserve these variables \emph{before} making any forced block choices. Among the sets of $\mathcal F$ avoiding $Z\cup X$ and the focal blocks, choose one from each of $q+1$ distinct blocks. This is possible: deleting sets meeting $Z\cup X$ and at most $2h$ focal-block indices leaves at least $(19d^2-2d)L/m-2h$ eligible sets; each block contains at most $h$. Their number divided by $h$ is much larger than $q$.
+
+Force the star term $R\cup\{z\}$ and these $q+1$ terms to one. Force all other terms meeting $Z\cup X$ to zero. Respect the optional $S$ prescription. All other eligible coefficients may vary freely. This defines an affine coefficient face of dimension at least
+\[
+ |\mathcal F|-(d+2)dL/m-q-O(1)>B.
+\]
+The dimension count uses the sets avoiding $Z\cup X$ and only the specified forced terms; deleting the focal blocks was needed for selecting representatives, not for fixing every bit of those blocks. Counting gives a word of cost $>s$ in the face. The initial word with only the required terms nonzero has cost at most $d(q+3)-1<s-d$. Following a sequence of single coefficient toggles to the hard word, take the first word of cost $r>s-d$. A toggle costs at most $d$ gates, so $s-d+1\le r\le s$. Now replace $z$ by $z+y_1+\cdots+y_{s-r}$. The reserved star is the only monomial containing $z$, and the other $y_j$ were unused. The parity-splitting identity from Section~1 raises the cost to exactly $s$, adds only permitted star terms, and preserves all forced nonfocal occupied blocks. This completes the calibration.
+
+For the first pair witness choose $X$ meeting both $S$ and $T$. At the resulting fixed values of all other coordinates, the exact positive predicate is one on $00$ and zero on $01,10,11$: any nonzero pair addition makes an original variable in $X$ essential, and setting $X$ to zero recovers a trace of cost $s$. For the second choose $i\in T\setminus S$, $X=\{i\}$ and prescribe $a_S=1$. Then the positive predicate is one on $10$ and zero on $11$ at this new context. Both pair sections lie entirely in $G=1$ because the $q+1$ forced blocks are nonfocal. Hence the negative labels of $H$ are forced on both sections. In particular no Boolean two-input function $g$ can serve as the sole one-bit summary of the focal pair for $H$. The first section forces $g$ to distinguish $00$ from the other three assignments; the second separates two assignments that such a summary identifies.
+
+Take a minimum circuit for a completion on this face, with more than $T_0$ free bits. Remove unary and constant gates by absorbing signs and propagating constants. Every surviving bit is essential, as follows from the first section for any pair. A bottom gate reads two distinct free bits. They cannot both have fanout one, since this would give the forbidden one-bit summary. Thus one has at least two distinct consuming gates. Set that coefficient to zero; both gates can be eliminated. The restricted circuit is a valid completion on the smaller face. The residual still has at least $T_0$ essential inputs, so no complemented-literal output exception changes the gate count. Reoptimizing after each step is valid because the witness construction holds for \emph{every} surviving family of size at least $T_0$.
+
+After $L-T_0$ such steps there remain $T_0$ essential inputs. Their connected output ancestry needs at least $T_0-1$ binary gates: with $e$ gates, connectedness requires at least $T_0+e-1$ edges and fanin supplies at most $2e$. This gives $2(L-T_0)+T_0-1$. Setting all lower-degree coefficients to zero was free. Finally $1-K|_U$ agrees with $F|_U$ on $G|_U=1$; a nontrivial circuit of at least two essential inputs can complement its output gate without cost. This proves the residual bound as well.
+\end{proof}
+
+The gate-elimination step is the classical Schnorr-type pair-cofactor argument described in \cite[pp.~46:2--46:3]{limits}. The source-specific part is the calibrated pair witness and its preservation under erased labels. The argument neither increases the number of gates removed per step beyond two nor supplies a lower bound for every separator between source costs $n^2$ and $10n^3$. In fact the negative witnesses used here have source cost at most $s+2d$ and lie inside that gap.
+
+\section{Why the residual does not yield a generic shrinkage theorem}
+We record two different limitations. The first concerns the semantic class of possible residuals. The second concerns a prescribed internal circuit form.
+
+\begin{lemma}[Threshold calibration]\label{lem:thr}
+If $2\le j\le N$, the ordinary binary-gate complexity of $\one[\wt(x)\ge j]$ is at least $2N-j-1$.
+\end{lemma}
+\begin{proof}
+When $N>j$, each pair yields three distinct cofactor functions on the other $N-2$ bits, with thresholds $j,j-1,j-2$ (including the possible constant endpoint functions). The same private-pair obstruction and zero substitution delete at least two gates while keeping threshold $j$. Stop at $N=j$, where the AND of all $j$ inputs has complexity $j-1$. Summing proves the assertion.
+\end{proof}
+
+\begin{theorem}[A proper source-sound residual]\label{thm:k0}
+Put $w=\lfloor(s+1)/d\rfloor$ and
+\[
+ K_0(a)=\one[\wt(a)\le w]\,G(a).
+\]
+Then $\operatorname{supp}K_0\subseteq\operatorname{supp}K$, $K_0$ vanishes on every trace on at most $d+t$ originals, and $\C(K_0)=O(D_n\log D_n)$. On every inherited $m$-variable restriction,
+\[
+ \C(K_0|_U)\ge 2D_m-w-q-5=(2-o(1))D_m.
+\]
+Nevertheless $K_0|_U\ne K|_U$ for every such $U$.
+\end{theorem}
+\begin{proof}
+Monomial synthesis makes every accepted word a genuine small trace. The mask handles the cheap-junta condition. Computing the population count and combining it with the mask has the stated cost. In each inherited partition there are more than $q$ nonempty blocks, since $D_m-1\gg qh$. Set the constant coefficient to zero and set one bit in each of $q+1$ distinct blocks to one. Leave the other $N'=D_m-q-2$ coefficient bits free. Then $G=1$ throughout the face, so $K_0$ is exactly $\one[\wt(\text{rest})\le w-q-1]$. Eventually $w-q\ge2$ and $N'\ge w-q$. Apply Lemma~\ref{lem:thr} to the complement. Its bound is $2N'-(w-q)-1=2D_m-w-q-5$.
+
+For the strict containment, set the nonconstant coefficients on $U$ all equal to one, and the constant coefficient to zero. This is the degree-$d$ trace of the OR of the $m$ originals: every term of higher degree vanishes on $\I_{m,d}$. Its exact partial cost is $m-1$, by the elementary essential-input bound and a binary OR tree. It is in $\E_m$ but has every inherited block occupied and weight $D_m-1>w$. Thus it belongs to $K|_U$ but not to $K_0|_U$.
+\end{proof}
+
+For example, let $k=\lfloor n^\alpha\rfloor$ and $p=D_k/D_n$. A putative uniform structural assertion
+\[
+ \C(H|_U)\le (1+o(1))D_k+n^c p(k/n)^{u_n}\C(H)
+ \tag{1}\label{eq:shrink}
+\]
+for some $k$-set $U$, fixed $c$, and $u_n\to\infty$, cannot follow from sound positive support in $\E_n\setminus\A$, cheap-junta zeros, and local lower bounds near $2D_k$. For $H=K_0$, the second term in (1) is $o(D_k)$ for every $U$, contradicting Theorem~\ref{thm:k0}. This does not refute (1) for the complete $K$, which has a different set of mandatory labels.
+
+\begin{proposition}[A restricted internal normalization]\label{prop:ideal}
+Use the explicit inherited block-OR trees and a counter to compute $G|_U$. Permit all their internal helper wires to be reused. Suppose a subsequent network computes $F|_U$ and \emph{every subsequent gate function}, as a function of the coefficient word, vanishes on $A|_U=1$. In this stipulated normal form, the total number of gates is at least
+\[
+ (D_m-2)+L-b_U=(2-o(1))D_m,
+\]
+where $b_U$ is the number of nonempty inherited blocks.
+\end{proposition}
+\begin{proof}
+For any top coefficient $S$ in a nonsingleton block, choose another coefficient $T$ in the sibling subtree at the first nontrivial OR ancestor of $S$. Since the block is indexed by a common core, both sets have the same size $d$; choose $v\in S\setminus T$. Apply the calibration in Theorem~\ref{thm:robust} on the full top family with $X=\{v\}$, prescribing $T$ (rather than $S$) to be one. The initial trace has $a_S=0$, exact cost $s$, and the forced nonfocal blocks. Adding $e_S$ makes it negative. The two words have different $F$ values, yet every nonsingleton block-OR helper has the same value: each OR ancestor of $S$ already contains the one at $T$. Consequently all counter helpers are unchanged too. Raw inputs, including aliases of singleton ORs, are distinguished from nontrivial helpers.
+
+The subsequent network must have an access to raw $a_S$ or an alias; otherwise it cannot distinguish the two words. A nonconstant binary gate that vanishes on the mask cannot take two distinct raw coefficient bits as its parents. The mask contains all four assignments to any pair of bits with other bits zero, so the gate's truth table would have to be identically zero. Thus each required raw access can be assigned to a distinct nonconstant subsequent gate. Constant-function gates cannot transmit the change. At most $b_U$ top indices are singleton blocks, so there must be at least $L-b_U$ subsequent gates. The mask itself depends on all $D_m-1$ nonconstant bits: occupy $q$ other blocks and vary the only bit in a previously empty block. It therefore needs at least $D_m-2$ gates. Finally $b_U=o(D_m)$ by Proposition~\ref{prop:mask}.
+\end{proof}
+
+This is a lower bound for the stated two-stage architecture. A minimum unrestricted circuit for $F$ need not begin with the mask or have all of its later gates vanish on the mask. The proposition does not prove such a normal form. Even scalar factorization $F=GH$ only fixes $H$ off the mask; demanding also that $H$ vanish on the mask makes $H=F$ everywhere.
+
+\section{Guarded faces of the exact residual}
+The proper subfamily in Theorem~\ref{thm:k0} is not a substitute for the full residual. The latter contains additional literal restrictions with exactly shifted source budgets.
+
+\begin{proposition}[Guarded face and a full source ball]\label{prop:guard}
+Choose $U$ of size $k=\lfloor n^\alpha\rfloor$ and a disjoint set $J$ of $b=8d$ originals. For a pure-top coefficient word $a$ on $U$, form the trace of
+\[
+ (1+f_a(x_U))\,P_J(x),\qquad P_J(x)=\prod_{j\in J}(1+x_j).
+\]
+Its coefficient word $b(a)$ has constant one, ones on all nonempty guard subsets of size at most $d$, the free bits $a$ on $d$-sets in $U$, and zero elsewhere. On this literal coefficient face,
+\[
+ K(b(a))=\one[\rho_{k,d}(a)\le s-8d].
+\]
+Moreover, for $\beta=\operatorname{tr}_d(P_J)$, the entire coefficient Hamming ball of radius $w_J=\lfloor(s-8d+1)/d\rfloor$ around $\beta$ lies in $\operatorname{supp}K$.
+\end{proposition}
+\begin{proof}
+All mixed products of a degree-$d$ term and a nonempty guard monomial have degree above $d$, hence vanish on the information set. Thus the displayed face is obtained merely by fixing and wiring coefficient bits. If the cost of $1+f_a$ is at least two, adjoining $b$ guards adds exactly $b$ gates: one AND-NOT per guard suffices, and every guard is essential at the origin. Repeated zero deletion gives the lower bound. If the residual cost is at most one, it is automatically within $s-b$ and the guarded trace is a YES by the same upper bound. Membership at threshold $s-b\ge2$ is invariant under output complement, so the constant one causes no exception. Every word of this face has $D_{b,d}-1$ forced nonconstant guard bits. This is at least $\binom{8d}{d}-1\ge8^d-1\gg qh$, so $A=0$ throughout the face. The exact membership identity follows.
+
+The trace $\beta$ has a source of cost $b-1$. Any change to one coefficient adds at most $d$ gates; hence the entire stated ball lies in $\E_n$. At most $w_J$ forced guard bits can disappear and $D_{b,d}-1-w_J>qh$ eventually. The ball is outside $\A$, proving the second assertion.
+\end{proof}
+
+In particular, the projection of the actual $K$-YES set onto any $w_J$ or fewer outer coefficient coordinates is surjective. No nonconstant gate function depending on only that many raw coordinates can be constant on all genuine residual YESs. This excludes a local annihilator argument without imposing any architecture on the whole circuit. It does not imply that a gate depending on more inputs is necessary for each coefficient.
+
+\section{One-sided negative predicates and linear summaries}
+A different relaxation is a source-sound negative predicate $P$ (meaning $P(a)=0$ for every $a\in\E_n$). Say that it is upward under original-variable zeroing if $P(R_Ua)\le P(a)$ for all words and all $U$. The exact negative predicate has both properties. The following results test how far these conditions, even with large local complexity, constrain an outer circuit.
+
+\begin{lemma}[Affine-fiber gate bound]\label{lem:fiber}
+Let $L$ be a binary matrix with $M\ge2$ distinct nonzero columns and rank $r$. If $y$ is in its image then
+\[
+ \C(\one[Lx=y])\ge2M-r-1.
+\]
+\end{lemma}
+\begin{proof}
+Every input is essential. At a bottom gate with two private inputs $i,j$, the four pair cofactors can assume at most two different functions. Write $V$ for the span of the remaining columns and $a=r-\dim V$. The four target syndromes are distinct. Since the fiber is nonempty, exactly $2^{2-a}$ are in $V$. Nonempty cofactors have disjoint supports. If $a=0$ there are four distinct functions; if $a=1$ there are three including the empty function. Therefore a private pair forces $a=2$. Either column is then independent of the other columns; fixing one coordinate to its unique satisfying value preserves a nonempty fiber, removes at least one gate, and decreases the potential $2M-r$ by one. Otherwise some bottom input feeds at least two gates. Fix it to any value preserving nonemptiness; at least two gates disappear and the potential decreases by at most two. Distinct nonzero columns persist. Stop with two columns, which are independent over $\F$. Their fiber is a single point and needs one gate. All residuals used before the stopping step have at least two essential inputs. The potential argument yields the claimed inequality.
+\end{proof}
+
+For instance, a source-sound predicate with large local complexity can be obtained using only the top coefficients, of length $M=\binom nd$. Choose $b=B+\lceil2\log_2 M\rceil+3$. An independent uniform binary $b\times M$ matrix has distinct nonzero columns except with probability at most $M^2 2^{-b}$. For a fixed $k$-set $U$, the columns supported in $U$ fail to span $\F^b$ with probability at most $2^{b-\binom kd}$. The union bound over at most $2^n$ sets $U$ gives positive probability that both properties hold. Select such a matrix, and a syndrome $y$ absent from the images of the top projections of all $\E_n$ words (there are at most $2^B$). Then $P=\one[L a_{\rm top}=y]$ is source-sound, has $O(bM)$ gates, and on every $k$-zeroing has complexity at least $2\binom kd-b-1$. This predicate is not upward: an accepted local word can be changed by adding an outside coefficient with a nonzero column, destroying its syndrome.
+
+\begin{theorem}[A rank constraint on upward summaries]\label{thm:summary}
+On the pure-top coefficient cube let $P(a)=\psi(La)$ for a binary linear map of rank $b$. Assume $P$ is source-sound, upward under every original-variable zeroing, and nonempty on every $k$-variable restriction. Then
+\[
+ b\ge\bigl(\lfloor s/d\rfloor+1\bigr)\frac{\binom nd}{\binom kd}.
+\]
+\end{theorem}
+\begin{proof}
+For a given $U$ choose an accepted word supported inside $U$. Upward closure forces acceptance of its entire syndrome coset modulo the span of outside columns. Let $r_U=b-\rank L_{\rm outside\ U}$. Local columns span the quotient, so the accepted coset has a representative supported on at most $r_U$ local columns. If $r_U\le\lfloor s/d\rfloor$, its word has a small monomial source, contradicting soundness. Thus $r_U\ge\lfloor s/d\rfloor+1$.
+
+Write $V$ for the row space of $L$. Then $r_U$ is the dimension of the subspace of $V$ supported inside the coordinates of $U$. Choose a pivot coordinate set for $V$, so restriction to the pivots is injective. The supported subspace has dimension at most the number of those pivots inside $U$. Each pivot is a $d$-set and lies inside a uniform $k$-set with probability $\binom kd/\binom nd$. Averaging gives the bound.
+\end{proof}
+
+This is a rank lower bound for a particular interface, not a circuit lower bound. In fact the nonlinear relaxation permits a small global circuit with rich local restrictions, as the next construction shows.
+
+\begin{theorem}[An upward source-sound counterexample]\label{thm:up}
+Fix $1/2<\alpha<1$ and $k=\lfloor n^\alpha\rfloor$. There exist source-sound predicates $P$ upward under every original-variable zeroing with
+\[
+ \C(P)=O(D_n\log D_n),\qquad
+ \C(P|_U)\ge(2-o(1))D_k\quad\text{for every } |U|=k.
+\]
+They need not recognize the full negative set. In particular the three properties (soundness, closure and these local lower bounds) cannot imply (1).
+\end{theorem}
+\begin{proof}
+Take $h_0=2d+6\lceil\log_2(d+1)\rceil$. For large $n$ the extra term is at most $d$, and
+\[
+ \binom{h_0}{d}\ge \frac{4^d}{2d+1}(3/2)^{h_0-2d}>B.
+\]
+Counting gives a trace on $h_0$ originals of cost $>s$. Delete ignored originals, obtaining a genuine hard trace $c$ on $h\le h_0$ essential originals. Let $J=D_{h,d}-1\le2^{h_0}=\operatorname{poly}(n)$ denote the number of nonconstant coefficients in the core. Output complement preserves membership at the threshold $s\ge1$, so matching its nonconstant coefficients alone certifies a hard trace.
+
+Choose a family $\mathcal W$ of $h$-subsets of $[n]$ such that every $k$-set contains a member. Sampling $h$-sets independently and taking a union bound gives such a family of size at most
+\[
+ 1+\frac{\binom nh}{\binom kh}\bigl(1+\ln\binom nk\bigr)
+ =D_n^{\,2(1-\alpha)+o(1)}.
+\]
+The falling-factorial correction in the ratio is $\exp(O(h^2/k))$. Fix one relabeling of $c$ on each member $W$, and let $C_W$ test equality of all its $J$ nonconstant coefficients. The disjunction $Q=\bigvee_{W\in\mathcal W}C_W$ is source-sound by zeroing to $W$. It is also upward: if $C_W(R_Ua)=1$, essentiality of every core variable forces $W\subseteq U$, and then $C_W(a)=1$.
+
+Define
+\[
+ P(a)=Q(a)\,\one[\wt(a_{\rm top})\ge J+2].
+\]
+The additional threshold is upward and preserves soundness. Core equality testing and the single shared threshold cost $O(|\mathcal W|J+D_n\log D_n)$ gates, where $|\mathcal W|J=o(D_n)$ for $\alpha>1/2$.
+
+On each $k$-restriction choose a covered core and fix its coefficients to $c$ (the constant coefficient may be fixed arbitrarily). Set other lower-degree bits to zero. The core disjunction is permanently true. The free top bits, numbering $N=\binom kd-\binom hd$, now determine a threshold at level $j=J+2-\wt(c_{\rm top})$ with $2\le j\le J+2$. Since $N\gg J$, Lemma~\ref{lem:thr} gives at least $2\binom kd-3J-3=(2-o(1))D_k$ gates on this face. This gives the stated lower bound for every $U$. Finally each fixed core test has probability $2^{-J}$ on uniform coefficient words. A hard core requires $3(2^h-1)>s$ by the elementary full-truth-table multiplexer upper bound, hence $h\ge2\log_2 n-O(1)$ and $J\ge\binom{2d-O(1)}d-1\gg\log|\mathcal W|$. The constructed $P$ accepts only a vanishing fraction of all words, whereas the exact negative set has density tending to one. Its missing negative coverage is therefore substantial.
+\end{proof}
+
+All the existence claims in this section are nonuniform circuit statements. In particular neither a polynomial-time procedure finding the hard core nor a succinct uniform enumeration of the covering family is asserted. The rank constraint is compatible with the nonlinear construction: it applies only to predicates computed through a linear summary. No lower bound for arbitrary summaries is inferred.
+
+\section{Scope of the restriction obstruction}
+The coherent mask is an actual subset of the full source range and its cost is paid on every inherited restriction. The lower bound after erasing its labels is stronger than merely reusing an exact-indicator bound, because its witnesses survive the erasure. It is still linear in the outer input length. The proper positive residual and the upward negative predicate show that two natural packages of semantic conditions do not give the desired surplus shrink. They do not establish a counterexample for globally minimum circuits for the complete exact membership predicate. Guarded faces and source-centered balls are exact source statements, not transports of internal critical-gate witnesses. No extra factor of shrinkage for a general shared circuit follows from them. The source budget and the degree cutoff remain fixed throughout the restrictions; negative labels at cost just above $s$ are not mandatory labels of a wider size-gap promise. Nothing here implies $\mathsf P\ne\mathsf{NP}$ or an unconditional superlinear circuit lower bound.
+
+\section*{Disclosure and verification}
+AI assistance was used in the original research, proof reconstruction and manuscript preparation. This note assembles the coherent-mask and one-sided restriction results, with exact source-cost conventions and explicit proof limits. The ordinary gate-elimination principle and the earlier unmasked dense-face calibration are dependencies, not claimed as new methods. No priority claim or external peer-review claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{limits} A. Golovnev, E. A. Hirsch, A. Knop, and A. S. Kulikov, \emph{On the Limits of Gate Elimination}, MFCS 2016, LIPIcs 58, 46:1--46:13. \href{https://doi.org/10.4230/LIPIcs.MFCS.2016.46}{doi:10.4230/LIPIcs.MFCS.2016.46}.
+\bibitem{restrictions} Companion manuscript, \href{https://github.com/cosmosgeek0/P-vs-NP/blob/main/exact_source_restrictions.tex}{\texttt{exact\_source\_restrictions.tex}}, specifically the dense pure-top face calibration and exact extension identities. Version consulted: Git blob \texttt{fb0f7c06524ded82c52e36b4339a4d36bb5b9f99}.
+\end{thebibliography}
+\end{document}

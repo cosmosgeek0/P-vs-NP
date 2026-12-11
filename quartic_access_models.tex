@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{pdftitle={Access-Model Bounds for Quartic Boolean Truncation},pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\tr}{\operatorname{tr}_4}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\title{Access-Model Bounds for Quartic Boolean Truncation\\\large Semantic derivative queries and linear streaming states}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We isolate two restricted access models for extracting a quartic trace of a small Boolean circuit. First, the exact deterministic number of radius-$r$ semantic derivative queries needed to evaluate the degree-at-most-four truncation at the all-ones point is a Hamming-ball covering number, even if the input function has a circuit of at most $n-1$ binary gates. For $r=1,2,3$, its leading asymptotics are Tur\'an covering numbers, in accordance with the covering-code results of Axenovich and F\"uredi. Second, for the independent-set indicator of an inserted-edge graph, we determine the exact minimum dimension of a universal linear streaming state for the same scalar statistic by an explicit invertible Hankel minor. A prescribed duplicate-free edge order still requires quartic-order dimension. The Hankel witnesses have linear-size quartic truncations. These conclusions constrain the specified oracle and linear-state models, not arbitrary source-aware circuits or unrestricted polynomial-time computation.
+\end{abstract}
+
+\section{Conventions and scope}
+For $n\ge4$, let $f:\F^n\to\F$ be any Boolean function, with unique multilinear algebraic normal form (ANF)
+\[
+ F(x)=\sum_{S\subseteq[n]} c_S x_S,\qquad x_S=\prod_{i\in S}x_i.
+\]
+Set $\tr(f)=\sum_{|S|\le4} c_Sx_S$ and $L_n(f)=\tr(f)(\mathbf1)$. Sums in polynomial and matrix identities are over $\F$ unless explicitly specified otherwise. For circuit sizes we use unrestricted binary Boolean gates ($B_2$), charging every gate but not fanout, constants or positive input wires; input signs may be absorbed into a gate's truth table. Distinguish the number of oracle calls from the time to read or produce their replies, and distinguish the dimension of a linear state from the size of an arbitrary circuit that computes its readout.
+
+The motivating source-sensitive question is whether every circuit with at most $n^2$ gates has a degree-four truncation with at most $10n^3$ gates. Neither access-model obstruction below decides that question. In particular, computing $L_n$ is only one evaluation of the desired truncation. We state and prove the restricted results without an assumed circuit lower bound for SAT or any complexity-class separation.
+
+\section{Semantic jets and covering numbers}
+Write $1_T$ for the Boolean vector with support $T$. Boolean M\"obius inversion gives $c_S=\sum_{T\subseteq S} f(1_T)$. Consequently, define
+\begin{equation}\label{eq:weights}
+ w_j=\left(\sum_{i=0}^{4-j}\binom{n-j}{i}\right)\bmod 2,
+ \qquad W_n=\{1_T:|T|\le4,\ w_{|T|}=1\}.
+\end{equation}
+Then
+\begin{equation}\label{eq:L}
+ L_n(f)=\sum_{|T|\le4}w_{|T|} f(1_T)=\sum_{z\in W_n} f(z).
+\end{equation}
+Every weight-four point is in $W_n$, since $w_4=1$.
+
+A radius-$r$ semantic derivative query at $a\in\F^n$ returns the values $\partial_S F(a)$ for all $|S|\le r$, including $S=\varnothing$. Here $\partial_S F(a)$ is the coefficient of $z_S$ in $F(a+z)$, equivalently the formal mixed derivative in distinct coordinates. Hasse derivatives use no division by factorials in small characteristic \cite[Section 3.1]{KSY}. The ANF is that of the actual Boolean function; derivatives of an arbitrary nonmultilinear circuit expression are not part of the model. The entire response counts as one query. Denote the Hamming ball of radius $r$ about $a$ by $B_r(a)$.
+
+\begin{theorem}[Exact deterministic query cost]\label{thm:query}
+Let $J_r(n)$ be the minimum number of radius-$r$ Hamming balls with arbitrary Boolean centres whose union covers $W_n$. The exact worst-case deterministic query complexity of $L_n(f)$ in this semantic model is $J_r(n)$, even under the promise that $f$ has a $B_2$ circuit with at most $n-1$ gates.
+\end{theorem}
+\begin{proof}
+The response is equivalent to the function values on $B_r(a)$, by the inverse Boolean subset transforms
+\[
+ \partial_S F(a)=\sum_{T\subseteq S} f(a+1_T),\qquad
+ f(a+1_T)=\sum_{S\subseteq T}\partial_S F(a)\quad(|T|\le r).
+\]
+Thus a covering provides every value required by \eqref{eq:L}. Conversely, follow the transcript of a deterministic algorithm when all replies are zero. If it leaves a point $z\in W_n$ uncovered, the function
+\[
+ \delta_z(x)=\prod_{i:z_i=1}x_i\prod_{i:z_i=0}(1+x_i)
+\]
+produces the same replies, because it is zero away from $z$. The zero function has $L_n=0$, whereas $L_n(\delta_z)=1$. Both functions satisfy the source promise: a conjunction of $n$ signed literals uses $n-1$ binary gates, including the signs in the truth tables of the gates; the zero function is constant. The algorithm cannot be correct on both without covering $W_n$ along its zero transcript. This argument applies to adaptive algorithms as well.
+\end{proof}
+
+For $r=0$, $J_0(n)=|W_n|=\binom n4+O(n^3)$. For $r\ge4$, $J_r(n)=1$ since the reply at zero contains all coefficients of degree at most four, and a query-free algorithm cannot distinguish the two witnesses in the proof.
+
+For $t\in\{1,2,3\}$, let $T_t(n)$ be the minimum cardinality of a family of $t$-subsets of $[n]$ such that every four-element subset contains a member. This is a Tur\'an covering number, not a new hypergraph invariant.
+
+\begin{theorem}[Leading covering cost]\label{thm:cover}
+For fixed $r\in\{1,2,3\}$, put $t=4-r$. Then
+\[
+ J_r(n)=T_t(n)+o(n^t)\qquad(n\to\infty).
+\]
+\end{theorem}
+\begin{proof}
+A query centred at a selected $t$-set covers all foursets containing that set. Add centres at every support of size less than $t$; these cover all points of weight at most three. Indeed, a point of weight at least $t-1$ and at most three contains a $(t-1)$-set and is at distance at most $4-t=r$ from it, and smaller points are themselves centres. Hence
+\[
+ J_r(n)\le T_t(n)+\sum_{j<t}\binom nj=T_t(n)+O(n^{t-1}).
+\]
+In particular $J_r(n)=O(n^t)$. A centre of weight $k<t$ covers no weight-four point. One of weight $k=t$ covers exactly the foursets containing its support. If $k>t$, a covered fourset has intersection with the centre of size at least $\lceil(k+t)/2\rceil\ge t+1$, while $k\le4+r$ is necessary for any such fourset to be covered. Each off-weight centre therefore covers only $O(n^{r-1})$ foursets, with the implied constant depending on $r$ alone.
+
+In an optimal covering let $\mathcal A$ consist of the supports of the weight-$t$ centres. The number $u$ of foursets not containing a member of $\mathcal A$ is at most $O(J_r(n)n^{r-1})=O(n^3)$. For any fixed $m\ge4$, take a uniformly random $m$-subset $Y$ of $[n]$. Restrict $\mathcal A$ to $Y$ and add one $t$-subset for every uncovered fourset within $Y$. This constructs a cover on $m$ vertices, so expectation gives
+\[
+ |\mathcal A|\frac{\binom mt}{\binom nt}
+ +u\frac{\binom m4}{\binom n4}\ge T_t(m).
+\]
+The densities $T_t(n)/\binom nt$ are nondecreasing in $n$: restricting an actual cover to a uniformly chosen smaller vertex set proves the inequality. They are bounded by one, and hence tend to a limit $\tau_t$. Divide the displayed inequality by $\binom mt$, let $n$ tend to infinity with $m$ fixed, and then let $m$ tend to infinity. The uncovered term tends to zero in the first limit, so
+\[
+ \liminf_{n\to\infty}\frac{|\mathcal A|}{\binom nt}\ge\tau_t.
+\]
+Since $|\mathcal A|\le J_r(n)$, the matching upper bound proves the assertion.
+\end{proof}
+
+\paragraph{Prior work.} Axenovich and F\"uredi \cite[Theorems 2--3]{AF} established the more general asymptotic relationship of constant-radius coverings of Hamming balls and layers with Tur\'an numbers. Since $W_n$ contains the weight-four layer and lies inside the radius-four ball, Theorem~\ref{thm:cover} is also a consequence of their results. The elementary proof above preserves the argument in the source record. The application in Theorem~\ref{thm:query}, with small-circuit witnesses, is the specific oracle statement extracted here; we make no priority claim for the coding-theoretic asymptotics.
+
+The explicit consequences are
+\[
+ \begin{aligned}
+ J_3(n)&=(1+o(1))n,\\
+ J_2(n)&=(1/6+o(1))n^2,\\
+ J_1(n)&=(1-\pi(K_4^{(3)})+o(1))\binom n3,
+ \end{aligned}
+\]
+where $\pi(K_4^{(3)})$ is the limiting extremal density of a three-uniform hypergraph without a complete four-vertex subhypergraph. For $t=1$ exactly $n-3$ vertices are needed. For $t=2$, the selected pairs form a graph with independence number at most three. Vertices preceding all their neighbours in a random ordering form an independent set; therefore, writing $d_v$ for degrees and $m'$ for the number of pairs, Cauchy--Schwarz gives
+\[
+ 3\ge\sum_v\frac1{d_v+1}\ge\frac{n^2}{2m'+n}.
+\]
+Three disjoint cliques with as equal sizes as possible attain $m'=\lceil n(n-3)/6\rceil$. For $t=3$, elementary counting gives $\tau_3\ge1/4$. Partition the vertices into three almost-equal classes and select triples either within one class or with two vertices in a class and one in its cyclic predecessor. Every fourset contains a selected triple, as is verified by the class multiplicities $4$, $3+1$, $2+2$, and $2+1+1$. The limiting density is $4/9$. This is the classical Tur\'an construction (see \cite{Raz}), not a claim of its optimality. We need no sharper numerical density estimates.
+
+\begin{proposition}[Randomized query order]
+For $r=1,2,3$, a randomized algorithm with worst-case error at most $1/3$ and worst-case query cap $q$ requires $q=\Omega(n^{4-r})$, under the same source promise.
+\end{proposition}
+\begin{proof}
+Let $M_r(n)$ be the maximum number of weight-four points in one radius-$r$ ball. Place half the input probability on the zero function, and half uniformly on the point indicators at weight-four points. For any fixed random seed, the $q$ queries along the zero transcript can touch at most $qM_r(n)$ of these points. If the algorithm answers zero on that transcript, its success probability under the chosen distribution is at most $1/2+qM_r(n)/(2\binom n4)$; if it answers one, it is at most $1/2$. Average over seeds and use success probability at least $2/3$. Thus $q\ge\binom n4/(3M_r(n))$. Since $M_r(n)\le\sum_{j\le r}\binom nj=O(n^r)$, the lower bound follows. The deterministic covering gives the matching order upper bound. No randomized leading constant is asserted.
+\end{proof}
+
+These witnesses do not make the output function hard. For $Z=\operatorname{supp}(z)$ with $|Z|\le4$,
+\[
+ \tr(\delta_z)=x_Z\sum_{j=0}^{4-|Z|}e_j(x_{[n]\setminus Z}),
+\]
+where $e_j$ is the elementary symmetric polynomial and $e_0=1$. Prefix recurrences for these fixed-order symmetric polynomials yield an $O(n)$-gate circuit. Literal source syntax also reveals $Z$. The query grants $\sum_{j\le r}\binom nj$ bits in one unit and does not pay for computing these bits from syntax. If $f$ itself is quartic, $L_n(f)=f(\mathbf1)$ takes just one value query. Thus the hard oracle promise is small \emph{sources} of possibly higher degree, not the promise that the entire source function is already quartic.
+
+\section{Exact graph-union Hankel dimension}
+Let $G$ be a simple graph on $[n]$ and define its independent-set indicator
+\[
+ C_G(x)=\prod_{ij\in E(G)}(1+x_ix_j),\qquad \ell_n(G)=L_n(C_G).
+\]
+If $G$ has $m>0$ edges, one NAND per edge and $m-1$ combining gates compute $C_G$ with $2m-1<n^2$ gates. The edgeless case is constant one. We consider words of edge insertions with repeated edges allowed. Concatenating words for $G$ and $H$ represents $G\cup H$.
+
+A universal $d$-coordinate linear state scheme over $\F$ consists of a fixed initial vector, a fixed $d$-by-$d$ matrix for each possible inserted edge, and a fixed linear readout. For every edge word, the final readout must equal $\ell_n$ of its represented graph. This is a weighted-linear-automaton model; neither nonlinear states nor source-dependent readouts are assumed to be linear.
+
+\begin{theorem}[Exact dimension]\label{thm:hankel}
+With the binary weights of \eqref{eq:weights}, set
+\[
+ c_n=(w_0+n w_1)\bmod2,\qquad
+ d_n=c_n+\sum_{t=2}^4 w_t\binom nt.
+\]
+The sum defining $d_n$ is an integer dimension. The minimum dimension of a universal exact linear state scheme is $d_n=\binom n4+O(n^3)=\Theta(n^4)$.
+\end{theorem}
+\begin{proof}
+For $T\subseteq[n]$ let $\phi_T(G)$ be one when $T$ is independent in $G$, zero otherwise. By \eqref{eq:L},
+\[
+ \ell_n(G)=c_n+\sum_{T:\ 2\le|T|\le4,\ w_{|T|}=1}\phi_T(G).
+\]
+The empty and singleton evaluations of $C_G$ are one, giving exactly $c_n$. Every $\phi_T$ is multiplicative under union, $\phi_T(G\cup H)=\phi_T(G)\phi_T(H)$. Form the graph-union Hankel matrix $\mathcal H[G,H]=\ell_n(G\cup H)$. If $V$ has one column of values $\phi_T$ for each selected $T$, and an additional constant column precisely when $c_n=1$, then
+\[
+ \mathcal H=VV^{\mathsf T},\qquad \rank_{\F}\mathcal H\le d_n.
+\]
+To prove equality, let $\mathcal T$ be the selected sets, augmented by $\varnothing$ when $c_n=1$. For each $T\in\mathcal T$, take $G_T$ to be the complete graph with all edges internal to $T$ removed. For selected $S$ of size at least two, $\phi_S(G_T)=[S\subseteq T]$. The optional constant column also agrees with the containment column of $\varnothing$. On the $d_n$ rows $G_T$, this matrix $U$ is triangular with diagonal ones when the index sets are ordered by increasing size. Therefore the submatrix of $\mathcal H$ on these rows and the same columns equals $UU^{\mathsf T}$ and is invertible. This uses a square invertible minor; a rank identity for general rectangular Gram matrices would be invalid over $\F$.
+
+For any $d$-coordinate linear realization, choose one word for each graph. The state after the prefix word for $G$ and the linear functional induced by the suffix word for $H$ factor $\mathcal H$ through a $d$-dimensional vector space. Thus $d\ge\rank_{\F}\mathcal H=d_n$. For attainment maintain the selected $\phi_T$ bits and the optional constant one. Initialize all coordinates to one. Each edge insertion zeroes just the coordinates whose set contains both endpoints, leaving the remaining coordinates unchanged. This is a diagonal linear update, and the final readout is the sum of the coordinates.
+\end{proof}
+
+This is the classical Hankel rank/minimal linear realization principle for weighted automata (cf. Kiefer \cite[Theorem 4.3]{Kiefer}), here proved directly with an explicit binary minor and graph-specific states. Fixed affine updates and affine readouts can be represented by adjoining a constant coordinate; hence an affine scheme of $d$ coordinates must satisfy $d+1\ge d_n$. No field-arithmetic running-time theorem is needed.
+
+\section{An ordered duplicate-free version and easy witnesses}
+\begin{proposition}[A fixed edge order]
+Partition $4m$ of the vertices into four classes of size $m$ (so $m=\lfloor n/4\rfloor$ is permitted). Consider the possible edges between these classes, each processed once with a Boolean presence bit. First process the $2m^2$ edges of types $12$ and $34$, and then the $4m^2$ edges of types $13,14,23,24$. A linear state scheme for $\ell_n$ in this order needs at least $m^4$ coordinates at the cut, even when its update matrices depend on the position and the edge bit.
+\end{proposition}
+\begin{proof}
+Let $z_e$ be the bit indicating edge $e$. In this graph family,
+\[
+ \ell_n=c_n+\sum_{2\le |T|\le4}w_{|T|}
+              \prod_{e\text{ allowed},\ e\subseteq T}(1+z_e).
+\]
+Form the ANF coefficient matrix across the prefix and suffix edge bits. Index a row by the prefix monomial $z_{ab}z_{cd}$ for a transversal $(a,b,c,d)$ in classes $1,2,3,4$, and index a column by the suffix monomial $z_{ac}z_{ad}z_{bc}z_{bd}$ for another transversal (using its own four vertices). These give $m^4$ rows and columns. A monomial combining such a row and column contains six distinct edges. It can occur in the displayed expansion only from a set $T$ of four vertices that contains every endpoint. This requires the two transversals to coincide, because the prefix and suffix each use one vertex from each class. In that case the coefficient is exactly $w_4=1$. The resulting coefficient minor is the identity. Extra vertices outside the four classes cannot change any of these degree-six coefficients.
+
+The Boolean subset transforms on the prefix and suffix assignments are invertible, so the evaluation matrix has the same rank as the coefficient matrix and thus rank at least $m^4$. A linear state at the indicated cut factors this evaluation matrix through its coordinates, proving the bound. All graphs in this family have at most $6m^2$ edges, hence canonical sources of size at most $12m^2-1<n^2$ when nonempty.
+\end{proof}
+
+The invertible minor in Theorem~\ref{thm:hankel} has particularly easy truncation witnesses. Put $N=[n]\setminus T$. Independent subsets of a support $S$ in $G_T$ are the subsets of $S\cap T$ and the singleton vertices of $S\cap N$. Thus the parity of their number is $[S\cap T=\varnothing]+|S\cap N|\pmod 2$. By Boolean M\"obius inversion this is the ANF coefficient of $C_{G_T}$ at $x_S$. Grouping those coefficients through degree four gives
+\begin{align*}
+ \tr(C_{G_T})={}&1+e_2(x_N)+e_4(x_N)\\
+ &+e_1(x_T)\bigl(e_1(x_N)+e_3(x_N)\bigr)\\
+ &+\bigl(e_2(x_T)+e_3(x_T)\bigr)e_1(x_N).
+\end{align*}
+For fixed $k$, the prefix recurrence for $e_j$ of a growing variable list is $e_j^{\mathrm{new}}=e_j^{\mathrm{old}}+x e_{j-1}^{\mathrm{old}}$, with $e_0=1$. Maintaining $e_1,\ldots,e_4$ costs at most seven binary gates per new variable, and maintaining through degree three costs at most five. Allow eight further gates for the joins, products and constant output phase above. The resulting bound is $7|N|+5|T|+8\le7n+8\le n^2$ for $n\ge8$. Moreover $G_T\cup G_U=G_{T\cap U}$, so the combined inputs used in the minor also have easy quartic truncations.
+
+The large linear dimension is therefore not an unrestricted circuit-size lower bound for these truncations. A source-aware algorithm might store only the $\binom n2$ adjacency bits and use nonlinear postprocessing, reorder or revisit its input, or maintain graph-dependent symbolic data. Those are different models. The bounds here do not address every possible edge order, every nonlinear state, or every arbitrary Boolean source DAG.
+
+\section*{Provenance, finite checks, and AI disclosure}
+This note reconstructs project entries 194 and 196, with definitions from entries 120 and 122. In the supplied 17,983-line attachment these are lines 14794--14837 and 14868--14900. The manuscript is a bounded preservation of existing arguments, not a new proof search. Earlier delivered manuscripts on completion, source geometry, affine certificates, matching tensors and quartic sampling are not reproduced. The external comparison establishes the coding-theoretic and weighted-automata precedents above; it is not an exhaustive priority search. No best numerical bound for the hypergraph Tur\'an density, external certificate verification, or independent referee approval is claimed.
+
+The companion \texttt{check\_access\_models.py} uses only the Python standard library. A new run checked 7,200 jet identities, 150 functional identities, 366 point witnesses, and the ANF evaluations for all 1,088 graphs on four or five vertices. It obtained the full graph-union ranks $1,25$ at $n=4,5$; nine triangular minors at $n=4,\ldots,12$; 45 easy-witness types; and 72,354 entries of the ordered identity minors for $m=1,\ldots,4$. These are finite consistency checks, not the proofs or a new exhaustive covering-number computation. The complete all-size arguments are those above.
+
+AI assistance: ChatGPT was used to read the project record, reconstruct and check the selected proofs, compare relevant literature, implement the stated finite checks, and prepare this manuscript. It has not been externally submitted or peer-reviewed. No claim resolving P versus NP is made.
+
+\begin{thebibliography}{9}
+\bibitem{AF} M. Axenovich and Z. F\"uredi, Exact bounds on the sizes of covering codes, \emph{Designs, Codes and Cryptography} 30 (2003), 21--38. \href{https://users.renyi.hu/~furedi/PUBS3/furedi_179_axenovich_cover_codes.pdf}{Author-hosted text}.
+\bibitem{KSY} S. Kopparty, S. Saraf and S. Yekhanin, High-rate codes with sublinear-time decoding, ECCC TR10-148 (2010). \url{https://eccc.weizmann.ac.il/report/2010/148/}.
+\bibitem{Raz} A. A. Razborov, On the Fon-der-Flaass interpretation of extremal examples for Tur\'an's (3,4)-problem (2010), \url{https://arxiv.org/abs/1008.4707}.
+\bibitem{Kiefer} S. Kiefer, Notes on equivalence and minimization of weighted automata (2020), \url{https://arxiv.org/abs/2009.01217}.
+\end{thebibliography}
+\end{document}

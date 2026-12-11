@@ -1,5 +1,11 @@
 # P vs NP
 
+## Low-weight masks and quartic access models
+
+[Coherent masks for low-weight Boolean source traces (PDF)](coherent_source_masks.pdf) · [TeX](coherent_source_masks.tex). A construction retains a circuit-size lower bound after specified labels are deleted. The paper examines which restriction arguments survive the change of domain.
+
+[Access-model bounds for quartic Boolean truncation (PDF)](quartic_access_models.pdf) · [TeX](quartic_access_models.tex). The paper relates derivative queries to a covering problem and gives linear-state bounds for prescribed streaming models. [Check the examples](check_access_models.py) · [Recorded results](access_model_checks.json).
+
 **Exact source restrictions.** Gate deletion and guard constructions calibrate the source boundary. Affine hyperplanes allow consistent local witnesses to be glued; a counting construction gives a converse below half the variables. [Read the PDF](exact_source_restrictions.pdf) · [LaTeX](exact_source_restrictions.tex).
 
 **Conditional exact trace recognition.** A short decision kernel and paid indexing give an explicit size bound for the stated source budget under the hypothesis NP ⊆ P/poly. [Read the PDF](exact_trace_recognition.pdf) · [LaTeX](exact_trace_recognition.tex).

@@ -1,0 +1,26 @@
+{
+  "full_hankel_rank_n4": 1,
+  "full_hankel_rank_n5": 25,
+  "minor_ranks_n4_through_n12": [
+    1,
+    25,
+    31,
+    71,
+    71,
+    247,
+    255,
+    495,
+    495
+  ],
+  "checks": {
+    "jet_checks": 7200,
+    "functional_checks": 150,
+    "point_witness_checks": 366,
+    "graph_anf_checks": 1088,
+    "full_hankel_rank_checks": 2,
+    "triangular_minor_checks": 9,
+    "easy_witness_checks": 45,
+    "ordered_minor_entries": 72354
+  },
+  "scope": "Exact finite identities only. The all-size proofs are in the note."
+}
