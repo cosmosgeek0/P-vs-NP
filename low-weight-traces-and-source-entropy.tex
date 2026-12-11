@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{B_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\allowdisplaybreaks[2]
+\title{Low-weight Boolean traces: paid addressing and sharp source entropy}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}\maketitle
+\begin{abstract}For unrestricted binary Boolean circuits we compare the minimum size of a source agreeing with a specified polynomial on a Hamming ball with the complexity of its indexed value table. Both transformations have explicit additive costs; they do not assume that the source is low degree outside the ball. We derive two-way reductions between the resulting coefficient promises and ordinary gap minimum circuit size, and preserve a separate, additive partite encoding of truth tables. A self-contained finite-table synthesis argument gives the sharp asymptotic maximum partial-source complexity for quartic traces and the sharp leading entropy of the range of quadratic-budget sources. These are representation and counting results, not hardness claims about deciding membership in the range.\end{abstract}
+
+\section{Definitions and model}
+Write $C(g)$ for the minimum number of gates over the sixteen binary Boolean functions, with free input wires and constants, charged unary gates, and unrestricted sharing. Logs are base two. For $1\le d\le n$, define
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D=D_{n,d}=\sum_{j=0}^d\binom nj.
+\]
+For an entire coefficient vector $a=(a_S)_{|S|\le d}$ let $f_a=\sum_{|S|\le d}a_Sx^S$ and define
+\[
+ \rho_{n,d}(a)=\min\{C(g):g|_{I_{n,d}}=f_a|_{I_{n,d}}\}.
+\]
+The minimum ranges over all total Boolean completions, with no degree restriction on $g$. Every $D$-bit value table on $I_{n,d}$ corresponds to exactly one $a$, by triangular subset inversion. In characteristic two both the coefficient-to-value and value-to-coefficient transforms are the same subset zeta transform. In each of $n$ stages, for every support $S$ containing the stage variable $i$, add the current entry at $S\setminus\{i\}$ into the current entry at $S$. The latter entry is not changed at this stage. This uses at most
+\[
+ \sum_{j=0}^d j\binom nj\le dD
+\]
+XOR gates in either direction. We distinguish this transformation of \emph{variable} tables from the offline construction of a circuit for a fixed table.
+
+\section{Paid rank and unrank}
+Put $m=\lceil\log D\rceil$ and $M=2^m$. Order supports by weight and then colexicographically. For $S=\{i_1<\cdots<i_j\}\subseteq[n]$ put
+\[
+ A_j=\sum_{h<j}\binom nh,\qquad r(S)=A_j+\sum_{t=1}^j\binom{i_t-1}{t}.
+\]
+The usual colex rank within weight $j$ follows by counting supports according to their greatest element. Thus $r$ is a bijection to $[0,D-1]$. Define $V_a$ on $m$ address bits by $V_a(r(S))=f_a(1_S)$, and $V_a(r)=0$ for $D\le r<M$.
+
+\begin{theorem}[Additive value-index comparison]\label{index}
+There are paid rank and unrank costs $e,b=O(n(d+1)(m+1))$ such that for every $a$,
+\begin{equation}
+ \rho_{n,d}(a)\le C(V_a)+e,\qquad C(V_a)\le\rho_{n,d}(a)+b.\label{bi}
+\end{equation}
+For fixed $d$, the second overhead can instead be $O_d(n)$ and the first is $O_d(n\log n)$.
+\end{theorem}
+\begin{proof}
+For rank, scan the input variables in increasing order. Keep $d+1$ one-hot count flags for the number of selected indices so far and an $m$-bit accumulator. The flags are updated by selecting the old flag or its predecessor according to $x_i$. For each $i$, the flags together with $x_i$ select the hardwired constant $\binom{i-1}{t}$ for the newly selected index of order $t$. Construct its bits by ORs of the appropriate one-hot indicators, add to the accumulator, and finally add $A_j$ selected by the final count. Each step uses $O(d+dm+m)$ gates: the count flags and selection use ordinary AND/OR gates and a ripple adder uses $O(m)$ binary gates. All intermediate sums on the care set are at most the final valid rank, so $m$ bits suffice. On heavier inputs no guarantee is needed. Compose with a minimum $V_a$ circuit.
+
+For unrank, determine $j$ by comparisons with the hardwired offsets $A_j$ and subtract $A_j$. With residual count $t=j$ and residual rank $r'$, scan $i=n,\ldots,1$. Choose $x_i=1$ if $t>0$ and $r'\ge\binom{i-1}t$. On this branch subtract that constant and decrement $t$. Otherwise skip $i$. The invariant before processing $i$ is $0\le r'<\binom it$. On the selected branch, Pascal's identity gives $0\le r'_{\rm new}<\binom{i-1}{t-1}$. On the other branch $r'<\binom{i-1}t$. At the end both residuals are zero. Maintaining one-hot count flags, selecting constants, comparison, masked subtraction and update cost $O((d+1)(m+1))$ gates per step. Offset initialization has that same order. Constants in the comparisons can be represented with $m+1$ bits, including $D=M$; no rank is allowed to wrap around in the valid domain. Finally evaluate a minimum source and mask with validity $r<D$. This proves the second inequality with the stated paid cost.
+
+For fixed $d$ one can unrank instead by at most $d$ binary searches for the greatest allowable index. Each tests a fixed-degree binomial expression on $O(\log n)$ bits, using elementary bit arithmetic of size polynomial in $\log n$. The $d$ resulting binary labels can be decoded by shared binary prefix trees into $n$-coordinate one-hot vectors and ORed, costing $O_d(n)$. This yields the smaller fixed-degree overhead. The choice of representation and all indexing operations are independent of the table $a$.
+\end{proof}
+
+\section{Two-way comparison of full input promises}
+Let $q_{n,d}(u,v)$ be the minimum circuit size of a total function on the entire $D$-bit coefficient vector accepting $\rho\le u$ and rejecting $\rho>v$; intermediate sizes are unspecified. Let $Q_m(s,S)$ denote the same minimum for full truth tables of $m$-input Boolean functions with thresholds $s,S$ in ordinary circuit size. Both minima range over every gap completion. With $e,b$ as in Theorem~\ref{index}, the following inequalities hold whenever their lower thresholds are nonnegative and smaller than their upper thresholds:
+\begin{align}
+ q_{n,d}(s-b,S+e)&\le Q_m(s,S)+dD,\label{forwardgap}\\
+ Q_m(u-e-1,2(v+b)+3)&\le 2q_{n,d}(u,v)+2dD+1.\label{backgap}
+\end{align}
+For the first inequality transform the coefficient input to values and pad the unused addresses by zeros. Equation~\eqref{bi} proves both labels. The fixed zero padding is harmless for this upper bound; a lower bound for all truth tables need not hold on the padded subcube.
+
+For the reverse direction take an arbitrary $M$-bit table of $g(z,y)$ and split it into the two $(m-1)$-bit cofactors $g_h$. Since $M/2<D\le M$, append zeros to each cofactor to give a $D$-bit value table, and invert the subset transform to obtain $a_h$. Then the full indexed function of either table is $V_{a_h}(z,y)=(1+z)g_h(y)$, where the operations in this display are Boolean multiplication and addition over $\F$. Thus $C(g_h)\le C(V_{a_h})\le C(g_h)+1$. Apply one copy of the $q$-separator to each $a_h$ and AND their outputs. If $C(g)\le u-e-1$, restriction does not increase size, so both $\rho(a_h)\le u$. If both $\rho(a_h)\le v$, then a three-gate multiplexer combining their two $g_h$ circuits computes $g$ with at most $2(v+b)+3$ gates. This proves rejection above that threshold, regardless of gap labels. The two transforms, both separator copies, and the final AND give~\eqref{backgap}. Neither inequality is a new lower bound, nor an assertion that the two exact predicates at identical thresholds coincide. Partial MCSP as a general problem has been studied, for example, by Hirahara~\cite{hirahara}; here the information set is fixed rather than part of the input.
+
+\section{A partite coefficient embedding with additive cost}
+\begin{theorem}\label{partite}
+Let $t_b=2^{\ell_b}$, $\ell_b\ge1$, for $b=1,\dots,d$, and put $N=\sum_b t_b$, $m_0=\sum_b\ell_b$. For a Boolean function $g$ on $m_0$ bits, with its input split into the indicated fields, define
+\[
+ F_g=\sum_{i_1,\ldots,i_d}g(i_1,\ldots,i_d)\prod_{b=1}^d X_{b,i_b}.
+\]
+Here each block $b$ has $t_b$ original variables, and the information set is the \emph{global} weight-$d$ ball. Then
+\[
+ C(g)-(2N-3d)\le\rho_{N,d}(F_g)\le C(g)+2N-m_0-d.
+\]
+\end{theorem}
+\begin{proof}
+A block encoder of $t=2^\ell$ wires gives a nonempty flag and the binary index of a single selected wire, with zero index on the all-zero input. No particular behavior on multiple selected wires is required. Split into halves, compute both child encoders, OR the flags for the new flag, use the right flag as the top index bit, and OR corresponding lower index bits. The recurrence is $E(1)=0$, $E(t)=2E(t/2)+\ell$, giving $E(t)=2t-\ell-2$. Evaluate $g$ once and conjoin its value with the $d$ nonempty flags in $d$ gates. On the global ball, either a block is empty and both sides vanish, or every block contains exactly one selected wire. The total overhead is $2N-m_0-2d+d$.
+
+Conversely, the $2^\ell$ binary-prefix indicators can be built with $2t-3$ gates: the two one-bit prefixes require one complement gate, and each longer prefix is one AND, or signed AND, of an existing prefix and the next bit. Decode each field and feed the resulting weight-$d$ vector to an arbitrary minimum partial source. This computes $g$ at overhead $2N-3d$.
+\end{proof}
+For equal four blocks $t$, the coefficient-copy embedding has $N=4t$ and table length $t^4$. At source budget $N^2$, the corresponding ordinary table thresholds are $16\sqrt{t^4}$ up to additive $O(t)$, not an arbitrarily small power of table length. Adding ignored original variables does not change $\rho$: zero the extra variables to get the converse restriction. But a budget defined to be the square of the enlarged arity increases. This distinction prevents using ignored-input padding to claim a stronger threshold reduction.
+
+\section{Sharp finite-table synthesis and quartic source entropy}
+We give the elementary local-coding proof rather than require a particular version of the classical circuit synthesis theorem of Lupanov~\cite{lupanov}. The counting estimate below is also used in the project's earlier public source-membership manuscript~\cite{public}; we use it here at a different, quadratic source budget.
+\begin{lemma}[Finite-table lookup]\label{lookup}
+For every sufficiently large integer $D$, any fixed $D$-bit table padded by zeros to $2^{\lceil\log D\rceil}$ has an address circuit of size
+\[
+ (1+O(\log\log D/\log D))\frac{D}{\log D}.
+\]
+The implicit constant is independent of the table.
+\end{lemma}
+\begin{proof}
+First take $D=2^m$. Set $k=\lceil2\log m\rceil$, $p=\lfloor m-k-2\log m\rfloor$, and $B=\lceil2^k/p\rceil$. Decode the minterms on the first $k$ bits and on the remaining $m-k$ bits, using $O(2^k+2^{m-k}+m)$ gates. Partition the first list into $B$ groups of at most $p$ minterms. For each group, precompute the OR of every subset using at most $2^p$ gates (adjoin one term to the previously computed smaller subset). Group the second-block minterms according to the fixed truth pattern they induce in this group. For each nonzero occurring pattern, OR its second-block minterms, AND with the precomputed first-block OR, and combine the resulting products. If $c$ nonzero patterns contain a total of $M'$ second-block minterms, these operations cost $(M'-c)+c+(c-1)\le 2^{m-k}+2^p$; an empty group needs none. The precomputation and final OR over groups must also be paid. Thus the total is at most
+\[
+ B2^{m-k}+O(B2^p+B+2^k+2^{m-k}+m)
+  =(1+O(\log m/m))2^m/m.
+\]
+The leading estimate follows from $p=m-O(\log m)$, $2^k\ge m^2$, and $2^p\le2^{m-k}/m^2$. Fixed truth patterns affect only the choice of gate wires; there is no oracle lookup.
+
+For arbitrary $D$, set $m=\lceil\log D\rceil$ and $q=m-\lceil2\log m\rceil$. Split the table into blocks of length $2^q$, padding the last, and build the preceding circuit independently for each block. Select the block using the remaining high address bits, with a multiplexer tree and zeros for missing blocks. The number of blocks is at most $2^{m-q}=O(m^2)$, so selection costs $O(m^2)$ gates. The total number of synthesized entries is at most $D+2^q=D(1+O(m^{-2}))$. Applying the power-of-two bound with $q$ instead of $m$ yields the assertion without a factor-two rounding loss.
+\end{proof}
+
+\begin{lemma}[Trimmed source counting]\label{count}
+The number of distinct functions, and hence distinct traces on any fixed domain, computed on $n$ variables by at most $s$ binary gates is bounded above by
+\[
+ (s+1)64^s(n+s+2)^{s+1}.
+\]
+\end{lemma}
+\begin{proof}
+Trim to the output ancestry. During a depth-first traversal expand a gate only on its first visit and record a leaf reference at every later visit. For $g$ reached gates the resulting ordered binary tree has $g$ internal nodes and $g+1$ leaves. There are at most $4^g$ tree shapes, $16^g$ gate labels and $(n+g+2)^{g+1}$ leaf-reference assignments to original inputs, constants or numbered gates. Such codes may be invalid; including them is an upper bound. Direct outputs are covered when $g=0$. Summing over $g\le s$ gives the stated estimate.
+\end{proof}
+
+\begin{theorem}[Sharp quartic trace maximum and entropy]\label{entropy}
+Let $D_n=D_{n,4}$ and $T_n=\{a:\rho_{n,4}(a)\le n^2\}$. Then
+\begin{align*}
+ \max_{a\in\F^{D_n}}\rho_{n,4}(a)&=(1+o(1))D_n/\log D_n,\\
+ \log|T_n|&=(2+o(1))n^2\log n.
+\end{align*}
+\end{theorem}
+\begin{proof}
+For the first upper bound apply Lemma~\ref{lookup} to the indexed \emph{value} table on $I_{n,4}$, then use the paid rank circuit. The latter costs $O(n\log n)$, negligible compared with $D_n/\log D_n$. For the lower bound fix $\epsilon>0$ and set $s=\lfloor(1-\epsilon)D_n/\log D_n\rfloor$. The logarithm of the count in Lemma~\ref{count} is at most $(1-\epsilon+o(1))D_n$, since $D_n=\Theta(n^4)$. Thus not all $2^{D_n}$ distinct traces have such sources. Let $\epsilon$ decrease after taking the large-$n$ limit.
+
+At budget $n^2$, Lemma~\ref{count} gives $\log|T_n|\le2n^2\log n+O(n^2)$. For a lower bound choose an integer $k<n$ as large as possible with
+\[
+ D_k\le(1-\eta_n)2n^2\log n,\qquad
+ \eta_n=\sqrt{\log\log n/\log n}.
+\]
+As $D_k\sim k^4/24$, successive increments are a vanishing relative fraction and $D_k=(2-o(1))n^2\log n$, with $\log D_k=2\log n+O(\log\log n)$. The explicit uniform synthesis bound and paid rank cost at arity $k$ give
+\[
+ \max_a\rho_{k,4}(a)\le(1+O(\log\log n/\log n))\frac{D_k}{\log D_k}+O(k\log k)\le n^2
+\]
+for all sufficiently large $n$; the deficit $\eta_n$ dominates these error terms. Lift each of the $2^{D_k}$ traces to the first $k$ of the original $n$ variables with all other coefficients zero. Ignoring the new inputs does not change its partial complexity. All lifted traces belong to $T_n$, proving the entropy lower bound. In fact they constitute an entire coordinate subcube of dimension $D_k$.
+\end{proof}
+The entropy estimate is specific to this fixed degree, partial source convention, and budget. It is not a statement that the degree-four homogeneous component of an arbitrary small source has small full-cube complexity, and gives no efficient minimization algorithm. The leading-one finite-table construction is a classical synthesis mechanism, not asserted as a new theorem about general Boolean functions. Its significance here is the paid transfer to non-power-of-two low-weight domains and the resulting range size.
+
+\section{Exact finite checks}
+The accompanying \texttt{check\_compiler.py} is the original recorded compiler check, rerun in this extraction. It evaluates explicitly constructed binary circuits against truth tables on the indicated small inputs. The run reports 18,336 local truth-table assignment checks, 1,904 arbitrary-length lookup cases, 14,184 low-weight rank checks and 14,184 complete partial-polynomial evaluations. Maximum observed gate counts for the local lookup, rank, and complete compiler in these tests were 902, 1,032 and 2,088 respectively. These are finite implementation checks, not experiments that measure the asymptotic maximum or prove lower bounds. The all-size proofs above supply those statements.
+
+\section*{Scope and disclosure}
+This note preserves results from a November 2026 mathematical research record. The proofs and the stated finite checks are provided here for scrutiny. Neither originality relative to all literature nor external peer review is claimed. Nothing in this note establishes a resolution of $P$ versus $NP$.
+
+\textbf{AI assistance.} ChatGPT assisted in extracting, reconstructing and checking arguments, preparing this manuscript and its supporting computations. The listed addresses are the contacts designated by the project owner; they do not represent a claim of independent human verification.
+
+
+\begin{thebibliography}{9}
+\bibitem{lupanov} O. B. Lupanov, On a method of circuit synthesis, Izvestiya VUZ. Radiofizika 1(1) (1958), 120--140 (Russian).
+\bibitem{hirahara} S. Hirahara, NP-hardness of learning programs and partial MCSP, FOCS 2022; ECCC TR22-119. \url{https://eccc.weizmann.ac.il/report/2022/119/}.
+\bibitem{public} Sparse source-trace signatures and exact membership in Boolean circuit images, project manuscript, 2026, source counting and sparse extraction sections. \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/source_membership.tex}.
+\end{thebibliography}
+\end{document}

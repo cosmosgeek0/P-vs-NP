@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{B_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\allowdisplaybreaks[2]
+\title{Contraction tests and cubic identities for alternating four-forms in characteristic two}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}\maketitle
+\begin{abstract}For an alternating four-form we study the pair flattening and contractions by decomposable bivectors. We give the exact rank of the map from four-forms to contractions at an arbitrary fixed bivector, a base-field witness for a sum of two divided squares when one summand is nonsingular, and quantitative rank tests for sums of divided squares. The failure of these representation tests as universal Boolean circuit tests is demonstrated by explicit paid constructions. We also record cubic annihilator identities for input and output Pluecker equations, with a precise formal relation count that does not imply independence after substitution. A finite-field cubic certificate is sound but not known complete. Three original coefficient specimens and an exact plane-enumeration program preserve independently checkable finite evidence.\end{abstract}
+
+\section{Conventions}
+Unless explicitly stated otherwise the field is $\F=\mathbb F_2$ and $V=\F^n$. We use alternating forms, so evaluations with a repeated vector vanish even in characteristic two. For $F\in\Lambda^4 V^*$, define the pair flattening $B_F:\Lambda^2V\to\Lambda^2V^*$ by
+\[
+ B_F(a\wedge b)(c,d)=F(a,b,c,d).
+\]
+In the coordinate pair bases, its matrix entry at $(ij,kl)$ is $F_{ijkl}$ if the indices are distinct and zero otherwise. This is a symmetric matrix with zero diagonal, hence alternating. Write $E(F)$ for the assertion that there exists a nonzero decomposable bivector $t$ with $\rk_{\rm alt}(B_Ft)\le2$. Rank zero is included in this condition. The subscript reminds us that a two-form is viewed as an alternating matrix, whereas the rank of the whole flattening refers to its $\binom n2$-dimensional linear map.
+
+The divided square of an alternating two-form $Q$ is the four-form
+\[
+ \gamma_2(Q)_{ijkl}=Q_{ij}Q_{kl}+Q_{ik}Q_{jl}+Q_{il}Q_{jk}.
+\]
+This Pfaffian formula is a definition in characteristic two; it is not division of the ordinary exterior square by two in that field. It defines an alternating four-linear form and is natural under change of basis, as is seen by evaluating the three pairings on four vectors. In particular,
+\begin{equation}
+ B_{\gamma_2(Q)}(a\wedge b)=Q(a,b)Q+Q(a,\cdot)\wedge Q(b,\cdot).
+ \label{contract}
+\end{equation}
+Expansion of the three pairings proves the identity. Throughout, vectors of pair coefficients and alternating matrices are identified by the fixed coordinate basis. No identification of $V$ with its dual is needed for the invariant statement.
+
+\section{Exact contraction-map ranks}
+\begin{theorem}\label{ranks}
+Let $m=\binom n2$ and let a nonzero bivector $t$ have alternating rank $2h$. The linear map $F\mapsto B_Ft$ from $\Lambda^4V^*$ has rank
+\[
+ \begin{cases}
+ \binom{n-2}{2},&h=1,\\
+ m-5,&h=2,\\
+ m-1,&h\ge3.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Choose a symplectic normal form for the bivector, $t=p_1+\cdots+p_h$, where $p_i=e_{2i-1}\wedge e_{2i}$, and complete the basis of $V$. This normal form follows by splitting off a nonzero alternating $2$ by $2$ block and iterating on its orthogonal complement. The dual linear map sends $z\in\Lambda^2V$ to $t\wedge z$. When $h=1$, its nonzero images of coordinate pairs are exactly $p_1\wedge z$ with $z$ on the remaining $n-2$ coordinates; these are distinct basis vectors.
+
+For $h\ge2$, separate the $h$ full pairs $p_i$ from all other coordinate pairs $z$. If $z$ misses some full pair $p_i$, the coefficient of $p_i\wedge z$ in $t\wedge z$ is one. This four-set contains exactly one full symplectic pair. Consequently that coordinate of the image can come from no other such $z$, and cannot come from a combination of the $p_i$. All such $z$ therefore contribute independent image directions. With $h\ge3$ every off-pair $z$ misses some $p_i$; with $h=2$ exactly four off-pairs, joining one coordinate in each full pair, miss neither and are killed. Finally the map on the span of the $p_i$ has kernel consisting of equal coefficients: the coefficient of $p_i\wedge p_j$ is $c_i+c_j$. Its rank is $h-1$. Adding the independent image dimensions gives the stated ranks. The proof uses only linear algebra in characteristic two.
+\end{proof}
+For uniformly random $F$, a fixed $t$ lies in $\ker B_F$ with probability $2^{-\rk(F\mapsto B_Ft)}$. There are at most $2^{2n}$ rank-two bivectors and at most $2^{4n}$ rank-four bivectors, since each is a sum of respectively one or two decomposable terms. Summing the indicators of all elements of the kernel and using Theorem~\ref{ranks},
+\[
+ \mathbb E_F2^{\dim\ker B_F}\le 3+2^{4n-m-3}+2^{4n-m+5}\le4\quad(n\ge11).
+\]
+Here zero contributes one, the ranks at least six contribute at most two, and the remaining terms use the two small-rank counts. In particular the probability of nullity at least $3n$ is at most $2^{2-3n}$. This bound is for the uniform four-form law, not for uniform circuits.
+
+An elementary calibration is the form $F_0$ having every four-index coefficient one. For a pair vector $t$, put $T=\sum_{i<j}t_{ij}$ and $d_i=\sum_{j\ne i}t_{ij}$. Direct counting of disjoint pairs gives
+\[
+ (B_{F_0}t)_{ij}=T+d_i+d_j+t_{ij}.
+\]
+The kernel thus requires $t_{ij}=T+d_i+d_j$ and $\sum_i d_i=0$. Summing along a row yields $(n+1)d_i=(n-1)T$ in $\F$; summing over pairs gives $T=\binom n2T+(n-1)\sum_i d_i=\binom n2T$. If $n$ is even, $d_i=T$ for every $i$; if odd, the $d_i$ are unrestricted subject to their zero sum. Conversely these constraints reconstruct kernel elements, and the parameters are recovered by the defining sums. Hence for $n\equiv0,1,2,3\pmod4$, the respective nullities are $0,n-1,1,n$.
+
+\section{Witnesses and divided squares}
+\begin{theorem}[Two divided squares]\label{two}
+Over any field of characteristic two, if $Q_1$ is nonsingular on a space of dimension $n\ge4$ and $F=\gamma_2(Q_1)+\gamma_2(Q_2)$, then a nonzero decomposable $t$ with $\rk(B_Ft)\le2$ exists over the base field itself.
+\end{theorem}
+\begin{proof}
+In a coordinate basis put $M=Q_1^{-1}Q_2$; then $M^TQ_1=Q_1M=Q_2$. If $M$ is not scalar, some $u,Mu$ are independent: otherwise every basis vector would be an eigenvector and every sum of two basis vectors would force their eigenvalues to coincide. Put $v=Mu$. Both $Q_1(u,v)=u^TQ_2u$ and $Q_2(u,v)=(Mu)^TQ_1(Mu)$ vanish by alternation. By~\eqref{contract},
+\[
+ B_F(u\wedge Mu)=(Q_1Mu)\wedge Q_1(u+M^2u),
+\]
+which is decomposable or zero. If $M=\lambda I$, the four-form is $(1+\lambda^2)\gamma_2(Q_1)$; choose any independent $Q_1$-orthogonal pair, possible since the orthogonal space of a nonzero vector has dimension $n-1$. In either case the input bivector is nonzero and defined over the original field. No eigenvalue over an extension field is used.
+\end{proof}
+
+Write $N_2(d)=(2^d-1)(2^d-2)/6$ for the number of binary two-planes. Each has one nonzero decomposable bivector over $\F$; the count follows by dividing the number of ordered independent pairs by six. For any fixed independent $a,b$, a uniform $F$ contracts to a uniform alternating form on $V/\langle a,b\rangle$ by the first case of Theorem~\ref{ranks}. Thus
+\begin{equation}
+ \Pr_F[E(F)]\le N_2(n)(1+N_2(n-2))2^{-\binom{n-2}{2}}.\label{uniformE}
+\end{equation}
+The output rank-zero case accounts for the additional one. This is a finite-field union bound, not an inference from generic algebraic geometry.
+
+\begin{theorem}[Explicit low-rank detector]\label{detector}
+Suppose $k\ge1$ and $n\ge2k+4$. Set $a=e_1$ and $W=\langle e_2,\ldots,e_{k+2}\rangle$. Accept a four-form if some nonzero $b\in W$ satisfies $\rk_{\rm alt}(B_F(a\wedge b))\le2k$. This test accepts every sum of at most $k$ divided squares. On a uniform four-form its acceptance probability is at most
+\[
+ 4(2^{k+1}-1)2^{-\binom{n-2-2k}{2}}.
+\]
+It has a uniform ordinary Boolean implementation of size $O(2^k n^4)$ on the four-form coefficients.
+\end{theorem}
+\begin{proof}
+For $F=\sum_{i=1}^k\gamma_2(Q_i)$, the $k$ homogeneous equations $Q_i(a,b)=0$ on the $(k+1)$-dimensional space $W$ have a nonzero solution. Formula~\eqref{contract} expresses that contraction as a sum of $k$ rank-at-most-two matrices.
+
+For a fixed candidate $b$, write $r=n-2$. The uniform contracted matrix has rank at most $2k$ only if its kernel contains an $(r-2k)$-dimensional subspace. For each fixed such subspace, the probability is $2^{\binom{2k}2-\binom r2}$, because the form must factor through the $2k$-dimensional quotient. The Gaussian binomial count of these subspaces is at most $4\cdot2^{2k(r-2k)}$: this follows from the product formula and $\prod_{j\ge1}(1-2^{-j})^{-1}<4$ (the first three factors have product $21/64$, the remaining product at least $7/8$). The resulting exponent is $-\binom{r-2k}2$. Union bound over the $2^{k+1}-1$ fixed candidates proves the probability bound. Construct each contraction by fixed linear combinations of quartic coefficients, then compute rank by ordinary bit Gaussian elimination. A conservative $O(n^4)$ binary-gate implementation per candidate suffices: scan for pivots, use controlled row exchanges and additions, and maintain a rank count. Enumeration of the candidates and OR of their acceptance bits is uniform.
+\end{proof}
+
+\section{Why these representation tests do not classify small circuits}
+\begin{theorem}[Four independent divided squares]\label{four}
+For four independent uniformly random alternating two-forms $Q_i$ and $F=\sum_{i=1}^4\gamma_2(Q_i)$,
+\[
+ \Pr[E(F)]\le\frac{15}{16}N_2(n)(1+N_2(n-2))2^{-\binom{n-2}{2}}
+              +64770\cdot2^{-n}.
+\]
+Every resulting $F$ is the highest degree part of a Boolean function with at most $n^2$ unrestricted binary gates for $n\ge256$.
+\end{theorem}
+\begin{proof}
+Fix an independent input pair and send it to $(e_1,e_2)$ by an invertible binary change of basis, preserving the uniform laws. Put $r=n-2$ and $\lambda_i=(Q_i)_{12}$. The remaining alternating blocks and the two crosscolumns of each $Q_i$ are independent uniform data, also independent of the $\lambda_i$. If some $\lambda_i=1$, an event of probability $15/16$, the contraction is uniform on the $\binom r2$-dimensional alternating matrix space, by~\eqref{contract}. Otherwise it has the form $XJ_8X^T$, where $X$ is an $r$ by $8$ uniform matrix and $J_8$ is nonsingular alternating. The rank inequality $\rk(XJ_8X^T)\ge2\rk(X)-8$ follows from Sylvester's inequality. Rank at most two forces $\rk(X)\le5$, hence a kernel containing a three-space. The number of such spaces in $\F^8$ is $(255\cdot254\cdot252)/(7\cdot6\cdot4)=97155$. Each is killed with probability $2^{-3r}$. Union bound over all $N_2(n)$ input pairs, and $N_2(n)<2^{2n}/6$, give the displayed constant $64770$.
+
+For the gate bound, write each $Q_i$ as a sum of $h_i\le n/2$ decomposable two-forms $a_j\wedge b_j$ by symplectic elimination. Compute the linear forms $a_j(x),b_j(x)$, then $y_j=a_j(x)b_j(x)$ and their second elementary symmetric polynomial. The top four-form of the latter is $\gamma_2(Q_i)$, since each decomposable summand has divided square zero and the mixed terms are its exterior products with the other summands. Lower Boolean grades are retained, not discarded. There are at most $n$ linear forms per group, and forming the products and maintaining the first and second elementary symmetric accumulators costs at most $4h_i\le2n$ binary gates. To pay for all linear maps, partition the original inputs into $l=\lceil n/8\rceil$ blocks of size at most eight. Precompute all nontrivial subset parities in each block with at most $247=2^8-1-8$ XOR gates per block. Combine at most $l$ precomputed parities per requested linear form. Including the three final XORs, the cost is at most
+\[
+ 247l+4n(l-1)+8n+3
+ \le n^2/2+(311/8)n+250<n^2\quad(n\ge256).
+\]
+All gates operate on the original binary inputs. This paid divided-square compiler is also related to the earlier project manuscript~\cite{gram}; it is not claimed as a separate new compilation technique.
+\end{proof}
+In particular a rank-at-most-two contraction witness is not universal for the top forms of small Boolean circuits. This does not assert a small circuit for the isolated homogeneous quartic after deleting its lower Boolean terms. The stronger failure for logarithmically many divided squares has a particularly simple explicit example.
+
+\begin{proposition}[Linear circuit, many divided squares]\label{bias}
+Let $n=4r$ and $G$ have quartic polynomial $\sum_{j=1}^r x_{4j-3}x_{4j-2}x_{4j-1}x_{4j}$. It has a Boolean circuit of at most $4r-1$ gates. If $G=\sum_{i=1}^k\gamma_2(Q_i)$, then
+\[
+ k\ge\frac r3\log_2(512/197).
+\]
+\end{proposition}
+\begin{proof}
+For a four-form $F$ define $\beta(F)=\mathbb E_{a,b,c,d}(-1)^{F(a,b,c,d)}=\Pr_{a,b,c}[F(a,b,c,\cdot)=0]$, with all vectors independently uniform. For a sum of $k$ divided squares, first impose $Q_i(a,b)=0$ for all $i$, an event of conditional probability at least $2^{-k}$ for every $a$. Next impose $Q_i(a,c)=Q_i(b,c)=0$ for every $i$, of conditional probability at least $2^{-2k}$ for every such pair. These equations force the entire triple contraction to vanish, hence $\beta(F)\ge2^{-3k}$. For one four-variable monomial, the triple contraction is nonzero precisely when the three vectors in $\F^4$ are independent, of probability $(15/16)(14/16)(12/16)=315/512$. Bias therefore equals $197/512$. On the $r$ disjoint blocks the signs and inputs are independent, so $\beta(G)=(197/512)^r$. Comparing the bounds proves the claim. Three ANDs per term and $r-1$ XORs give the stated ordinary gate cost.
+\end{proof}
+Also the detector in Theorem~\ref{detector} accepts some arbitrarily hard homogeneous quartics, by counting: all four-forms with $F_{12ij}=0$ for $3\le i<j\le n$ pass its $b=e_2$ test, a subspace of dimension $\binom n4-\binom{n-2}2$. For any fixed constant $c$, the number of $n$-input circuits of at most $cn^3$ gates is $2^{O(n^3\log n)}$, much smaller than the size of this subspace. Thus the distributional false-positive bound does not guarantee correctness on all large-circuit inputs.
+
+\section{Exact geometric and cubic constraints}
+\subsection{Incidence and the base field}
+For this paragraph work over an algebraically closed field of characteristic two. Fix a two-plane $U$ in $V$. Contraction $c_U(F)$ by a basis of $U$ is an alternating form on $V/U$, defined up to a nonzero scalar. The contraction map to that vector space is surjective after choosing coordinates with $U=\langle e_1,e_2\rangle$. The rank-at-most-two cone on an $(n-2)$-dimensional space has dimension $2n-7$: its nonzero part is a one-dimensional scalar bundle over the Grassmannian of two-dimensional covector subspaces. Its codimension in the alternating space is $\binom{n-4}2$. The incidence of pairs $(F,U)$ with rank-at-most-two contraction is closed, and its fibers over $U$ have dimension $\binom n4-\binom{n-4}2$, by surjectivity and the cone dimension. Since $\dim\operatorname{Gr}(2,n)=2n-4$, its dimension is $\binom n4+2n-4-\binom{n-4}2$. Projection to four-forms is closed by projectivity of the Grassmannian. Thus the projected exceptional set has codimension \emph{at least} $(n^2-13n+28)/2$, positive for $n\ge11$. No equality of the image codimension is asserted. Related Pfaffian constructions on Grassmannians are studied, in different geometric settings, in~\cite{depoi,coble}. Generic absence here does not imply a binary sampling bound; equation~\eqref{uniformE} is a separate finite-field argument.
+
+\subsection{Ordinary homogeneous cubic identities}
+Return to $\F$. Let $m=\binom n2$ and $R=\F[t_{ij}:i<j]$ be the ordinary polynomial ring. In this subsection $T$ is the alternating matrix with independent upper-triangular entries $t_{ij}$, and $S=B_Ft$ is regarded as an alternating matrix. All products are formal polynomials: $t_{ij}^2$ is not reduced to $t_{ij}$. For an increasing four-set $A$, let $P_A(T)$ be its four-index Pfaffian, as in the definition of $\gamma_2$. Let $I$ be the ideal generated by all $P_A(T)$, the input Pluecker quadratics. Put $Y_A=P_A(S)$, with zero for repeated indices.
+
+\begin{lemma}[Quadratic annihilation]\label{TS}
+All entries of $TS$ lie in $I$. More precisely,
+\begin{align*}
+ (TS)_{ij}&=\sum_{\substack{|A|=4,\ j\in A,\ i\notin A}}F_A P_{\{i\}\cup(A\setminus\{j\})}(T)\quad(i\ne j),\\
+ (TS)_{ii}&=\sum_{\substack{|A|=4,\ i\in A}}F_A P_A(T).
+\end{align*}
+Also $t^TB_Ft=0$ identically.
+\end{lemma}
+\begin{proof}
+Expand $(TS)_{ij}=\sum_k t_{ik}S_{kj}$ and group by the coefficient $F_A$. For $j\in A$ and $i\notin A$, the three choices $k\in A\setminus\{j\}$ give exactly the three Pfaffian terms. For $i\in A\setminus\{j\}$, the choice $k=i$ vanishes and the other two products coincide, canceling in characteristic two. On the diagonal the three terms give $P_A(T)$. Finally the flattening is alternating, so the diagonal terms of its quadratic evaluation are zero and each off-diagonal term occurs twice.
+\end{proof}
+Define
+\[
+ \sigma_{i,abc}=\sum_j t_{ij}Y_{jabc},\qquad
+ \tau_{ab}=\sum_{i<j}t_{ij}Y_{ijab}.
+\]
+Repeated indices contribute zero. Expanding Pfaffians gives
+\begin{align*}
+ \sigma_{i,abc}&=(TS)_{ia}S_{bc}+(TS)_{ib}S_{ac}+(TS)_{ic}S_{ab},\\
+ \tau_{ab}&=\left(\sum_{i<j}t_{ij}S_{ij}\right)S_{ab}+(STS)_{ab}=(STS)_{ab}.
+\end{align*}
+The last equality uses Lemma~\ref{TS} and $t^TB_Ft=0$. These identities prove that every such cubic lies in the input ideal $I$. They are polynomial identities, not merely vanishing at binary points.
+
+\begin{proposition}[Formal relation count]\label{formal}
+For $n\ge5$, regard the $Y_A$ as independent placeholders $y_A$. The coefficient vectors of the displayed $\sigma$ and $\tau$ in the vector space with basis $t_{ij}y_A$ span exactly $n\binom n3$ dimensions.
+\end{proposition}
+\begin{proof}
+A relation among the $\sigma$ has coefficients $Z_{i,U}$, $|U|=3$. If $i\notin U$, choose $j\notin U\cup\{i\}$. The coefficient at $t_{ij}y_{U\cup\{j\}}$ is $Z_{i,U}$ alone, so all such coefficients must vanish. Among the remaining coefficients, for each pair $K$ write $c_i=Z_{i,K\cup\{i\}}$ for $i\notin K$. The coefficient at $t_{ij}y_{K\cup\{i,j\}}$ for $i,j\notin K$ is $c_i+c_j$. All these vanish exactly when the $c_i$ are constant on the complement of $K$. Different pairs $K$ have disjoint coordinate supports in this remaining system. Thus the kernel has dimension $\binom n2$ and the $\sigma$ span has dimension $n\binom n3-\binom n2$.
+
+The vector for $\tau_K$ places coefficient one on each coordinate of this complete graph on the complement of $K$. It cannot be in the span of the $c_i+c_j$ vectors: summing the three edge equations on a triangle gives zero on that span but one on the all-ones vector. There are at least three complement vertices since $n\ge5$. Each $\tau_K$ supplies a new independent class, giving $n\binom n3$ in total.
+\end{proof}
+Crucially this counts coefficient vectors \emph{before} substituting the quadratic expressions $Y=P(S)$. The images can be dependent or zero after substitution; no universal Macaulay rank deficit of $n\binom n3$ is proved by Proposition~\ref{formal}. Likewise characteristic-zero Pfaffian resolutions cannot simply be invoked as characteristic-two surjectivity theorems.
+
+\subsection{A sound binary cubic certificate}
+Let $R_j$ be the homogeneous degree-$j$ part of $R$ and define the subspace
+\[
+ M_F=R_1 I_2+\operatorname{span}\{t_{ij}Y_A\}_{ij,A}
+      +\operatorname{span}\{t_p^2t_q+t_pt_q^2:p<q\}\subseteq R_3,
+\]
+where the last indices range over all pair coordinates. Here $I_2$ denotes the span of input quadratics. If $M_F=R_3$, then $E(F)$ is false. Indeed every candidate nonzero binary witness annihilates the input and output Pfaffians, as well as the last family of binary field cubics. It would annihilate all of $M_F$ but not $t_p^3$ for a nonzero coordinate $t_p$. This is a contradiction. Rank of the explicit finite matrix decides this sufficient certificate in polynomial time, but its completeness is unproved. Even generic full rank over an infinite field does not imply any binary success: for instance $\operatorname{diag}(x^2,y^2,(x+y)^2)$ is formally nonsingular but singular at every binary point.
+
+If $L$ is a binary linear subspace of dimension $\ell$ in the pair coordinates whose every nonzero point is a witness, restriction followed by evaluation on $L$ annihilates $M_F$. Cubic evaluations on $L$ contain all nonconstant squarefree monomials of degree at most three: use $z_i^3,z_i^2z_j,z_iz_jz_k$ in linear coordinates on $L$. These functions are independent by uniqueness of Boolean ANF, so
+\[
+ \dim(R_3/M_F)\ge\ell+\binom\ell2+\binom\ell3.
+\]
+If all points of an algebraic linear space $L$ over an infinite extension field are witnesses, omit the binary field cubics; ordinary restriction then gives the lower bound $\binom{\ell+2}3$. These two statements require different hypotheses.
+
+\section{Exact finite specimens from the source record}
+The supplementary \texttt{specimens.json} gives the three original coefficient strings (hexadecimal integer, bit zero corresponding to the first increasing quadruple in lexicographic order). The accompanying independent verifier \texttt{verify\_planes.cpp} reconstructs the alternating contraction tensor directly from those bits. For a negative search, iterate every $u\ne0$, let $p$ be its first nonzero coordinate, and iterate every nonzero $v$ with $v_p=0$. This gives precisely three representatives of each binary two-plane, one for each choice of $u$ in it. Gray-code updates compute all contractions by XOR of precomputed matrices. For a nonzero contraction $A$ choose $a,b$ with $A_{ab}=1$; rank at most two holds exactly if every row $c$ equals $A_{bc}\,\mathrm{row}_a+A_{ac}\,\mathrm{row}_b$. The two chosen rows have an invertible restriction to columns $a,b$, proving the test. The zero matrix also passes. Independent Gaussian elimination checks the positive witness's rank.
+\begin{center}
+\begin{tabular}{rrll}\toprule
+$n$&Normalized pairs checked&$E(F)$&Witness rank\\\midrule
+12&8,382,465&False&---\\
+14&134,193,153&False&---\\
+14&1 (specified pair)&True&2\\\bottomrule
+\end{tabular}
+\end{center}
+For the third row the original planted specimen is used, with $u=e_0,v=e_1+e_2$ (zero-based coordinate indices). This is not a newly sampled example. The original run and the fresh direct verification agree. No complexity label at these small arities follows from the contraction predicate.
+
+The historical record also reports quotient cubic ranks for these inputs: in dimension $26026$ for $n=12$, ranks $21450$ without and $23595$ with the binary field cubics; in dimension $63700$ for $n=14$, ranks $63700$ for the negative specimen and $62004$ for the planted specimen, with field cubics. These are recorded experimental results, \emph{not freshly verified ranks in this manuscript}. The optimized cubic-matrix implementation and its full elimination certificate were not present in the supplied record range. The finite negative plane searches above do not certify those matrix ranks. The proof of the sufficient certificate is independent of these reported numbers; no asymptotic full-rank, independence, or distributional claim is made from them.
+
+\section{Interpretation}
+The exact contraction-map ranks, base-field witness calculation, restricted representation detector, explicit divided-square obstruction and formal cubic identities all concern the algebraic structure of four-forms. The distinction between a large distinguishing advantage for two selected laws and exact acceptance and rejection on every input is essential: the former does not establish the latter. None of the equations here implies a circuit lower bound for all unrestricted separators. The separate trace-monomial and Gram-descent results are not reproduced as contributions of this note.
+
+\section*{Scope and disclosure}
+This note preserves results from a November 2026 mathematical research record. The proofs and the stated finite checks are provided here for scrutiny. Neither originality relative to all literature nor external peer review is claimed. Nothing in this note establishes a resolution of $P$ versus $NP$.
+
+\textbf{AI assistance.} ChatGPT assisted in extracting, reconstructing and checking arguments, preparing this manuscript and its supporting computations. The listed addresses are the contacts designated by the project owner; they do not represent a claim of independent human verification.
+
+
+\begin{thebibliography}{9}
+\bibitem{depoi} P. De Poi, D. Faenzi, E. Mezzetti and K. Ranestad, Fano congruences of index 3 and alternating 3-forms, Annales de l'Institut Fourier 67 (2017), 2099--2165. \url{https://dfaenzi.perso.math.cnrs.fr/publis/AIF_2017__67_5_2099_0.pdf}.
+\bibitem{coble} V. Benedetti, M. Bolognesi, D. Faenzi and L. Manivel, The Coble quadric, Forum of Mathematics, Sigma 12 (2024), e63. \url{https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/coble-quadric/C1266FBBCDCB4A37ABFE27BD8C50D2D0}.
+\bibitem{gram} Constrained rank-one descent in binary Gram lifts of quartic forms, project manuscript, 2026. \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/gram_descent.tex}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\rk}{\operatorname{rank}}
+\title{Matching-Deletion Tensors in Characteristic Two\large\\Exponential full-tensor obstructions and exact quartic projections}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider boundary tensors obtained by summing fixed weighted matchings, with monomer weights allowed, after deleting subsets of external vertices of an arbitrary graph. Over fields of characteristic two, we prove an exact normal form up to coordinate reflections, and determine the dimension of its span under bounded-length multiplication and differentiation operators. The filtration is invariant under independent invertible binary basis changes; its upper bounds also hold under singular local maps and sums. This yields a matching-sum rank lower bound $(21/16)^k$ for tensor powers of the three-bit equality and AND relations, despite their linear-size Boolean circuits. The same bound holds for algebraic border rank in this model. In contrast, the degree-four coefficient projection of a single matching-deletion tensor has an exact two-type classification: a divided square of a two-form or a product of two linear forms and a two-form, with scalar multiples over general characteristic-two fields. Thus the full-tensor exponential obstruction cannot be imported into a fixed quartic-projection problem. We give a small explicit counterexample to one-atom quartic representation and a paid ordinary-polynomial compiler for sums of these quartic atoms.
+\end{abstract}
+
+\section{Model and related work}
+Fix a commutative ring of weights, and a finite loopless graph $G$ with $m$ distinct external vertices and any number of internal vertices. Each edge has a fixed weight $w_e$; each vertex has a fixed monomer weight $\mu_v$. For a boundary string $s\in\{0,1\}^m$, retain the internal vertices and exactly those external vertices whose bits are zero. The \emph{matching-deletion tensor} is the array
+\[
+ T_s=\sum_{M}\prod_{e\in M}w_e\prod_{v\text{ present, unmatched by }M}\mu_v,
+\]
+where the sum runs over all matchings in the retained induced graph. With all monomer weights zero this is the weighted perfect-matching sum. We allow arbitrary auxiliary graphs, not necessarily planar, and all weights are independent of the boundary string. Multiple edges can be combined by adding their weights. An empty graph has partition function one.
+
+The classical perfect-matching signature convention and related matchgate identities are described by Cai and Gorenstein \cite{CaiGorenstein}. Our class explicitly allows monomers and nonplanar graphs; no uninspected equivalence with another definition of matchgate characters is assumed. For an array over a field $K$ of characteristic two, use its boundary values as coefficients in the square-zero algebra
+\[
+                   \calE_m=K[z_1,\ldots,z_m]/(z_1^2,\ldots,z_m^2).
+\]
+This is not the Boolean ANF quotient $z_i^2=z_i$. Coordinatewise binary linear maps act on the two-dimensional coefficient spaces, independently on each of the $m$ indices. The \emph{matching-sum rank} is the least number of scalar multiples of such locally mapped matching-deletion tensors whose sum is the target. Local maps may differ between summands, and singular maps are allowed. The algebraic border version permits the Zariski closure of the corresponding fixed-length sum set over an algebraic closure of $K$.
+
+Our filtered operator proof is related to the Majorana-word matrix-rank arguments for complex fermionic Gaussian rank; see Wei, Wu, Liu and Liu \cite{Wei}, and Reardon-Smith \cite{Reardon}. The earlier project record compared the October 2026 versions of these works. Their models concern complex quantum states; we do not transfer a complex-field or definite-parity premise to characteristic two. Instead we prove the needed monomer, projection and local-map assertions directly. The full texts of the two recent preprints could not be reopened during this extraction, although their bibliographic records and abstracts were checked. We therefore make no priority claim or assertion of an exhaustive prior-art comparison.
+
+\section{A single-signature obstruction}
+For $m\ge2$ define
+\[
+                  \Phi_m(T)=\sum_{s:s_1=0}T_sT_{\bar s},
+\]
+where $\bar s$ is the bitwise complement. This selects one representative of each complementary pair without division by two.
+\begin{theorem}[Complementary-pair invariant]\label{thm:phi}
+Over every commutative ring of characteristic two, and for arbitrary $2\times2$ matrices $g_i$,
+\[
+ \Phi_m((g_1\otimes\cdots\otimes g_m)T)
+      =\Bigl(\prod_i\det g_i\Bigr)\Phi_m(T).
+\]
+For a matching-deletion tensor over the integer polynomial ring in the weights, $\Phi_m(T)$ is coefficientwise divisible by $2^{\lceil m/2\rceil-1}$. The exponent is sharp with monomers allowed. Thus for $m\ge3$ all such tensors and their local images have $\Phi_m=0$ in characteristic two.
+\end{theorem}
+\begin{proof}
+Slice $T$ on the first bit as $(X,Y)$ and put $B(X,Y)=\sum_z X_zY_{\bar z}$. Since the remaining bit set is nonempty, complementation has no fixed point, so $B(X,X)=0$ in characteristic two, and $B$ is symmetric. The first matrix acts by multiplying this bilinear pairing by its determinant. On every other leg the matrix $J=\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$ satisfies $g^tJg=(\det g)J$. Tensoring these identities proves covariance.
+
+Expand $\Phi_m$ over the integer polynomial ring as pairs of colored matchings on complementary external-presence sets, with external vertex 1 present in copy 0. Superpose the two matchings, remembering the colors, including parallel occurrences of the same edge. Every internal vertex has degree at most two and every external vertex degree at most one. A component containing an external vertex is an alternating path or isolated external vertex, with at most two external vertices. Thus there are at least $c\ge\lceil m/2\rceil$ such components. Keep the one containing vertex 1 fixed and independently exchange colors and external-presence choices in every other external component. At internal endpoints the monomer contribution moves between copies; at an isolated external vertex it moves with the presence bit. The product of all edge and monomer weights is unchanged. Each flip changes at least one external bit. Hence the configurations partition into orbits of size $2^{c-1}$, and every coefficient sum is divisible by the asserted power of two.
+
+For even $m=2r$ use $r$ disjoint unit edges with all vertices external and zero monomers; the complementary pairing sum is $2^{r-1}$. For odd $m=2r+1$, add an isolated external vertex of monomer weight one; the sum becomes $2^r$. These realize the sharp divisibility. Reduction to characteristic two proves the last assertion.
+\end{proof}
+The equality tensor $\mathrm{EQ}_m$ has value one at $0^m,1^m$ only, so its invariant equals one. The relation tensor $A(a,b,c)=[c=ab]$ has support $000,100,010,111$ and invariant one as well. Neither is one locally mapped matching-deletion tensor for its indicated arity $m\ge3$. In particular an invertible local normalization into one such signature is impossible. Reduction modulo the characteristic-two residue ring gives the same obstruction over any integral weight ring with such a reduction when the basis matrices and overall scaling are units. Rational division by two or nonunit rescaling is not included.
+
+The arity restriction matters: one unit edge realizes $\mathrm{EQ}_2$. Nor is $\Phi=0$ sufficient in higher arity. For instance $\mathrm{EQ}_3\otimes e_0$ has $\Phi_4=0$. Under invertible local maps its first three factors still have nonzero $\Phi_3$, and some coordinate of the last vector is nonzero. Pinning that bit of a deletion tensor (internalizing or deleting the corresponding external vertex) preserves the matching class, contradicting Theorem~\ref{thm:phi} on the remaining tensor. On the positive side two signatures suffice for ternary equality: delta tensors at $000$ and $111$ are matching-deletion signatures. For the AND relation, the graph with edges $(1,3),(2,3)$ and zero monomers on its three externals gives support $100,010,111$; add the $000$ delta tensor. These controls do not by themselves show that the number of summands must multiply under tensor product. A separate global invariant is required.
+
+\section{Normal forms and closure under internal elimination}
+In $\calE_m$ put $X_i f=z_if$ and $D_i f=\partial_i f$. The derivative is well-defined because $D_i(z_i^2)=0$ in characteristic two. Thus $X_i^2=D_i^2=0$, $D_iX_i+X_iD_i=I$, and operators on distinct coordinates commute. Let
+\begin{equation}\label{eq:normal}
+ G(b,W)=\prod_i(1+b_i z_i)\prod_{i<j}(1+w_{ij}z_i z_j).
+\end{equation}
+Such a polynomial is a unit, with $G^{-1}=G$, and its logarithmic derivative is affine:
+\begin{equation}\label{eq:log}
+             (D_iG)G^{-1}=b_i+b_i^2z_i+\sum_{j\ne i} w_{ij}z_j.
+\end{equation}
+The product of two normal forms is a normal form, since each square-zero factor combines by adding its parameter.
+
+\begin{lemma}[Two elementary normal factors]\label{lem:normal}
+If $L,M$ are homogeneous linear forms then $1+L$ and $1+LM$ have form \eqref{eq:normal}.
+\end{lemma}
+\begin{proof}
+For $L=\sum_i l_i z_i$, the first form has parameters $b_i=l_i$, $w_{ij}=l_il_j$. The second, with $M=\sum_i m_i z_i$, has $b_i=0$, $w_{ij}=l_im_j+l_jm_i$. To verify, note $L^2=M^2=0$. The logarithmic derivatives of the claimed left sides are respectively $l_i(1+L)$ and $l_iM+m_iL$, exactly \eqref{eq:log} with these parameters. Two units with constant one and identical logarithmic derivatives have quotient with all derivatives zero. In the squarefree basis this means the quotient is constant, and that constant is one.
+\end{proof}
+Let $R_i=X_i+D_i$, which swaps the two coefficients on coordinate $i$ (it is not a ring automorphism). For a set $S$, let $R_S$ be the corresponding product of reflections.
+\begin{theorem}[Projection closure]\label{thm:project}
+The class of zero and all scalar reflected normal forms $c R_S G(b,W)$ is closed under selecting either coefficient of any coordinate and deleting that coordinate. Every matching-deletion tensor over $K$ belongs to this class.
+\end{theorem}
+\begin{proof}
+Reflections on unprojected coordinates commute with the operation; one on the selected coordinate merely swaps the two choices. It therefore suffices to consider a normal $G$. On the coordinate $q$, write
+\[
+ G=G_0(1+z_q L),\qquad L=b_q+\sum_{j\ne q} w_{qj}z_j.
+\]
+The zero coefficient is $G_0$. The one coefficient is $G_0L$. If $b_q\ne0$, factor out $b_q$ and apply Lemma~\ref{lem:normal}; if $L=0$ the output is zero. Otherwise choose a nonzero coefficient $a$ of $z_p$ in $L$, writing
+\[
+ L=az_p+N,\qquad G_0=H(1+z_p M),\qquad M=b_p+M_0,
+\]
+where $N,M_0$ are homogeneous linear forms on the other coordinates and $H$ is independent of $z_p$. Direct expansion and reflection give
+\begin{align*}
+ G_0 L&=H\,[N+z_p(a+MN)],\\
+ R_p(G_0 L)&=aH\,[1+(b_p/a)N]\,[1+((M_0+z_p)/a)N].
+\end{align*}
+The last identity uses $N^2=0$. Both bracketed factors are normal by Lemma~\ref{lem:normal}. This proves closure, including the singular case where the selected coefficient has zero constant term.
+
+Now label every vertex of a weighted graph by its own square-zero variable. In the product
+\[
+ \prod_v(1+\mu_v z_v)\prod_{uv\in E(G)}(1+w_{uv}z_u z_v)
+\]
+the coefficient on a vertex subset is exactly the monomer-dimer sum on its induced graph: choosing a monomer or edge covers the selected vertices, and square-zero multiplication eliminates all overlaps. Select coefficient one on every internal coordinate (that is, require the internal vertex to be present). The remaining coefficient array is indexed by external presence. Reflect all external coordinates to obtain the deletion convention. Repeated application of the closure statement proves the normal-form assertion with no assumption about nonsingular internal partition functions.
+\end{proof}
+
+\section{An exponential lower bound under arbitrary sums and local maps}
+Let $\calA_{\le j}$ be the linear span of all words of length at most $j$ in the operators $X_i,D_i$, including the identity. Set
+\[
+ V_j(T)=\calA_{\le j}T,\qquad h_j(T)=\dim_K V_j(T),\qquad
+ B_{m,j}=\sum_{i=0}^{\min(j,m)}\binom mi.
+\]
+\begin{lemma}[Operator profile]\label{lem:profile}
+For every nonzero scalar reflected normal form, $h_j(T)=B_{m,j}$. Independent invertible binary local maps preserve the entire profile. An arbitrary (possibly singular) local image of a matching tensor satisfies $h_j(T)\le B_{m,j}$.
+\end{lemma}
+\begin{proof}
+For normal $G$, equation \eqref{eq:log} shows that applying either $X_i$ or $D_i$ to a degree-at-most-$j$ multiple of $G$ yields a degree-at-most-$(j+1)$ multiple. Conversely all $z_SG$, $|S|\le j$, are obtained by multiplication words and are linearly independent since $G$ is a unit. This proves the exact dimension. Reflections interchange $X_i,D_i$ under conjugation. More generally on one coordinate, the span of $I,X_i,D_i$ is the space of trace-zero $2\times2$ matrices in characteristic two, which is invariant under any invertible conjugation. Consequently all independent local changes of basis preserve the word-length filtration and the profile.
+
+For singular maps $g_i$, replace them by $g_i+tI$ over $K(t)$. Their determinants are nonzero monic polynomials in $t$, so the maps are invertible there. The matrix whose columns are all words of length at most $j$ applied to the resulting tensor has polynomial entries in $t$. All $(B_{m,j}+1)$-minors vanish identically. Specializing to $t=0$ proves the same upper bound for the original local images. This proof works over finite as well as infinite characteristic-two fields.
+\end{proof}
+For a sum of $r$ locally mapped matching tensors, the filtered space is contained in the sum of the $r$ corresponding spaces, so
+\begin{equation}\label{eq:bound}
+                            h_j(T)\le r B_{m,j}\quad\text{for every }j.
+\end{equation}
+These inequalities allow arbitrary cancellation and different local maps in each summand. The matrix defining the dimension is linear in the target tensor, so its rank inequalities also hold on the Zariski closure of the set of $r$-term representations.
+
+For a tensor on $m$ coordinates write its finite profile polynomial as
+\[
+ P_T(u)=\sum_{j\ge0}(h_j(T)-h_{j-1}(T))u^j,\qquad h_{-1}=0.
+\]
+For disjoint tensor factors this polynomial is multiplicative: each operator word distributes its length between the factors; compatible bases of their filtered spaces yield a basis of the tensor-product filtration by products with total filtration index at most $j$. In particular the dimensions of graded pieces convolve. For real $0<u<1$,
+\[
+ P_T(u)=(1-u)\sum_{j\ge0}h_j(T)u^j.
+\]
+The latter sum converges because the dimensions are eventually constant and bounded by $2^m$. Using \eqref{eq:bound} with these positive weights gives
+\begin{equation}\label{eq:polybound}
+                         P_T(u)\le r(1+u)^m.
+\end{equation}
+This avoids an unjustified assumption of subadditivity of individual graded increments.
+\begin{theorem}[Explicit exponential matching-sum rank]\label{thm:exp}
+For every characteristic-two field, the matching-sum rank, including its algebraic border version, of either $\mathrm{EQ}_3^{\otimes k}$ or $A^{\otimes k}$ is at least
+\[
+ \left(\frac{1+6u+u^2}{(1+u)^3}\right)^k \quad(0<u<1).
+\]
+In particular the lower bound $(21/16)^k$ holds; optimizing this expression gives $((17+7\sqrt7)/27)^k$. The corresponding bound for $\mathrm{EQ}_4^{\otimes k}$ is $(343/243)^k$.
+\end{theorem}
+\begin{proof}
+The coefficient polynomial for $\mathrm{EQ}_3$ is $t_3=1+z_1z_2z_3$. Its dimensions at filtration indices zero, one, two are $1,7,8$: at index one, besides $t_3$, multiplication and differentiation give the three singleton and three pair monomials. At index two $X_1D_1t_3$ supplies the cubic separately, and hence also the constant. Thus $P_{t_3}=1+6u+u^2$. The AND-relation polynomial is
+\[
+ 1+z_1+z_2+z_1z_2z_3=(1+z_1+z_2)t_3.
+\]
+The extra factor is a normal unit by Lemma~\ref{lem:normal}. Multiplication by a normal unit preserves the filtration in both directions, since it commutes with each $X_i$ and conjugates $D_i$ to $D_i$ plus the affine multiplication operator \eqref{eq:log}. The two targets therefore have identical profiles. Multiplicativity and \eqref{eq:polybound} give the stated bound. Substitution $u=1/3$ yields $21/16$; differentiation gives the maximum at $u=2\sqrt7-5$ and the asserted algebraic value.
+
+For four variables $t_4=1+z_1z_2z_3z_4$ has dimensions $1,9,16$ at indices zero, one, two: the index-one operators produce singletons and triples; index two also produces all pairs and isolates the constant and top monomial. Thus its polynomial is $(1+u)(1+7u)$. Use \eqref{eq:polybound} at $u=2/7$ to get $343/243$. The same argument applies to every algebraic border representation because \eqref{eq:bound} persists on the closure.
+\end{proof}
+One can use the exact finite inequality $r\ge\max_j \lceil h_j(T)/B_{m,j}\rceil$ instead. For the ternary equality powers the numerator is the sum of coefficients through degree $j$ in $(1+6u+u^2)^k$. The ordinary Boolean circuits for these examples remain linear: ternary equality costs three gates (two XNORs and AND), the AND relation two gates, and joining $k$ independent conditions costs $k-1$ gates. Their tensor products cost at most $4k-1$ and $3k-1$ respectively. Thus the result excludes a universal polynomial-term normalization of the entire boundary tensor into the specified matching class, even with arbitrary auxiliary graph size. It does not lower-bound unrestricted Boolean circuits or the complexity of an individual scalar contraction. An integral representation reducing to a characteristic-two field also obeys the lower bound term by term; division, wider wire alphabets, and nonlinear postprocessing remain outside the model.
+
+\section{The exact quartic projection is a smaller class}
+For clarity switch to external-presence indices in the coefficient array. Reflection converts either convention into the other, but does not commute with homogeneous projection. Write $[F]_4$ for the degree-four homogeneous component in the square-zero algebra. Identify its squarefree forms with exterior forms in characteristic two. For a two-form $Q=\sum_{i<j}q_{ij}z_i z_j$, define the divided square $\gamma_2(Q)$ by
+\[
+ [z_i z_j z_k z_l]\gamma_2(Q)=q_{ij}q_{kl}+q_{ik}q_{jl}+q_{il}q_{jk}
+ \qquad(i<j<k<l).
+\]
+This is neither the ordinary polynomial square nor the square in $\calE_m$, which vanishes. Expanding coefficients gives
+\begin{equation}\label{eq:gamma}
+ \gamma_2(Q+R)=\gamma_2(Q)+\gamma_2(R)+QR,\qquad
+ \gamma_2(\ell h)=0
+\end{equation}
+for linear forms $\ell,h$. The second identity follows by cancellation of the terms in each four-index Pfaffian of a decomposable two-form. Expressing two-forms as sums of decomposables proves naturality of this operation under linear coordinate changes.
+\begin{theorem}[Exact quartic classification]\label{thm:quartic}
+Over a characteristic-two field $K$, the set of homogeneous quartic projections of matching-deletion tensors, with arbitrary local binary maps allowed before projection, is exactly
+\[
+ \mathcal J_4=\{c\gamma_2(Q):c\in K,\ Q\text{ a two-form}\}
+       \;\cup\;\{\ell_1\ell_2 R:\ell_1,\ell_2\text{ linear},\ R\text{ a two-form}\}.
+\]
+In $\F$ the nonzero scalar in the first class is one.
+\end{theorem}
+\begin{proof}
+First, local maps do not enlarge the graph-signature class. In the presence convention, adding $c$ to an external monomer weight adds $c$ times its absence coefficient to its presence coefficient. Internalizing an external vertex and attaching a new external leaf by a unit edge, with leaf monomer zero, exchanges its two coefficients: when the new leaf is present it must match the old vertex, leaving the rest of the graph without that vertex. Multiplying all its incident edge weights and its monomer weight by $h$ scales only its presence coefficient by $h$. A disjoint internal monomer supplies an overall scalar. These operations generate invertible binary maps by elementary matrix operations. Isolating an external vertex with monomer weight zero realizes $\operatorname{diag}(1,0)$; rank-one maps factor through this projection using invertibles, and a disjoint internal zero-weight monomer gives the zero map. Thus every local map and the change of indexing convention can be absorbed into a fixed graph.
+
+For the quartic projection we can remove monomers. If $U$ is an even vertex set, replace its edge weights by $B_{ij}=w_{ij}+\mu_i\mu_j$ ($i\ne j$), treating absent edges as zero. The resulting perfect-matching sum equals the original monomer-dimer sum on $U$. In fact each choice of original matching edges leaves an even number of vertices, whose pairings give the same monomer product an odd double-factorial number of times; this equals one in $K$. If the fixed internal set is odd, adjoin one isolated internal monomer of weight one before folding the monomers. It now has even size and all quartic coefficients come from a single fixed perfect-matching graph.
+
+Eliminate internal pairs as follows. If internal vertices $a,b$ have a nonzero edge $c$, let $U=\sum_i B_{ai}z_i$, $V=\sum_i B_{bi}z_i$ on all remaining vertices. The generating product for the remaining edges is $G_0$. Selecting the presence of both internal vertices gives
+\[
+ [z_a z_b]\,G_0(1+z_aU)(1+z_bV)(1+c z_a z_b)=G_0(c+UV).
+\]
+By Lemma~\ref{lem:normal} this equals $c$ times the generating product for the updated graph with weights
+\[
+ B'_{ij}=B_{ij}+c^{-1}(B_{ai}B_{bj}+B_{aj}B_{bi}).
+\]
+Continue whenever a nonzero internal edge remains. This exact elimination permits singular internal blocks. Let $e$ be the even number of internal vertices remaining at termination, with no edges between them, and let $c_0$ be the product of pivot scalars. The incidence forms of those vertices on the external coordinates are $\ell_1,\ldots,\ell_e$; the residual external quadratic is $Q$. Selecting all residual internal presences now produces
+\[
+             c_0\Bigl(\prod_{i=1}^e\ell_i\Bigr)\prod_{i<j}(1+q_{ij}z_i z_j).
+\]
+Its quartic part is $c_0\gamma_2(Q)$ for $e=0$, $c_0\ell_1\ell_2Q$ for $e=2$, $c_0\ell_1\ell_2\ell_3\ell_4$ for $e=4$, and zero otherwise. The last nonzero case is already of the second type. Conversely an external-only graph gives $\gamma_2(Q)$; adding two internal vertices with no mutual edge and incidence forms $\ell_1,\ell_2$ gives the second type; a disjoint weighted internal edge supplies a scalar. This proves equality of the classes. All graph operations are on one fixed graph independent of the boundary string.
+\end{proof}
+If the auxiliary graph of size $N$ is supplied explicitly, the pair elimination costs $O(N^3)$ field operations and yields a description with $O(m^2)$ field elements. We do not charge field operations as constant-size Boolean gates over an unspecified extension field.
+
+Let $\mu_4(F)$ count the minimum number of $\mathcal J_4$ atoms summing to a quartic, and let $\sigma_4(F)$ count scalar divided squares. By \eqref{eq:gamma}, with $B=\ell_1\ell_2$,
+\[
+                  \ell_1\ell_2R=\gamma_2(B+R)+\gamma_2(R).
+\]
+Therefore $\mu_4(F)\le\sigma_4(F)\le2\mu_4(F)$. The full-tensor exponential result of Theorem~\ref{thm:exp} does not imply exponential $\mu_4$: the quartic projection of $\prod_{j=1}^k(1+a_jb_jc_jd_j)$ is just $\sum_j a_jb_jc_jd_j$, a sum of at most $k$ atoms. The ternary equality power has zero degree-four component. The distinction is about the exact output being represented, not simply a change in parameters in the full-tensor lower bound.
+
+\subsection{A small obstruction and the worst-case order}
+For a nonzero quartic $F$ let $\Ann_1(F)=\{\ell:\ell F=0\text{ in }\calE_m\}$. Every nonzero second-type atom has annihilator dimension at least two. A nonzero divided square has annihilator dimension four or zero: use alternating-form elimination to express a two-form as $Q=\sum_{i=1}^r p_i$ in symplectic coordinates, where $p_i=z_{2i-1}z_{2i}$ are disjoint pairs. Equation \eqref{eq:gamma} gives $\gamma_2(Q)=\sum_{i<j}p_ip_j$. For $r=2$ this is decomposable with annihilator the span of its four factors. For $r\ge3$, the coefficient of each linear term in a putative annihilator is isolated by multiplying that variable with two full pairs not containing it; no other variable times two full pairs produces the same support. The same argument applies to radical variables. Thus the annihilator is zero. The cases $r<2$ give the zero quartic.
+
+On seven variables take
+\[
+ F=z_0(z_1z_2z_3+z_4z_5z_6).
+\]
+Its linear annihilator is precisely the span of $z_0$: multiplying any leaf by the opposite triple creates a unique monomial with that leaf and three leaves from the opposite group. Hence it is not one atom, but its two monomials are two atoms. Its ordinary Boolean circuit has six gates. It is also exactly the four-clique polynomial of two $K_4$ graphs sharing one vertex. This is a representation obstruction, not a lower bound on the circuit complexity of that graph polynomial.
+
+For comparison, every quartic on at most six variables is one atom. In dimension six a choice of volume form identifies four-forms with alternating two-forms on the dual space; the alternating-form elimination has ranks $0,2,4,6$. Up to linear coordinate change and a scalar, the resulting quartics are $0$, $z_1z_2z_3z_4$, $z_1z_2(z_3z_4+z_5z_6)$, and $\gamma_2(z_1z_2+z_3z_4+z_5z_6)$. All belong to $\mathcal J_4$ by naturality. Restricting unused variables proves the lower-dimensional cases. Thus the seven-variable example is a first possible arity, not merely a random example.
+
+Over $\F$, put $M=\binom m2$. The number of possible atoms is at most $2^{M+2m+1}$. Ordered $r$-term descriptions, allowing zero padding, therefore show
+\[
+ \max_F\mu_4(F)\ge\left\lceil\frac{\binom m4}{M+2m+1}\right\rceil.
+\]
+Conversely assign every monomial of a quartic to its two smallest indices, writing
+\[ F=\sum_{i<j\le m-2}z_i z_jR_{ij}(z_{j+1},\ldots,z_m). \]
+This gives at most $\binom{m-2}2$ second-type atoms. The worst-case order of quartic matching-sum rank is therefore $\Theta(m^2)$, not exponential. This count concerns all quartics, not just graph-clique quartics.
+
+\subsection{A paid compiler for the supplied quartic decomposition}
+Over $\F$, consider a two-form $Q$ with $e$ nonzero pair coefficients, as a graph of selected edges. In the ordinary formal polynomial ring, not the square-zero ring,
+\[
+ \gamma_2(Q)=e_2((x_ix_j)_{ij\in E(Q)})+
+                 \sum_i x_i^2 e_2((x_j)_{j\in N_Q(i)}),
+\]
+where $e_2$ is the second elementary symmetric polynomial. The first term includes pairs of disjoint edges and pairs intersecting at one vertex. The latter are canceled exactly by the second term. In particular the actual square wires are necessary for this formal identity. Precompute all $M$ pair monomials and all $m$ squares. The prefix-sum and prefix-$e_2$ recurrence uses $3h-5$ gates on $h\ge2$ inputs (and zero on at most one). With the supplied pair and square wires, the edge-list $e_2$ and the nonzero vertex corrections together cost at most $9e$ gates, since the sum of vertex degrees is $2e$. Consequently a supplied $r$-atom decomposition, expanded into at most $2r$ divided squares, gives a formal XOR/AND circuit with at most
+\[
+                   M+m+2r(9M+1)-1
+\]
+gates for nonzero output. For $r\le m$ this is less than $9m^3$. All pair and square gates and final additions are included. This is a verification and compilation result for a supplied decomposition, not an algorithm to find small decompositions, and not a claim that every graph-clique polynomial has such a decomposition. In the original project the latter sufficient condition remained an unproved conjecture, with subsequent restricted sufficient criteria rather than a general proof.
+
+\section{Verification and scope}
+The companion exact checker reconstructs monomer-dimer coefficients using independent matching recursion, compares them with the square-zero graph product and internal elimination, tests the local-map filtration and tensor-product profiles, and verifies the small quartic examples. The finite checks complement the all-size proofs; they do not establish complexity lower bounds on general Boolean circuits. The graph-signature model, field characteristic, type of projection and local-map restrictions are essential. No complex approximate-rank theorem, SAT decision result or general circuit normalization is inferred from this paper.
+
+\paragraph{AI assistance and provenance.} OpenAI ChatGPT assisted in the original characteristic-two derivations, the present reconstruction and proof audit, finite exact checking, literature comparison and preparation of the manuscript. The proofs are presented self-containedly. We claim neither external peer review nor established literature priority.
+\begin{thebibliography}{9}
+\bibitem{CaiGorenstein} J.-Y. Cai and A. Gorenstein, Matchgates revisited, \emph{Theory of Computing} 10 (2014), 167--197. \url{https://doi.org/10.4086/toc.2014.v010a007}.
+\bibitem{Wei} F. Wei, K.-W. Wu, Z. Liu and Z.-W. Liu, Robust exponential lower bounds for fermionic and bosonic Gaussian ranks, arXiv:2610.02172 (2026). \url{https://arxiv.org/abs/2610.02172}.
+\bibitem{Reardon} O. Reardon-Smith, Exponential lower bounds on the fermionic Gaussian rank of magic states and the bosonic coherent state rank of Fock states, arXiv:2610.03699 (2026). \url{https://arxiv.org/abs/2610.03699}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{B_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\allowdisplaybreaks[2]
+\title{Optimal graph-domain extensions need not preserve cofactor profiles}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}\maketitle
+\begin{abstract}We examine the operation of replacing a bottom gate of a minimum Boolean circuit by a fresh input and imposing its graph as the care domain. The optimum decreases by exactly one, but natural ways of extending the resulting partial function to a total function need not preserve that optimum. Explicit four- and five-input functions separate arbitrary graph retractions, zero-fiber-preserving completions, and completions determined by the original cofactor profile. A five-input example excludes every bottom gate of every minimum circuit, rather than only a particular implementation. Elementary read-once certificates and an exhaustive finite verifier establish the exact small gate counts.\end{abstract}
+
+\section{Model and graph-domain extraction}
+Let $C(f)$ be the minimum number of gates in an unrestricted single-output Boolean circuit over $B_2$, the basis of all sixteen binary Boolean functions. Unary operations are allowed via this basis and are charged when not absorbed in another gate. Input wires and constants are free; fanout is unrestricted. A partial function has complexity equal to the minimum over all its total completions. For a partial function on an explicit set of rows, adding a graph coordinate $w=g(a,b)$ means retaining precisely the old rows with this additional coordinate.
+
+\begin{lemma}[Exact cost of a cut]\label{cut}
+If a minimum circuit of size $s$ for a partial function contains a gate $g(a,b)$ with two primary-input predecessors, replacing the output of that gate everywhere by a fresh primary input $w$ yields a graph-domain partial function of minimum size $s-1$.
+\end{lemma}
+\begin{proof}
+Deleting the gate and exposing its output gives the upper bound. Inserting $g$ once into any circuit agreeing on the graph gives a circuit for the original partial function, at an additional cost of one gate. A better graph circuit would contradict minimality.
+\end{proof}
+The lemma applies to repeated successive cuts in the same way, as long as the entire graph-domain specification is carried forward. It is not a statement about zero-filled off-graph rows. For example, cutting the only AND in $ab$ gives the free wire $w$ on its graph. Setting all off-graph rows to zero gives $abw$, which needs two gates. The budget has changed despite the fact that no original label changed.
+
+The partial minimum circuit size problem studied by Hirahara~\cite{hirahara} allows general partial specifications. This is different from a minimization oracle that accepts only a fixed complete truth table. The circuit-extension problems of Carmosino, Dang and Jackman~\cite{cdj} study related extraction questions in specified De Morgan bases. We do not import their structural results into $B_2$.
+
+For $F(a,b,x)$, let
+\[
+ \Psi(x)=(F(0,0,x),F(0,1,x),F(1,0,x),F(1,1,x)).
+\]
+A graph completion $H(a,b,w,x)$ is \emph{profile-respecting} if for each fixed triple $(a,b,w)$, its value is constant on every fiber of $\Psi$. Thus the off-graph cofactor can be an arbitrary Boolean function of the four profile bits; it need not select one of them. A \emph{local retraction} instead maps each off-graph control triple to a graph control triple, preserving $x$, and takes its original label. A more permissive same-$x$ label-selection rule may choose the graph triple depending on $x$.
+
+\section{An elementary certificate for small unrestricted circuits}
+\begin{lemma}[Saturation and pair contraction]\label{saturation}
+If a function has $n\ge2$ essential variables, then $C(f)\ge n-1$. Equality holds if and only if it has a read-once binary tree. In such a tree there is a pair of variables whose four assignments produce at most two distinct residual truth tables on the other variables.
+\end{lemma}
+\begin{proof}
+Trim the output ancestry. If it contains $g$ gates and $n$ essential input vertices, connectedness requires at least $g+n-1$ edges; the fan-in bound gives at most $2g$. Equality $g=n-1$ forces a tree, all gates binary, and exactly one use of every input. The tree contains a gate whose children are two variables. All influence of those two variables passes through one bit, giving at most two residual tables. Conversely, a read-once binary tree has $n-1$ gates.
+\end{proof}
+For the finite certificates below we also use the following exact converse as a recursion. If all variables are essential and a pair has exactly two distinct rows, replace its two variables by one bit labeling these rows. The original function factors through the resulting essential binary gate and the quotient function. It is read-once if the quotient is read-once. Necessity follows by choosing a bottom gate of a read-once tree. Recursing over all pairs, ending at one essential variable, therefore decides whether the function has a read-once tree. This finite test does not assume that arbitrary circuits are read-once: Lemma~\ref{saturation} supplies that implication only at saturation.
+
+\section{Even preserving the zero fiber may cost a gate}
+\begin{theorem}\label{retraction}
+Take
+\[
+ F(a,b,c,t)=(b+t)(1+c+ab),\qquad w=ab,
+\]
+where arithmetic is over $\F$. Then $C(F)=4$ and the graph optimum is $3$. Every completion that preserves the all-zero cofactor-profile fiber at $(c,t)=(1,1)$ has complexity at least $4$. In particular, no same-$x$ graph-label selection, including any local retraction, is optimum-preserving.
+\end{theorem}
+\begin{proof}
+The source displayed in the statement uses four gates. Cutting $ab$ leaves $H=(b+t)(1+c+w)$, with three gates. Each graph completion must use $c,t,b$ (their graph labels change with them); it must also read at least one of $a,w$, since fixing $b=1$ leaves a dependence on $a$. Thus a hypothetical three-gate completion is a read-once function of precisely four variables. If it omits $w$, it is $F$. If it omits $a$, its control cofactors on $(b,w)=00,10,11$ are respectively
+\[
+ A=t(1+c),\quad B=(1+t)(1+c),\quad C=(1+t)c.
+\]
+The missing cofactor at $(b,w)=01$ may be $D(c,t)$, but preservation of the zero fiber requires $D(1,1)=0$. Every graph cofactor has value zero there. Encode $D$ by its four bits at $c+2t=0,1,2,3$. Exactly eight codes meet this requirement. The table lists the number of distinct rows for each pair, in lexicographic pair order. For $F$ the variable order is $(a,b,c,t)$; for the other rows it is $(b,c,t,w)$.
+\begin{center}
+\begin{tabular}{lrrrrrr}\toprule
+Function or $D$ code &\multicolumn{6}{c}{Pair row counts}\\\midrule
+$F$&3&4&3&4&3&4\\
+0&4&3&4&4&3&4\\
+1&4&4&3&4&4&4\\
+2&3&4&3&4&3&4\\
+3&3&4&4&4&4&4\\
+4&4&3&3&4&4&3\\
+5&4&4&4&4&4&3\\
+6&3&4&4&4&4&3\\
+7&3&4&4&4&4&3\\\bottomrule
+\end{tabular}
+\end{center}
+Each entry is obtained by grouping the sixteen inputs by the selected pair and comparing the resulting four-bit rows. All entries exceed two, so Lemma~\ref{saturation} excludes all these three-gate functions. In particular $F$ has complexity four and the graph optimum is three. The optimal cut $H$ instead has $D=tc$, code eight, which has value one on the zero fiber. Ignoring $w$ gives an admissible four-gate zero-fiber-preserving completion. Every graph-label selection preserves the zero fiber, proving the remaining claim.
+\end{proof}
+This is stronger than excluding a fixed list of local repairs: a label-selection rule may depend arbitrarily on $c,t$.
+
+\section{An arbitrary profile combiner can also fail}
+\begin{theorem}[Specified optimum bottom gate]\label{specified}
+For
+\[
+ F(a,b,c,t,u)=t(a+c)(ab+u),\qquad w=ab,
+\]
+the original complexity, graph optimum, and profile-respecting optimum are respectively $5,4,5$.
+\end{theorem}
+\begin{proof}
+The four-variable core $K=(a+c)(ab+u)$ has four gates, and its six pair-row counts on $(a,b,c,u)$ are $3,3,4,3,4,4$. Thus $C(K)=4$. All five variables of $F$ are essential. A four-gate $F$ would be read-once; fixing $t=1$ would leave a three-gate core, impossible. The displayed circuit uses five gates. The graph optimum is four by Lemma~\ref{cut}, with witness $H=t(a+c)(w+u)$.
+
+A four-gate graph completion must use $c,t,u$ and $w$, and must use $a$ because the graph points at $b=w=c=0,t=u=1$ distinguish its values. Thus it omits $b$. Its fixed cofactors for $(a,w)=00,10,11$ are respectively
+\[
+ A=ctu,\quad B=(1+c)tu,\quad C=(1+c)t(1+u).
+\]
+The original profile is $(A,A,B,C)$. There are four profile fibers, indexed by the zero profile and by which of $A,B,C$ is one. A missing cofactor $D$ respecting this profile is specified by four bits, of which the low bit is the value on the zero fiber, followed by $A,B,C$. The optimum $H$ takes $D=ct(1+u)=t+A+B+C$, which is not constant on the zero fiber.
+
+Here is the complete exclusion certificate for the sixteen possibilities for $D$. Pair order is $aw,ac,at,au,wc,wt,wu,ct,cu,tu$. Every odd code has the last row.
+\begin{center}\small
+\begin{tabular}{r*{10}{r}}\toprule
+Code&\multicolumn{10}{c}{Distinct pair rows}\\\midrule
+0&4&3&3&4&4&3&3&3&4&3\\
+2&3&3&3&4&3&3&4&3&4&3\\
+4&3&4&3&4&4&3&4&3&4&3\\
+6&4&4&3&4&3&3&4&3&4&3\\
+8&3&4&3&3&4&3&3&3&4&3\\
+10&4&4&3&3&3&3&4&3&4&3\\
+12&4&4&3&3&4&3&4&3&4&3\\
+14&4&4&3&3&3&3&4&3&4&3\\
+odd&4&4&4&4&4&4&4&3&4&3\\\bottomrule
+\end{tabular}
+\end{center}
+No candidate has the necessary bottom pair. Ignoring $w$ gives a five-gate profile-respecting completion, so the optimum is exactly five.
+\end{proof}
+This example alone does not exclude choosing a different cut: $a+c$ is a favorable cut with completion $tw(ab+u)$. The next result eliminates that freedom.
+
+\section{Every minimum bottom gate can be unfavorable}
+\begin{theorem}[No favorable optimum cut]\label{allcuts}
+Let $F(a,b,c,d,e)=(ab+d)(ac+e)$. It has $C(F)=5$. For every bottom gate in every minimum $B_2$ circuit for $F$, its graph optimum is four but its profile-respecting optimum is five.
+\end{theorem}
+\begin{proof}
+All five inputs are essential. The displayed expression costs five gates; the pair-row counts in lexicographic order on $(a,b,c,d,e)$ are
+\[
+ 3,3,4,4,4,4,4,4,4,4.
+\]
+Lemma~\ref{saturation} rules out size four. The cut gate is essential in two distinct primary inputs, since a constant or unary internal gate could be removed from a minimum circuit by absorbing its phase in the consumers.
+
+Consider any candidate gate $g(r,q)$ with output $w$. An optimum graph completion must use each of the other three inputs, must use $w$ (else $C(F)\le4$), and must use at least one of $r,q$ (else the original pair has at most two rows). The fan-in bound precludes all six inputs. It therefore uses exactly five inputs: $r,w$ and the three other originals, after choosing which parent $q$ to omit. It is a read-once tree.
+
+Up to output complementation, an essential binary gate is XOR or one of four signed ANDs. XOR forces $q=r+w$, specifying the entire five-input function. There are twenty ordered choices of $(r,q)$. For every one, each of the ten pair-row counts is at least three; these are finite direct checks by substitution. For signed AND, one value of the retained parent makes $g$ constant independently of the omitted parent. Thus the corresponding cofactor of $F$ must lose that omitted variable. Testing the ten single-variable cofactors of $F$ shows that the only such loss is at $a=0$, where $F=de$ loses $b,c$. Hence $r=a$ and $q$ is $b$ or $c$, with $g=a q$ or $a(1+q)$ up to output complementation.
+
+For completeness, the following table gives the exact number of read-once completions of the four possible signed AND charts, obtained by testing the $2^8$ possible missing cofactors of each. The finite recursion following Lemma~\ref{saturation} is sufficient and necessary; Appendix~\ref{verification} specifies the whole enumeration. The column ``profile'' counts those optimal completions constant on original profile fibers.
+\begin{center}
+\begin{tabular}{lrrl}\toprule
+Normalized gate&Read-once&Profile&Missing cofactor (if unique)\\\midrule
+$ab$&1&0&$(1+d)e$\\
+$a(1+b)$&0&0&--\\
+$ac$&1&0&$d(1+e)$\\
+$a(1+c)$&0&0&--\\\bottomrule
+\end{tabular}
+\end{center}
+For $ab$, the unique read-once completion is $(w+d)(ac+e)$. At outside inputs $(c,d,e)=(0,0,0)$ and $(1,0,1)$ the original profile is all zero, but the missing cofactor at $(a,w)=01$ takes values zero and one. Symmetry gives the same conclusion for $ac$. The enumeration and the necessary parent-omission argument cover every possible optimum completion, not just one circuit topology. Thus no eligible cut is favorable. Any original $F$ ignoring $w$ respects the profile and costs five, giving the asserted optimum.
+\end{proof}
+
+\section{What these obstructions do and do not transfer}
+If both parents of a bottom gate are private to that gate in an optimum, the cut is automatically profile-respecting: its residual depends on $w,x$ alone, and for each attainable $w$ its cofactor equals one of the original four cofactors. One private parent is not sufficient, as Theorem~\ref{specified} shows. Nor can a general latent feature (such as $t$ in that theorem) be treated as a freely computed function of the profile. Cutting does preserve optimum on the actual graph domain. Completing all off-graph rows by a deterministic profile rule is the extra operation that fails.
+
+For a fixed low-weight care set $I_{N,d}=\{x\in\{0,1\}^N:\wt(x)\le d\}$, all these small counterexamples transfer when $d$ is at least the number of active variables including the exposed wire (at most six here). Restricting unused variables to zero gives back the complete active cube or graph; a smaller completion would contradict the bounds above. This does not calibrate the finite examples to a quadratic source budget. It is also not a counterexample to graph-domain extraction with general partial-MCSP access.
+
+\begin{proposition}[Exact loss under zero fill at a quadratic budget]\label{guards}
+Let $s=N^2$ and $d=\lceil\log_2 N\rceil$. For all sufficiently large $N$, there exists a function $f$ on $N-3$ original variables with $f(0)=1$ and minimum partial-source complexity $s-1$ on $I_{N-3,d}$. On $N-1$ variables set $F=f(1+x_1)(1+x_2)$ and expose $w=x_1\lor x_2$. The partial graph optimum on $I_{N,d}\cap\{w=x_1\lor x_2\}$ is $s$, while the complete low-weight table obtained by zero-filling the remaining points has optimum $s+2$.
+\end{proposition}
+\begin{proof}
+For a trace $f$ of complexity $r\ge2$ with $f(0)=1$, adding $g$ fresh zero guards multiplies it by $\prod_i(1+z_i)$ and increases the optimum by exactly $g$. The upper bound uses $g$ AND-NOT gates. Each guard is essential at the origin. Pinning one to zero eliminates at least one gate by constant propagation; since the residual still restricts to $f$, it cannot be a lone literal or constant (which would be the exceptional case for absorbing an output negation). Iterating proves the lower bound.
+
+For existence, choose $k=\lfloor N/2\rfloor$ and $m=N-3-k$. The $2^{D_{k,d}-1}$ origin-one coefficient words exceed the number $2^{O(N^2\log N)}$ of size-$s$ circuit descriptions, for large $N$. Starting at constant one, follow a coefficient-flip path until first exceeding $s-1-m$. One monomial flip changes partial-source complexity by at most $d$, by computing that monomial and XORing it with the source. The crossing has complexity $r$ in $(s-1-m,s-1-m+d]$, so $0\le s-1-r\le m$ for large $N$. Add precisely $s-1-r$ fresh zero guards, then unused variables up to $N-3$. The guard identity gives the required $f$.
+
+The graph has a size-$s$ completion $f(1+w)$. Every completion must depend on the guard group, since at base zero the graph points $(x_1,x_2,w)=000,101$ have opposite outputs. Pinning the whole group to zero leaves $f$, of complexity $s-1$; at least one gate is eliminated, because a live gate using a group input disappears and the residual is not unary. This proves the graph optimum. The zero-filled trace is exactly $f(1+x_1)(1+x_2)(1+w)$: all graph points except the all-zero guard tuple already have label zero, and all off-graph points are set to zero. The guard identity gives $s+2$. This argument keeps the original arity and counts group dependence, not individual essential edges on the graph.
+\end{proof}
+
+\appendix
+\section{Reproducible finite certificates}\label{verification}
+For all tables, bit $i$ is the value at the assignment whose binary index is $i$, least-significant variable first. In Theorem~\ref{allcuts}, the source table is the integer $1460150400$. The following pseudocode is a full finite procedure for the cut enumeration:
+\begin{enumerate}
+\item For each of the twenty ordered retained/omitted parent pairs and the five essential gate tables up to output complement, iterate all 32 original assignments. Set the required value at index $r+2w+4y$, where $y$ indexes the other three variables in original order. Reject if any required values conflict.
+\item For each nonconflicting chart, enumerate every binary assignment to the missing entries. There are at most eight missing entries. For each completion on the five essential inputs, recursively test all pairs: compress a pair having exactly two distinct residual rows into their one-bit row label and recurse. Accept at arity one; reject when no recursive branch succeeds.
+\item Compare the complete four control rows at each outside assignment with those at every other outside assignment having the same original four-cofactor profile. Equality on every such pair is precisely profile respect.
+\end{enumerate}
+The accompanying standard-library \texttt{verify.py} implements these steps directly, and recomputes the tables in Theorems~\ref{retraction} and \ref{specified}. In the all-cut example there are 24 nonconflicting normalized charts, including the 20 XOR charts. Only the $ab,ac$ charts have read-once completions; the two missing-cofactor masks in the displayed outside-variable orders are 48 and 12, respectively. Both fail the profile condition. All these checks were rerun for this edition. The finite enumeration is exact for the described functions, not a search up to an arbitrary circuit-size or runtime cutoff. The proof of the asymptotic calibration is analytic and is not tested by these finite cases.
+
+\section*{Scope and disclosure}
+This note preserves results from a November 2026 mathematical research record. The proofs and the stated finite checks are provided here for scrutiny. Neither originality relative to all literature nor external peer review is claimed. Nothing in this note establishes a resolution of $P$ versus $NP$.
+
+\textbf{AI assistance.} ChatGPT assisted in extracting, reconstructing and checking arguments, preparing this manuscript and its supporting computations. The listed addresses are the contacts designated by the project owner; they do not represent a claim of independent human verification.
+
+
+\begin{thebibliography}{9}
+\bibitem{hirahara} S. Hirahara, NP-Hardness of Learning Programs and Partial MCSP, FOCS 2022, pp. 968--979. \url{https://eccc.weizmann.ac.il/report/2022/119/}.
+\bibitem{cdj} M. Carmosino, N. Dang, T. Jackman, Simple Circuit Extensions for XOR in PTIME, STACS 2026, LIPIcs 364, 23:1--23:20. Definitions in Section 1 and structural algorithm in Section 4. \url{https://doi.org/10.4230/LIPIcs.STACS.2026.23}.
+\end{thebibliography}
+\end{document}

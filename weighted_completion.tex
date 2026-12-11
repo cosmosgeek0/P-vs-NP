@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\RO}{\mathrm{RO}}
+\newcommand{\cost}{\rho}
+\title{Exact Boolean Circuit Completion on Weighted Downsets\\\large The tree boundary and one extra gate}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give constructive decision procedures for two exact small-circuit completion problems. The input specifies a Boolean function on a complete positive-integer weighted Hamming ball, and all $q$ listed variables are essential on that partial domain. For arbitrary fan-in-two Boolean gates, a completion of size $q-1$ exists exactly when a read-once completion exists. We prove that every feasible normalized binary merge preserves read-once extendibility, including the AND merge whose cheapest positive preimage is not a singleton. This gives a deterministic algorithm polynomial in the explicit partial table length. For size at most $q$, one extra wire use forces a single fork and reunion; an exact joint fitting of its two arms gives a $4^q\operatorname{poly}(L,q,\ell)$-time algorithm, where $L$ is the number of specified rows and $\ell$ is the weight encoding length. The algorithms permit arbitrary unspecified high-degree terms and return witnesses. We also exhibit why a single-bit quotient cannot in general be replaced by independently chosen cofactor completions. These are restricted completion theorems, not a general circuit minimization algorithm or a separation of complexity classes.
+\end{abstract}
+
+\section{Model and result}
+For positive integer weights $w_1,\ldots,w_q$ and an integer budget $b\ge0$, let
+\[
+ I(w,b)=\{x\in\{0,1\}^q: \textstyle\sum_iw_ix_i\le b\}.
+\]
+An input table specifies a bit at \emph{every} point of this downset and nowhere else. Set $L=|I(w,b)|$. A variable is essential if some pair of specified inputs differing in that coordinate has different values. The unique multilinear coefficient vector on the downset is obtained by Boolean M\"obius inversion on its supports. A variable is essential exactly when a specified nonzero coefficient contains it. If necessary an inessential coordinate can be pinned to zero without changing any required value; this statement uses downward closure. We assume all $q$ inputs essential and $q\ge2$, except when describing base cases.
+
+A $B_2$ circuit has arbitrary binary Boolean truth tables as gates; original positive input wires and constants are free, and fanout is unrestricted. An output NOT with no other output gate is charged if needed. In a read-once expression we allow signs at leaves symbolically: for a tree with at least two essential leaves their signs and its output phase are absorbed into the binary gate tables. A constant or signed literal component in a larger circuit is likewise absorbed into its consumer, rather than charged as a new two-input subtree. Let $\cost(f;I)$ be the minimum number of gates of an agreeing source, with arbitrary values outside $I$.
+
+\begin{theorem}[Weighted completion at the tree boundary]\label{thm:tree}
+For $q\ge2$ essential variables, $\cost(f;I(w,b))\le q-1$ if and only if the table has a read-once $B_2$ completion. The latter can be decided and a witness constructed deterministically in time polynomial in $L,q$ and the binary weight encoding length. No queries outside the specified domain are needed.
+\end{theorem}
+\begin{theorem}[One additional gate]\label{thm:fork}
+For the same input, existence of an agreeing circuit with at most $q$ gates can be decided deterministically, with witness construction, in
+\[
+                  4^q\operatorname{poly}(L,q,\ell)
+\]
+bit operations. Here $\ell$ is the length of the binary weight and budget encodings. Every accepting witness can be checked on the $L$ original rows.
+\end{theorem}
+The distinction from recognizing the complete Boolean function given by a truncated ANF is essential. Neither theorem forces the agreeing witness to have zero coefficients outside the supplied downset. Classical read-once query learning, including Angluin, Hellerstein and Karpinski \cite{AHK}, and Bshouty, Hancock and Hellerstein \cite{BHH}, supplies different access models. Chistikov's checking tests \cite{Ch} distinguish a specified full read-once function from other read-once functions. Those models do not by themselves supply a completion algorithm from this fixed set of weighted rows. The earlier project manuscript \cite{joint} treats truncated disjoint product partitions and a homogeneous saturated-source classification. The present results concern arbitrary traces, and explicitly construct the agreeing tree or one-fork circuit. We make no claim of priority for classical decomposition or of exhaustive coverage of the recognition literature.
+
+\section{Essentiality and the exact quotient of a weighted ball}
+Trim the ancestry of an output of an agreeing circuit. If it has $p$ original input vertices and $g$ gates, connectedness requires at least $p+g-1$ gate-input occurrences, while fan-in two supplies at most $2g$. Extra constant vertices only strengthen the bound. Hence $g\ge p-1\ge q-1$. Equality at $q-1$ forces precisely the $q$ essential inputs, two parent occurrences at every gate and a connected undirected tree. Its orientation toward the output makes every input and gate output (except the output itself) have one use. Thus it is a read-once tree. This proves the size characterization in Theorem~\ref{thm:tree}; the algorithmic part is below.
+
+Normalize the observed function by XOR with its value at the origin. In an agreeing read-once tree every internal child can also be normalized to zero at its origin by absorbing its constant phase into the parent gate. The essential zero-preserving binary gates are
+\begin{equation}\label{eq:gates}
+ xy,\qquad x+y,\qquad x+y+xy,\qquad x(1+y),\qquad y(1+x).
+\end{equation}
+All expressions in Boolean variables here use squarefree ANF over $\F$; disjoint products also agree as ordinary polynomials.
+
+\begin{lemma}[Exact pair quotient]\label{lem:quotient}
+Choose two distinct current variables $i,j$ and a gate $h$ from \eqref{eq:gates}. Suppose any two specified rows agreeing on their outside coordinates and on $h(x_i,x_j)$ have equal labels. Replace the two coordinates by $z=h(x_i,x_j)$, of positive weight
+\[
+ \mu=\min\{w_i a+w_j c:h(a,c)=1\}.
+\]
+The image of the entire original domain is precisely the weighted ball with unchanged outside weights and new weight $\mu$. Its value table is well defined, and every remaining coordinate including $z$ is essential.
+\end{lemma}
+\begin{proof}
+The least cost of producing zero is zero, attained at $(0,0)$. The least cost of producing one is $\mu$. Any affordable quotient row therefore has an affordable preimage using a minimum-cost pair state, and every original row maps to an affordable quotient row. The stated equality test makes labels independent of the representative. A witnessing edge for an outside variable maps to a witnessing edge with the same $z$; a witnessing edge for either merged variable must change $h$, and so becomes a witnessing edge for $z$. In particular $\mu\le b$.
+\end{proof}
+This is an exact domain calculation, not a generic assertion about completing an incompletely specified Boolean decomposition. Classical functional decomposition uses equivalent cofactor columns \cite{Bioch}; the positive additive weights here provide an additional representative property.
+
+\section{Every feasible merge is safe at the tree boundary}
+\begin{lemma}[Singleton representative]\label{lem:singleton}
+Suppose a feasible merge in Lemma~\ref{lem:quotient} has a cheapest positive pair state that is a singleton. Its quotient has a read-once completion whenever the original table does. In fact the unrestricted minimum source costs satisfy
+\[
+                     \cost(f;I)=1+\cost(f_{\rm quot};I_{\rm quot}),
+\]
+when the quotient has at least two essential variables. For a one-variable quotient we use only the read-once conclusion; the numerical identity holds for the zero-normalized identity quotient, but need not hold if the isolated output is a complemented literal and its NOT is charged.
+\end{lemma}
+\begin{proof}
+Fix the other pair variable to zero. The two states of the free variable become the two possible gate outputs with exactly their minimum weights. Restrict any agreeing source in this way. It agrees on the complete quotient, and at least one gate can be removed because the fixed variable was essential. For a read-once witness this preserves the read-once property. For a general source, simplify its gates incident to the fixed input, bypass unary gates while transferring phase into consumers, and trim unused gates. For at least two remaining essential variables an output complement can be absorbed into a surviving binary output gate. Thus the quotient needs at most one fewer gate. Conversely computing the specified $h$ once and substituting its output for $z$ in any quotient source costs one extra gate, regardless of its fanout. All four non-AND gates in \eqref{eq:gates} have a singleton minimum positive representative: for XOR and OR choose the cheaper coordinate; for $x(1+y)$ the representative is $10$, with the symmetric choice for the fifth gate.
+\end{proof}
+The AND case is different: pinning one input to one would consume budget even when $z=0$, losing required rows. The following argument uses the read-once hypothesis and does \emph{not} assert an unrestricted cost identity for AND.
+
+\begin{lemma}[Divisibility of a visible read-once polynomial]\label{lem:div}
+Let $F$ be a zero-normalized read-once polynomial with every variable occurring in its weighted coefficient truncation through weight $t$. If every nonzero monomial of the truncation contains a variable $x$, then $x$ divides the full polynomial $F$.
+\end{lemma}
+\begin{proof}
+Use induction on the tree. At an internal node its normalized children $P,Q$ use disjoint variables, have no constant term, and are combined by a gate from \eqref{eq:gates}. Assume $x$ belongs to $P$. The monomials from $P$, $Q$ and $PQ$ have disjoint support types, and each product monomial has a unique split. If the gate has a $Q$-only summand, all such monomials must be above the cutoff, since none contains $x$. Then no variable of $Q$ is visible even in a product term, a contradiction. The remaining gates are $PQ$ and $P(1+Q)$. In the first case, let $\beta$ be the minimum weight of a monomial of $Q$. Every variable of $P$ occurs through weight $t-\beta$ in $P$. Every such monomial contains $x$, since multiplying it by a minimum monomial of $Q$ would otherwise violate the premise. Induction applies to $P$ at this reduced cutoff. In the second case the $P$-only monomials themselves remain visible, and all variables of $P$ occur through weight $t$ because product terms only increase weight. The same induction applies. A one-leaf tree is immediate. The case of $x$ in $Q$ is symmetric.
+\end{proof}
+\begin{lemma}[AND merge at the read-once boundary]\label{lem:and}
+Suppose the partial table has a read-once completion and the merge $z=x_i x_j$ passes the test of Lemma~\ref{lem:quotient}. Then its quotient has a read-once completion.
+\end{lemma}
+\begin{proof}
+The coefficient word of the original table, on its weighted downset, has no monomial containing exactly one of $i,j$: the quotient polynomial lifts by substituting $x_i x_j$ for $z$, preserving weights. Coefficients on the downset are unique. Essentiality guarantees a retained monomial containing both.
+
+In a normalized agreeing read-once tree, at the least common ancestor of $i,j$ write the children as $P,Q$ containing $i,j$ respectively. Because the ancestor's output enters the outside tree only once, the whole polynomial can be written
+\[
+          C+D(\alpha P+\beta Q+\gamma PQ)
+\]
+with $C,D$ on variables disjoint from both children, $D\ne0$, and the children zero-normalized. The retained joint monomial forces $\gamma=1$. If $\alpha=1$, discard the $Q$ part from its monomial product. The result is a retained $i$-only monomial, unique and not cancelable, contradicting the quotient property. The same argument rules out $\beta=1$. Thus the ancestor gate is AND.
+
+Let $c$ be the minimum monomial weight of $D$, and let $p_0,q_0$ be the minimum monomial weights of $P,Q$. Every minimum-weight monomial of $Q$ must contain $j$: pair it with the $i$-containing $P$ monomial of the retained joint term and with a minimum monomial of $D$. The product is still within budget; if it misses $j$ it is forbidden. Symmetrically every minimum monomial of $P$ contains $i$. Every variable of $P$ occurs in its truncation through $b-c-q_0$, since its global occurrence includes one monomial of $Q$ and of $D$. Every retained $P$ monomial in this range contains $i$, by pairing with a minimum monomial of $Q$ (which contains $j$) and a minimum monomial of $D$. Apply Lemma~\ref{lem:div} to $P$, and symmetrically to $Q$. We obtain full identities $P=x_iP_1$ and $Q=x_jQ_1$. The factors $P_1,Q_1$ are restrictions obtained by pinning the selected variable to one, hence still read-once on their disjoint remaining variables. Reassociate the ancestor as $(x_ix_j)P_1Q_1$, omitting constant-one factors. This is a read-once tree with the designated pair as one AND subtree. Replacing that subtree by $z$ gives an agreeing read-once quotient on exactly the domain of Lemma~\ref{lem:quotient}.
+\end{proof}
+
+\paragraph{Algorithm and accounting.} At each stage test every pair and the five gates \eqref{eq:gates}. If no feasible choice remains before reaching one essential variable, reject. Otherwise take any feasible choice and retain its quotient table and gate. A genuine read-once tree always has a pair of sibling leaves, which supplies a feasible choice. Lemmas~\ref{lem:singleton} and \ref{lem:and} show that arbitrary feasible choices preserve existence of a witness. Conversely a quotient witness lifts by substituting the recorded gate, using the complete equality tests. The final normalized one-variable table is the identity; reconstruct the tree and absorb the initial output phase. There are at most $q-1$ rounds with $5\binom q2$ tests each. For each test, sort the at most $L$ quotient row addresses or use pairwise comparisons. The number of rows never increases. The weights do not exceed the original total weight, so binary arithmetic and the tests are polynomial in the stated input length. A replay confirms the whole original table. This proves Theorem~\ref{thm:tree}.
+
+\section{The one-extra-use case}
+\begin{lemma}[One fork shape]\label{lem:fork}
+A minimum agreeing $B_2$ source of size $q$ on $q$ essential variables, when no tree-size witness exists, has a representation
+\[
+ F=O(g(L(z,A),R(z,B)),C),\qquad z=H(U),
+\]
+where $U,A,B,C$ partition the original variable set, $U\ne\varnothing$, $H,L,R,O$ are read-once components with disjoint private leaves, and $g$ is one essential binary gate. Either arm and the outer component may have no private leaves. Conversely, such a representation uses at most $q$ gates, with the shared signal computed only once.
+\end{lemma}
+\begin{proof}
+After pinning unused originals to zero, trim and remove constant and unary redundancies. In a minimum source of size $q$, each genuine gate has two parent occurrences. The $2q$ occurrences are one more than the tree count on $q+q$ vertices. Equivalently, the sum of outgoing uses minus one over all nonoutput vertices is exactly one. Precisely one live wire has two uses, every other wire one. Its upstream tree is $H$ (a raw wire is allowed); follow its two uses to their first reunion. All branches attaching to the two paths have disjoint private leaves, since any other reuse would consume further excess. After reunion the remaining output tree is $O$. The displayed form follows. Its gate charge is
+\[
+ (|U|-1)+|A|+|B|+1+|C|=q.
+\]
+Constants or unused component inputs only reduce costs; signs at component outputs with no gate are absorbed into consuming tables. The final output depends on all $q$ originals, so a possible output phase can be absorbed into a gate.
+\end{proof}
+The algorithm tries the tree case first and then at most $4^q$ assignments of variables to $U,A,B,C$. Fix one candidate assignment. We show how to fit its components without searching their full truth tables.
+
+\subsection{One-bit extraction using the lightest distinguishing column}
+\begin{lemma}[One-bit cut]\label{lem:cut}
+Suppose $F(x,y)=G(H(x),y)$ is a genuine decomposition agreeing with a weighted table on $w(x)+w(y)\le b$, where $H(0)=0$ and the inside block has at least one essential variable in the partial trace. Let $y_*$ be a least-weight outside assignment at which two observed inside values differ, one of them at $x=0$. Then the observed column determines $H$ on the ball of radius $b-w(y_*)$ by
+\[
+       H(x)=F(x,y_*)+F(0,y_*).
+\]
+Let $x_1$ be a least-weight positive point in this recovered column. The rows $F(0,y)$ and $F(x_1,y)$ specify $G(z,y)$ on a complete weighted downset with proxy weight $w(x_1)$. Replacing $H$ by any agreeing completion of its recovered ball and $G$ by any agreeing completion of that quotient preserves the original table.
+\end{lemma}
+\begin{proof}
+The observed differing column means that $G(\cdot,y_*)$ is nonconstant, hence transmits the bit $H$ up to complement. This gives the formula. A cheaper positive point for $H$ would have been observed there; $x_1$ has minimum positive weight globally. All proxy rows are therefore available via the two representatives. For an observed pair $(x,y)$, if $x$ is in the recovered inside ball, the replacement retains its $H$ value. If $x$ is outside that ball then $w(y)<w(y_*)$. Both $0,x_1$ are affordable at $y$, since $w(x_1)\le b-w(y_*)<b-w(y)$. Minimality of $y_*$ forces the two quotient entries at $y$ to be equal. The new inside bit is immaterial. In both cases the resulting output agrees on the original row. This proves both completeness of the extraction for a genuine cut and safe replacement on the specified domain.
+\end{proof}
+This is not a general unique-completion assertion. On a nondecomposable candidate table the extracted subproblems may be inconsistent with other rows; final replay will reject any such candidate.
+
+Apply Lemma~\ref{lem:cut} first to $U$ versus the other original variables. Fit the extracted $H$ using the read-once recognition part of Theorem~\ref{thm:tree}, after dropping any inessential variables (a constant or signed literal is a base case); the resulting quotient has proxy bit $z$. Apply the lemma again to the inside block $\{z\}\cup A\cup B$ versus $C$. Fit its outer quotient $O$ by the same recognition algorithm and retain the extracted core table on $z,A,B$. Both cuts are valid in the true topology, and the normalization of each extracted bit is absorbed in its consumers. A cut that has no distinguishing row cannot be the corresponding cut of a witness using all original variables essentially. In the true case both cuts preserve the existence of a completion with the displayed size ledger.
+
+\subsection{Separating a core slice across its two arms}
+A genuine binary reunion gate can be made XOR, AND, or NAND by complementing arm outputs and, where necessary, the final output. Fix the same reunion gate for both values of $z$; the arm phase choices must ultimately fit one joint read-once function per arm. For a fixed $z$, let $P(x,y)$ denote the observed core slice on $A,B$ with remaining radius $t$. A negative radius supplies no constraints.
+
+\paragraph{XOR case.} If $P(x,y)=a(x)+b(y)$ on the slice, the axes $P(x,0)$, $P(0,y)$ determine both factor tables up to one common bit. Enumerate that bit and compare every observed entry with the resulting XOR. The two factors are prescribed on complete respective weighted balls of radius $t$.
+
+\paragraph{AND case with a positive row.} First absorb a NAND output phase if necessary. Assume $P$ contains a one. Let $x_*$ and $y_*$ be the least-weight respective endpoints among all positive rows. In any genuine product $a(x)b(y)$ these are globally least-weight positive representatives for their factors: a lighter positive endpoint could be paired with the already affordable opposite endpoint. Therefore the factors are prescribed by
+\[
+ a(x)=P(x,y_*)\quad(w(x)\le t-w(y_*)),\qquad
+ b(y)=P(x_*,y)\quad(w(y)\le t-w(x_*)).
+\]
+The product of the two minimum-weight endpoints is affordable. Check all observed rows with unspecified factor values provisionally set to zero. This check is exact: if an observed row is outside one forced ball, the opposite point has weight below its factor's least positive weight and is prescribed zero. Any later agreeing completions of the forced balls yield the same product on the slice.
+
+\paragraph{All-zero AND slice.} For each attainable left weight $k\le t$, and also $k=t+1$, prescribe the left factor zero at weights $<k$ and the right factor zero at weights $\le t-k$. These constraints force a zero product on every affordable pair. A genuine product is included by taking its least positive left weight if that weight is at most $t$, or $t+1$ otherwise. Attainable weights are obtained directly from the explicit rows, so the number of choices is at most $L+1$ even for binary-encoded weights. This is the necessary treatment of an observed zero slice: it is not sufficient to guess that an entire factor vanishes globally.
+
+\subsection{Fitting the two slices of each arm jointly}
+For each arm we now have zero and one slices for the proxy $z$, prescribed on weighted balls of radii $r_0,r_1$. If $r_0>r_1\ge0$, give $z$ weight $r_0-r_1$ and use budget $r_0$. If $r_1>r_0\ge0$, first complement the proxy. If $r_0=r_1=r\ge0$, double the private weights, give the proxy weight one and use budget $2r+1$. Each construction gives exactly the two specified balls, not additional rows. If only one slice is present, a completion independent of $z$ suffices, and if neither is present a constant suffices. Drop inessential variables of the resulting weighted table. Theorem~\ref{thm:tree} now fits the entire arm jointly, including all of its prescribed rows. It costs at most its number of private leaves in binary gates; a zero-gate signed literal is absorbed in the next gate. In a true topology the original read-once arm is a witness for the selected cases.
+
+For each partition there are only constantly many reunion gate choices, two XOR phase choices per slice, and at most $L+1$ choices for each all-zero product slice. The cuts, joint arm fits and comparisons are polynomial in $L,q,\ell$. Compose the found $H,L,R,g,O$ with the shared output of $H$ used twice, and replay every original row before accepting. By Lemma~\ref{lem:fork} this costs at most $q$ gates. For the true partition, the cut replacement and slice arguments show that one of the choices fits, and every agreeing arm completion on those constraints preserves the entire core table. Thus a true witness survives the search. Acceptance constructs a genuine agreeing circuit; rejection after enumerating all partitions excludes any size-$q$ witness. This proves Theorem~\ref{thm:fork}.
+
+\section{What must remain coupled}
+Three examples clarify why the joint fits and the precise weighted hypothesis matter.
+\begin{enumerate}
+\item The multiplexer $t+((t+u)v)$ uses three gates on three originals. Its $t$-cofactors are $uv$ and $1+v+uv$, of respective truth weights one and three. They cannot be obtained merely by translating the inputs of one common two-variable truth table. An empty direct arm is allowed in Lemma~\ref{lem:fork}.
+\item Two separate read-once fits do not imply one joint fit. For $H(b,x,y)=x+y+bxy$, the $b=0$ and $b=1$ cofactors are XOR and OR. If a read-once formula existed, the least common ancestor of $x,y$ would have one fixed essential binary type in any cofactor retaining both variables: input and output negations cannot change XOR-type into AND-type. Hence the two observed slices are incompatible with a read-once witness for all three inputs.
+\item Replacing the variables of two jointly fed gates by two independent weighted proxy bits is not always legitimate. For $u=tx$, $v=(1+t)y$, the minimum original weights of states $00,10,01,11$ are $(0,2,1,\infty)$. The state $11$ is impossible, whereas a single additive two-bit weight ball accommodating costs two and one would allow it at radius three. For the actual read-once polynomial $(u+x')(v+y')$, the unobserved $uv$ coefficient is necessary for this full polynomial; zero filling gives $uy'+vx'+x'y'$, whose lowest-degree monomial graph is an induced path and which has no full read-once representation. A correct procedure must fit the joint observed states, rather than invoke the positive additive-weight theorem on a nonadditive domain.
+\end{enumerate}
+These examples distinguish semantic compression from cost-preserving source completion. Prior work on disjoint functional decomposition already identifies the distinction between a valid decomposition and one achieving optimum circuit size \cite{Paul}. We use only the special weighted and gate-excess hypotheses proved here. No assertion is made that the pair-merge rule remains safe for arbitrary nonadditive domains or for AND merges of arbitrary shared circuits.
+
+\section{Finite verification and a consequence for coefficient traces}
+The archived implementations of the two constructors were replayed. The accompanying verification program enumerates the reachable normalized Boolean wire functions of unrestricted circuits on two, three and four raw inputs. Each gate is drawn from \eqref{eq:gates} after phase normalization; states retain all earlier wire functions, so gate reuse is allowed. The enumeration through $q$ gates gives a reference set for the one-reuse threshold, while through $q-1$ it gives the tree threshold on all-essential tables. Project these functions onto the specified weighted balls, and compare both recognizers on the resulting partial tables as well as on rejected tables. All emitted formulas and circuits are evaluated on every specified row. With a fixed sampling seed for the larger four-variable tables, the replay made the following new comparisons:
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Original variables & Tables checked & Tree YES & At most $q$ gates YES\\\midrule
+2 & 6 & 6 & 6\\
+3 & 189 & 123 & 176\\
+4 & 2420 & 759 & 1756\\\midrule
+Total & 2615 & 888 & 1938\\\bottomrule
+\end{tabular}
+\end{center}
+These include all-essential ordinary cutoffs and unequal positive weights. Larger enumerations in the private source are not relied on as independent verification. The all-size correctness is established by the preceding proofs. The code is supplied for small-instance replay, not as a scalable implementation guarantee.
+
+For example, let $d=\lceil\log_2 n\rceil$, $s=d^2$, and let $D=\sum_{j=0}^d\binom nj$. A coefficient input describes the squarefree ANF through degree $d$, with source budget $s$ in the original $n$ variables. On extracting its $q$ essential originals, the table has at most $L=\sum_{j\le d}\binom qj$ rows. If $q=s+1$, Theorem~\ref{thm:tree} decides source membership exactly. If $q=s$, Theorem~\ref{thm:fork} does so in $4^q\operatorname{poly}(L,q)=D^{2+o(1)}$ time after support recovery; here $\log_2 D=d^2-O(d\log d)$ and $\log_2 L=O(d\log d)$. This does not give a near-$2D$-gate separator, a small decoder for all smaller-support sources, or a general resolution of P versus NP. The source and outer-input arities must not be confused.
+
+\paragraph{AI assistance and provenance.} This note consolidates arguments and reference code from an AI-assisted mathematical research record. OpenAI ChatGPT helped reconstruct and check the proofs, execute the separate finite comparisons, inspect relevant literature and prepare the manuscript. The computations are finite checks and no external peer review, novelty certification or general complexity separation is claimed.
+\begin{thebibliography}{9}
+\bibitem{AHK} D. Angluin, L. Hellerstein and M. Karpinski, Learning read-once formulas with queries, \emph{J. ACM} 40 (1993), 185--210. \url{https://doi.org/10.1145/138027.138061}.
+\bibitem{BHH} N. H. Bshouty, T. R. Hancock and L. Hellerstein, Learning Boolean read-once formulas over generalized bases, \emph{J. Comput. Syst. Sci.} 50 (1995), 521--542. \url{https://doi.org/10.1006/jcss.1995.1042}.
+\bibitem{Ch} D. V. Chistikov, Checking tests for read-once functions over arbitrary bases, arXiv:1203.0631 (2012). \url{https://arxiv.org/abs/1203.0631}.
+\bibitem{Bioch} J. C. Bioch, Decomposition of Boolean functions, in Y. Crama and P. L. Hammer (eds.), \emph{Boolean Models and Methods in Mathematics, Computer Science, and Engineering}, Cambridge University Press (2010), 39--76. \url{https://doi.org/10.1017/CBO9780511780448.005}.
+\bibitem{Paul} W. J. Paul, Realizing Boolean functions on disjoint sets of variables, \emph{Theoret. Comput. Sci.} 2 (1976), 383--396. \url{https://doi.org/10.1016/0304-3975(76)90089-X}.
+\bibitem{joint} Project manuscript, \emph{Recognition from Partial Coefficient Traces and Obstructions from Shared Boolean Circuits} (2026), Sections 1--2. \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/partial_coefficient_recognition_joint.tex}.
+\end{thebibliography}
+\end{document}

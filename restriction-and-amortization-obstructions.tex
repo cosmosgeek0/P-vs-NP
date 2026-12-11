@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{B_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\allowdisplaybreaks[2]
+\title{Limits of generic restriction shrinkage and scalar circuit amplification}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}\maketitle
+\begin{abstract}We collect explicit mechanisms that obstruct two common transfers to lower bounds for unrestricted binary Boolean circuits. An Andreev-style addressed lookup of linear size retains nearly linear complexity with high probability under independent restrictions leaving only about the square root of its inputs. A related construction works simultaneously for every original-variable half restriction of a low-degree coefficient array. Random coefficient restrictions, in contrast, simplify all fibers of a wide source-complexity promise at once. For direct sums, paid rectangular matrix multiplication gives a polynomial separation between the sum of individual scalar circuit costs and the cost of XORing disjoint copies of a quadratic function. A different, exact amortization is possible on global low-weight domains. Each statement is model-specific; none gives a lower bound for minimum separators of a circuit-complexity promise.\end{abstract}
+
+\section{Conventions and a counting bound}
+All circuits are over the sixteen binary Boolean functions, with unrestricted fanout, free input wires and constants, and unary gates charged. The size $C(f)$ of a total Boolean function is its minimum number of gates. Logarithms are base two. For a restriction $\sigma$ fixing some inputs, $f|_\sigma$ is a function of the live inputs; its size cannot exceed $C(f)$. The elementary count
+\begin{equation}
+ N(s,k)\le (s+1)16^s(k+s+2)^{2s+1}\label{count}
+\end{equation}
+bounds the number of functions of $k$ inputs computable in at most $s$ gates. Indeed, list the gate truth tables and ordered predecessor pointers in topological order, followed by an output pointer. Allowing invalid pointers and padding unused gates only increases this upper bound. In particular, some $k$-input truth table has size $\Omega(2^k/k)$, while all such tables have size at most $3(2^k-1)$ by a binary tree of three-gate multiplexers. These are counting statements, not explicit hard function constructions.
+
+\section{Independent random restrictions}
+Let $m$ tend to infinity, $D=2^m$, and $L=\lceil D/m\rceil$. Use $D$ table bits $y$ and $m$ disjoint groups of $L$ address bits $x$. Define
+\[
+ f(y,x)=y_{(\bigoplus_jx_{1,j},\ldots,\bigoplus_j x_{m,j})}.
+\]
+The total input count is $J=D+mL=\Theta(D)$ and $C(f)\le m(L-1)+3(D-1)=O(D)$. This is an addressed-parity construction of the Andreev type, familiar in formula lower-bound arguments~\cite{fmt}. The assertion here concerns unrestricted circuits and is about shrinkage of this easy-to-compute function.
+
+\begin{theorem}\label{random}
+Apply an independent restriction leaving each of the $J$ inputs alive with probability $p=D^{-1/2}$, and otherwise fixing it to an independent uniform bit. Then with probability $1-o(1)$,
+\[
+ C(f|_\sigma)=\Omega(D/\log D).
+\]
+In particular, for any fixed $\alpha>0$ and $c\ge0$, a universal upper bound of the form
+\[
+ O((\log J)^c[p^\alpha C(f)+pJ])
+\]
+for expected restricted circuit size is false, even for a family of linear-size original circuits.
+\end{theorem}
+\begin{proof}
+The probability some address group has no live variable is at most $m(1-p)^L=o(1)$. Let $Z$ be the number of live table bits. Markov gives $\Pr(Z>D/4)\le4p$. Condition on the complete set of live table positions with $Z\le D/4$, and on the restriction data for the address groups. The values of the frozen table positions are still mutually independent and unbiased. Set every remaining live table bit to zero. The resulting table $g$ ranges uniformly over $2^{D-Z}$ tables. With $s_0=\lfloor D/(16m)\rfloor$, the logarithm of~\eqref{count} is at most $D/4$ for sufficiently large $m$ (use $\log(m+s_0+2)\le m$). Hence the conditional probability $C(g)\le s_0$ is at most $2^{-D/2}$.
+
+When all address groups have a live variable, keep one in each group and fix the others to zero. This further restriction computes $g$ with fixed parity flips in its address bits. At most $m$ NOT gates undo those flips. Therefore
+\[
+ \Pr[C(f|_\sigma)>s_0-m]\ge1-m(1-p)^L-4p-2^{-D/2}.
+\]
+Since size is nonnegative, its expectation is $\Omega(D/\log D)$. The proposed expression, using the actual upper bound on $C(f)$, is $O((\log D)^c(D^{1-\alpha/2}+D^{1/2}))=o(D/\log D)$.
+\end{proof}
+This does not contradict formula shrinkage results: a circuit with shared parity computations and a multiplexing tree is a different resource model. Nor does it preclude a shrinkage theorem for some narrower class of circuits.
+
+\section{Every original-variable half restriction can retain hardness}
+Here the inputs to the circuit are themselves coefficient coordinates. Put $d=\lceil\log n\rceil$, $k=\lfloor n/2\rfloor$, $D=\sum_{j\le d}\binom nj$, and $R=\sum_{j\le d}\binom kj$. For each $k$-set $A\subseteq[n]$, let $J_A=\{S\subseteq A:|S|\le d\}$. The associated restriction retains precisely the coordinates indexed by $J_A$ and sets every other coefficient to zero. For large $n$,
+\[
+ R/D=(1+o(1))2^{-d}=\Theta(1/n),\qquad \log D=\Theta((\log n)^2).
+\]
+Indeed, the top binomial coefficients dominate and their ratio is the product of $d$ ratios $(k-i)/(n-i)$, which equals $2^{-d}(1+O(d^2/n))$.
+
+\begin{proposition}\label{structured}
+There exists a Boolean function $H$ on the $D$ coefficient bits with $C(H)<4D$ such that for \emph{every} $k$-set $A$, $C(H|_{J_A})=\Omega(D/\log D)$.
+\end{proposition}
+\begin{proof}
+Let $\ell=\lfloor\log D\rfloor$. Color all $D$ coordinates independently and uniformly with $\ell$ colors. The probability some $J_A$ misses some color is at most $\ell\binom nk\exp(-R/\ell)\le\ell 2^n\exp(-R/\ell)<1$ eventually. Fix a coloring for which every retained set meets all colors. Choose an $\ell$-input function $g$ with $C(g)=\Omega(2^\ell/\ell)$ by~\eqref{count}. Define $H$ by applying $g$ to the $\ell$ color-class parities. The parity gates cost $D-\ell$ and the lookup costs at most $3(2^\ell-1)$. In every retained set, keep one representative coordinate of each color and set the rest to zero. This further restriction equals $g$ exactly. Hence the asserted lower bound holds simultaneously on all $J_A$.
+\end{proof}
+For each fixed $\alpha>0,c\ge0$, the bound $O((\log D)^c[(R/D)^\alpha C(H)+R])$ is therefore false in general. The function in Proposition~\ref{structured} is not asserted to recognize a source-complexity range.
+
+\section{Random coefficient fibers of the actual wide-gap promise}
+There is also a genuine simplification statement, for a different restriction and a different quantifier. Let $\rho$ be minimum source size for agreement with a degree-at-most-$d$ coefficient word $a$ on the global weight-$d$ ball on $n$ original variables. Put $E=\{a:\rho(a)\le s\}$ and assume $|E|\le2^B$. For $d\ge1$,
+\begin{equation}
+ |\rho(a)-\rho(b)|\le d\,\operatorname{dist}(a,b),\label{lip}
+\end{equation}
+where $\operatorname{dist}$ is Hamming distance on coefficients. To flip a nonconstant coefficient indexed by $S$, compute its monomial in $|S|-1$ AND gates and XOR it into the old source. A constant flip costs one NOT. Apply the same argument in the reverse direction. Every operation preserves agreement on the required domain.
+
+Independently retain coefficient coordinates with probability $p\in(0,1)$, producing the free set $J$. For $t>0$ put
+\[
+ w=\left\lceil\frac{2B+t}{\log(1/p)}\right\rceil.
+\]
+For a fixed pair of elements of $E$ at distance greater than $w$, their probability of agreeing on every fixed coordinate is at most $p^w$. The union bound over at most $2^{2B}$ ordered pairs proves that with probability at least $1-2^{-t}$, every fiber of the projection to fixed coordinates has $E$-diameter at most $w$.
+
+In a fiber containing some YES word, choose one such word $b$. Every YES is accepted by the test $[\operatorname{dist}(a,b)\le w]$, and~\eqref{lip} bounds its accepted source cost by $s+dw$. If a fiber contains no YES, use constant zero. Thus if $s+dw\le S$, every fiber of the promise $\rho\le s$ versus $\rho>S$ simultaneously admits a separator with $O(|J|+1)$ gates. The distance test uses one literal per free position and a binary counting tree: at height $i$ its adders cost $O(i)$ gates each, so $\sum_i O(i)|J|/2^i=O(|J|)$. A final comparison has logarithmic cost.
+
+For example, at $d=\lceil\log n\rceil$, $s=n^2$, $S=10n^3$, counting gives $B=O(n^2\log n)$. With $p=1/2,t=B$ one has $w\le3B+1$ and $s+dw<S$ eventually. The centers may depend on the revealed set $J$ and the outside assignment. Their existence does not imply a small circuit computing the centers, or a size bound for restrictions of a prechosen separator. It applies to the \emph{minimum over gap completions} on each fiber. It is not an exact membership algorithm.
+
+This result does not conflict with original-variable zeroing. If the coefficients are supported on $J_A$, setting all original variables outside $A$ to zero in a source and, conversely, ignoring them gives exactly $\rho_{n,d}(a)=\rho_{|A|,d}(a|_A)$ (cap the degree by $|A|$ if necessary). The thresholds based on the old arity have not changed. The all-one coefficient vector on $J_A$ has a small source, the product of all $1+x_i$ for $i\in A$ on the low-weight domain, and so has distance $R$ from the zero word. In the parameter range of Proposition~\ref{structured}, $R$ greatly exceeds the diameter bound above. The random-coefficient hypothesis matters.
+
+\section{Scalar amortization for ordinary total quadratic functions}
+Classical mass-production algorithms for Boolean functions, including work of Uhlig~\cite{uhlig}, already show why one must be careful with unrestricted direct-sum assertions. We give the particular paid rectangular construction in the research record, which uses only binary matrix multiplication. No theorem about mass production is needed for the proof.
+
+Let $m=2^t$, $h=2^{\lfloor\delta t\rfloor}$ with fixed $0<\delta\le1$. For a fixed $h$ by $m$ binary matrix $A$ define the total quadratic function
+\[
+ g_A(x,y)=x^T A y\quad (x\in\F^h,\ y\in\F^m).
+\]
+These are $2^{hm}$ distinct functions, as unit-vector evaluations recover every entry of $A$. By~\eqref{count}, for all large $m$ there is an $A$ such that $C(g_A)\ge c_0hm/\log m$ for an absolute positive constant $c_0$: choose $s=\lfloor c_0hm/\log m\rfloor$ and take $c_0$ small enough that the logarithm of the count is below $hm$. This choice is existential, not an explicit sequence of hard matrices.
+
+\begin{theorem}[Polynomial separation for scalar XOR amplification]\label{sum}
+For the above choices there are matrices $A$ for which, with $m$ disjoint copies of $(x,y)$,
+\[
+ C\left(\bigoplus_{j=1}^m g_A(x_j,y_j)\right)
+ \le 7m^2h^{\omega-2}-5m^2+hm-1,
+ \qquad \omega=\log_2 7.
+\]
+For every fixed $c\ge0$, the ratio of this size to $m C(g_A)/(\log m)^c$ tends to zero.
+\end{theorem}
+\begin{proof}
+Collect the $y_j$ into the columns of an $m$ by $m$ matrix $Y$, and the $x_j$ into the columns of an $h$ by $m$ matrix $X$. The desired output is the sum of the $hm$ entrywise products of $X$ and $AY$. Compute $AY$ by partitioning both summed and output-column dimensions into blocks of size $h$. This requires $(m/h)^2$ products of two $h$ by $h$ matrices, followed by at most $m^2-hm$ XOR gates to sum their contributions.
+
+For completeness, the seven-product recursion of Strassen~\cite{strassen}, on two-by-two blocks $a,b,c,d$ and $e,f,g,j$, uses
+\begin{align*}
+ p_1&=(a+d)(e+j),&p_2&=(c+d)e,&p_3&=a(f+j),\\
+ p_4&=d(g+e),&p_5&=(a+b)j,&p_6&=(c+a)(e+f),\\
+ p_7&=(b+d)(g+j).
+\end{align*}
+In characteristic two the output blocks are $p_1+p_4+p_5+p_7$, $p_3+p_5$, $p_2+p_4$, and $p_1+p_2+p_3+p_6$. Expanding verifies the ordinary block product. The identities are division-free and valid over $\F$, so no integer or extension-field simulation is required. Counting all eighteen block additions and one AND at a scalar multiplication gives the upper recurrence $T(1)=1$, $T(h)=7T(h/2)+18(h/2)^2$, hence $T(h)=7h^\omega-6h^2$. Hardwiring $A$ can only decrease the cost. Finally $hm$ ANDs and $hm-1$ XORs sum the scalar products. Adding these charges yields the displayed bound. Dividing by the counting lower bound for $mC(g_A)/(\log m)^c$ gives $O((\log m)^{c+1}/h^{3-\omega})$, which tends to zero for every fixed positive $\delta$.
+\end{proof}
+This argument concerns total scalar quadratic functions on disjoint input blocks. It disproves a universal additive scalar-XOR cost rule even in a polynomial individual-complexity regime, and not just at the truth-table maximum. It does not prove that an intended source recognizer admits this amortization. It also does not concern multi-output circuits required to report every copy's answer.
+
+\section{A different amortization on a global weight-four domain}
+Let $t=2^\ell$, $\ell\ge1$, and $g$ be any Boolean function of four $\ell$-bit labels. On four original blocks of size $t$ put
+\[
+ F_g=\sum_{i_1,\ldots,i_4}g(i_1,i_2,i_3,i_4)X_{1,i_1}\cdots X_{4,i_4}.
+\]
+Let $H_{g,r}$ be the XOR of $r=2^k$ copies on disjoint original blocks, with $N=4rt$ variables. Let $\rho$ in this section mean agreement only on the global Hamming-weight-at-most-four domain.
+\begin{proposition}\label{partial}
+\[
+ \rho_{4t,4}(F_g)\le\rho_{N,4}(H_{g,r})
+ \le C(g)+2N-4\ell+2k-4.
+\]
+Moreover $C(g)\le\rho_{4t,4}(F_g)+8t-12$.
+\end{proposition}
+\begin{proof}
+The first inequality follows by zeroing other copies. To prove the upper bound, gather all copies of block $b$ into one block of $rt$ variables indexed by a pair $(c,i)$, copy label and original label. An encoder of $2^a$ inputs provides a nonempty flag and the selected index when exactly one input is one. Recursive splitting uses one OR of child flags, the right flag as highest index bit and ORs of the lower child bits. Its size solves $E(2^a)=2E(2^{a-1})+a$, $E(1)=0$, hence $2^{a+1}-a-2$. Use four such encoders with $a=k+\ell$, evaluate $g$ once on their within-copy labels, compare the copy labels of blocks 2, 3 and 4 with that of block 1 using $3k$ XNORs, and conjoin the $3k$ equalities, four flags, and output of $g$. That conjunction costs $3k+4$ gates. The total extra cost is $4(2rt-k-\ell-2)+6k+4=2N-4\ell+2k-4$.
+
+On the global weight-four domain, if all four aggregate blocks are nonempty then each contains exactly one selected variable. Their copy labels must all agree for a term of $H_{g,r}$ to be nonzero. The construction therefore computes the stipulated trace, even though its behavior can differ from the XOR on heavier inputs. For the last inequality, binary prefix trees decode the four labels to one-hot vectors in $4(2t-3)$ gates; every decoded vector lies in the weight-four domain and evaluating the original source gives $g$.
+\end{proof}
+Take $r=t$ and choose counting-hard $g$ of size $\Omega(t^4/\log t)$. The upper bound for the repeated trace is $C(g)+O(t^2)$, whereas the lower bound for a single copy is $C(g)-O(t)$. Thus repetition can have ratio tending to one, despite an unbounded number of disjoint copies. Also $C(g)\le3(t^4-1)$, so every repeated trace has a source of size below the enlarged budget $(4t^2)^2$. Some single traces exceed their original budget $(4t)^2$. This is a precise failure of a partial-source amplification map. The restriction to a global low-weight domain is essential; it is not a direct-sum theorem on the unrestricted input cube.
+
+\section{Finite implementation checks and interpretation}
+The accompanying two original checkers were rerun. The rectangular Strassen checker performed 35,080 scalar-function evaluations, with the following representative charged upper-construction gate totals:
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$h$&$m$&Input bits to all copies&Charged gates\\\midrule
+1&1&2&2\\1&2&6&9\\2&2&8&32\\2&4&24&123\\4&4&32&278\\2&8&80&479\\4&8&96&1083\\8&8&128&2144\\\bottomrule
+\end{tabular}
+\end{center}
+The lookup and restriction checker reported 131,944 gate-evaluation cases, 8,100 restriction cases and 193 counting-length cases. These checks concern the explicit constructions, not an enumeration of optimum circuit sizes. All lower bounds in the paper are the stated analytic counting or restriction arguments. The random-restriction counterexamples, the actual-gap simplification result, the total scalar amortization and the partial-source amortization have distinct hypotheses; none can be used to exchange those hypotheses or infer a lower bound for every gap completion.
+
+\section*{Scope and disclosure}
+This note preserves results from a November 2026 mathematical research record. The proofs and the stated finite checks are provided here for scrutiny. Neither originality relative to all literature nor external peer review is claimed. Nothing in this note establishes a resolution of $P$ versus $NP$.
+
+\textbf{AI assistance.} ChatGPT assisted in extracting, reconstructing and checking arguments, preparing this manuscript and its supporting computations. The listed addresses are the contacts designated by the project owner; they do not represent a claim of independent human verification.
+
+
+\begin{thebibliography}{9}
+\bibitem{fmt} Y. Filmus, O. Meir and A. Tal, Shrinkage under random projections, and cubic formula lower bounds for $\mathsf{AC}^0$, Theory of Computing 19(7) (2023). \url{https://theoryofcomputing.org/articles/v019a007/}.
+\bibitem{strassen} V. Strassen, Gaussian elimination is not optimal, Numerische Mathematik 13 (1969), 354--356. \url{https://courses.grainger.illinois.edu/cs357/su2013/Honors/Strassen.pdf}.
+\bibitem{uhlig} D. Uhlig, On the synthesis of self-correcting schemes from functional elements with a small number of reliable elements, Mathematical Notes 15 (1974), 558--562. \url{https://doi.org/10.1007/BF01152835}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\rk}{\operatorname{rank}_+}
+\newcommand{\Ball}{\operatorname{Ball}}
+\title{Affine Certificates versus Shared Nonnegative Factorizations\large\\for a Boolean Source-Trace Promise}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study a shifted-Hamming matrix whose columns are low-gate Boolean source traces and whose rows are nearby traces outside the source budget. A family of complete-bipartite quadratic traces requires at least $\binom n{s+1}$ strictly separating affine certificates to cover its positive words, even with arbitrary signed real coefficients. Yet the cross matrix between this same family and every mandatory negative word has nonnegative rank $O(n^2)$, and the family has a sound recognizer of size $D+O(n^2)$ on the full coefficient input. We also construct a shared $2D+2n+2+2|\mathcal P|$-feature factorization for all negative rows of excessive essential support and those certified by any finite collection $\mathcal P$ of valid support-excess patterns. These identities retain all positive columns and arbitrary source sharing. They delimit particular linear-certificate approaches to circuit lower bounds; they are not lower bounds for the full nonnegative rank or the full unrestricted separator.
+\end{abstract}
+
+\section{Model and context}
+We use the source-trace problem of \cite{source}. Write $d=\lceil\log_2 n\rceil$, $s=d^2$, $q_0=s+1$, $D=\sum_{j=0}^d\binom nj$, and $I_{n,d}=\{x\in\{0,1\}^n:|x|\le d\}$. The coefficient word $a\in\F^D$ specifies the ANF $\sum_{|S|\le d}a_Sx_S$ on $I_{n,d}$, with $x_S=\prod_{i\in S}x_i$. The budget set $E$ consists of words admitting a source of at most $s$ arbitrary binary Boolean gates ($B_2$), with free original positive wires, constants and fanout, and arbitrary behavior off $I_{n,d}$. Put $W=E+\Ball_D(2)$ and $U=W\setminus E$. Here the addition is binary, and the radius refers to literal coefficient positions. Define the matrix
+\[
+ X_\varepsilon(u,v)=\Ham(u,v)-\varepsilon,\qquad u\in U,\quad v\in E,
+ \qquad 0<\varepsilon<1.
+\]
+Its nonnegative rank is the minimum number of nonnegative real rank-one matrices summing to it. We use $\varepsilon_D=2^{-3D}$ when an asymptotically small common shift is needed. All matrix algebra and affine certificates below are over $\mathbb R$, not $\F$.
+
+The relationship between shifted Hamming distances, linear separation and Boolean circuit complexity is established prior work of Hrube\v{s} \cite{Hrubes}; the general use of nonnegative slack factorizations in extended formulations goes back to Yannakakis \cite{Yannakakis}. The earlier project manuscript \cite{source} already gives a gate-to-rank bridge and the single-atom upper barrier. Here we study different, explicit submatrices and source certificates. A large number of affine sublevel sets is not interchangeable with large nonnegative rank. No historical priority or full-promise circuit lower bound is claimed.
+
+\begin{lemma}[Essentiality and saturation]\label{lem:ess}
+For a coefficient word $a$, the set $Q(a)=\bigcup_{S:a_S=1}S$ is its set of essential originals on the prescribed domain. Write $q(a)=|Q(a)|$. Every source for $a$ has at least $q(a)-1$ gates. For $v\in E$ one has $q(v)\le q_0$; if equality holds, every source of at most $s$ gates is, after trimming, a read-once tree on those originals.
+\end{lemma}
+\begin{proof}
+A nonzero coefficient involving original $i$ gives a nonzero coefficient in its Boolean derivative, of degree at most $d-1$. The derivative must be nonzero on some point of weight at most $d-1$ by Boolean M\"obius inversion, so both endpoints of the sensitive edge occur on the domain. The converse is immediate. For a trimmed ancestry with $g$ gates and $q$ distinct original input vertices, connectedness requires at least $g+q-1$ gate-input occurrences and fan-in two permits at most $2g$. Constants only strengthen the inequality. Equality forces a tree with precisely the essential input leaves and no repeated uses.
+\end{proof}
+We use two elementary consequences of read-once structure, as in the earlier homogeneous classification \cite{joint}. Normalize all child signals to have zero value at the origin. At an internal gate the resulting polynomial is $\alpha P+\beta Q+\gamma PQ$ on disjoint child variables. Its nonzero support types cannot cancel. The first nonzero homogeneous layer is consequently a positive read-once sum/product polynomial: take the least-degree terms of the children and, among the three support types, the least degree. Induction gives the conclusion, possibly dropping some leaves. The co-occurrence graph of such a homogeneous polynomial is built by disjoint unions and complete joins, so has no induced four-vertex path $P_4$. In particular a degree-two trace with zero linear layer and a quadratic induced $P_4$ cannot have a saturated read-once completion, regardless of its hidden higher-degree coefficients.
+
+A second consequence applies to any read-once function with every singleton coefficient on its essential support equal to one. In the above normalized recursion both coefficients $\alpha,\beta$ must be one at every internal node: the singleton coefficients are products of these coefficients along the root paths. Then the cross quadratic coefficients determine $\gamma$. If every quadratic coefficient is zero, all $\gamma$ vanish, hence the entire function is affine. This will give explicit mandatory negative examples for support-only relaxations.
+
+\section{Exponentially many affine certificates, but a small joint factorization}
+Call a real affine sublevel set a sound certificate when every point of $U$ lies strictly outside it. The sets may overlap, and their real coefficients may have either sign and arbitrary magnitude.
+\begin{theorem}[Halfspace-cover obstruction]\label{thm:halfspace}
+Suppose $n\ge q_0$ and $d\ge2$. For each $q_0$-subset $Q$ of the original variables, choose one fixed balanced bipartition $Q=A_Q\sqcup B_Q$. Let $e_Q$ be the degree-two coefficient word of
+\[
+             f_Q=\Bigl(\sum_{i\in A_Q}x_i\Bigr)
+                   \Bigl(\sum_{j\in B_Q}x_j\Bigr).
+\]
+Then $V=\{e_Q:|Q|=q_0\}\subset E$ and $|V|=\binom n{q_0}$. Each sound affine sublevel set contains at most one member of $V$. Therefore every family of such certificates covering $E$ must contain at least $\binom n{q_0}$ members.
+\end{theorem}
+\begin{proof}
+The two parities and their product cost $(|A_Q|-1)+(|B_Q|-1)+1=s$ gates, and all $q_0$ inputs are essential, so the exact cost is $s$. The essential set identifies $Q$. Deleting one present edge $T=\{i,j\}$ of the complete bipartite graph leaves every original essential because both parts have size at least two. The graph now contains an induced $P_4$, obtained by choosing another vertex in each part. Its new word is negative: an agreeing $s$-gate circuit would be a read-once tree by Lemma~\ref{lem:ess}, with zero singleton layer and a quadratic graph free of $P_4$, contradiction. The edit is one coefficient from a positive word, so this is a mandatory negative. Similarly adding an edge involving a fresh original outside $Q$ creates more than $q_0$ essentials, a second type of mandatory negative.
+
+Now choose distinct $Q,Q'$ and $i\in Q\setminus Q'$. Pick any neighbor $j$ of $i$ in the first source graph. The edge coefficient $T=\{i,j\}$ is one in $e_Q$ and zero in $e_{Q'}$. Let $u=e_Q+e_T$ and $u'=e_{Q'}+e_T$ be the two binary edits. Both are mandatory negatives by the preceding argument, but their real midpoint identity is
+\[
+                         e_Q+e_{Q'}=u+u'.
+\]
+If a sound affine inequality $\ell(a)\le b$ contains both positives, linearity at this midpoint gives $\ell(u)+\ell(u')\le2b$, in conflict with $\ell(u)>b$ and $\ell(u')>b$. Thus each certificate covers at most one selected positive. The number of selected positives proves the cover lower bound.
+\end{proof}
+With $d=\lceil\log_2 n\rceil$, the logarithm of this certificate count is $d^3-O(d^2\log d)$, whereas $\log D=d^2-O(d\log d)$. In particular no family of $O(D)$ such affine certificates covers $E$. This is a dictionary-size lower bound in a specified architecture, not a general lower bound for nonnegative rank or for circuits.
+
+\subsection{The same family admits a small joint recognizer}
+Put $M=\binom n2$, and keep only the $M$ quadratic coefficients. A graph is a complete bipartite graph on exactly $q_0$ nonisolated vertices, with the rest isolated, if and only if the following charged procedure accepts. Compute its active vertex flags $a_i$ by OR of incident edges. Choose the least active vertex by prefix OR and one-hot selection, and read its neighbor mask $b_i$. Require
+\[
+                    G_{ij}=a_ia_j(b_i+b_j)\qquad(i<j),
+\]
+where the right side is a Boolean expression with XOR for $b_i+b_j$. Also count the active flags and compare to $q_0$. If these conditions hold and $q_0\ge2$, both color classes are nonempty by activity; the equation itself enforces the complete bipartite property. Conversely such a graph passes every test. All flags, prefix selection, neighbor-mask entries and pairwise tests cost $O(n^2)$ binary gates. An exact count may be computed by $O(n\log n)$ gates, or a dynamic counter of $O(nq_0)$ gates. Every accepted coefficient word, if its nonquadratic coefficients vanish, has the explicit parity-product source of $q_0-1=s$ gates. This is true even when the bipartition is not the one chosen for $V$.
+
+The full-$D$-input recognizer checks all nonquadratic bits for zero and uses this graph test, hence has size $D+O(n^2)$. It accepts every word of $V$ and rejects every word of $U$, although it may reject positive words in $E\setminus V$.
+
+\subsection{A nonnegative-rank bound against every mandatory negative}
+For clarity we recall the shared-gate factorization used in \cite{source}; it is the arbitrary-$B_2$ form of the shifted-Hamming method of \cite{Hrubes}.
+\begin{lemma}[Gate slack]\label{lem:slack}
+If a binary circuit of $g$ gates and depth $h$ distinguishes disjoint row and column sets of $m$-bit inputs, then their shifted-Hamming matrix has nonnegative rank at most $2m+4g$ for $0<\varepsilon\le2^{-h}$.
+\end{lemma}
+\begin{proof}
+For a row input $u$ and each circuit wire $w$, write $e_w(v)=[w(u)\ne w(v)]$. At a gate $z=\phi(p,q)$ the nonnegative slack is $e_p+e_q-e_z$: an output mismatch requires a parent mismatch. For each gate there are at most four possible fixed pairs $(p(u),q(u))$, so four column features suffice for its slack. Propagate load one from the output backward through the DAG, adding each gate load to each parent (counting repeated parents twice). The telescoping identity is
+\[
+ 1=\sum_i P_i e_i(v)-\sum_k L_k s_k(v)
+\]
+on every positive column, where loads are nonnegative integers and $P_i\le2^h$ by the number of leaves in the unfolded depth-$h$ binary tree. Fixed constant inputs have no mismatch. Thus
+\[
+ \Ham(u,v)-\varepsilon=\sum_i(1-\varepsilon P_i)e_i(v)
+                            +\varepsilon\sum_k L_k s_k(v).
+\]
+All coefficients are nonnegative. Use two column literals per raw coordinate and four slack features per gate. The identity does not charge gates afresh for each use.
+\end{proof}
+\begin{theorem}[Joint factorization on all negative rows]\label{thm:joint}
+For the same family $V$ of Theorem~\ref{thm:halfspace}, and sufficiently large project lengths,
+\[
+             \rk(X_{\varepsilon_D}[U,V])=O(n^2)=o(D).
+\]
+\end{theorem}
+\begin{proof}
+Split $U$ into rows whose nonquadratic coefficients all vanish and rows with at least one nonzero such bit. On the first set the quadratic graph recognizer just described distinguishes every row from $V$. Lemma~\ref{lem:slack} at arity $M$ bounds its shifted-Hamming rank by $2M+4g$ with $g=O(n^2)$. Its depth is at most $g$, and $\varepsilon_D\le 2^{-g}$ for large $n$. On the second row set, every $v\in V$ vanishes outside the quadratic coordinates $J$. Hence
+\[
+ X_\varepsilon(u,v)=\bigl(|u_{J^c}|-\varepsilon\bigr)
+                  +\sum_{j\in J}\bigl[u_j(1-v_j)+(1-u_j)v_j\bigr].
+\]
+These use the same $2M$ column-literal features as in Lemma~\ref{lem:slack}, plus one common constant. Set the slack load coefficients to zero on this second row set. One shared factorization now covers all of $U$ at width at most $2M+4g+1$.
+\end{proof}
+Even for the rows used in the affine-cover obstruction there is a shorter direct calculation. All $e_Q$ have weight $m_0=\lfloor q_0/2\rfloor\lceil q_0/2\rceil$. The deletion and addition rows $u$ have respective weights $m_0-1,m_0+1$. On these rows,
+\[
+ X_\varepsilon(u,v)=
+ \begin{cases}
+ 1-\varepsilon+2\sum_{j\in J}u_j(1-v_j),& |u|=m_0-1,\\
+ 1-\varepsilon+2\sum_{j\in J}(1-u_j)v_j,& |u|=m_0+1.
+ \end{cases}
+\]
+Thus one common feature and the two polarities per quadratic coordinate suffice, giving rank at most $2M+1$. At $n=64,d=6,s=36$, $D=83{,}278{,}001$ and $\binom{64}{37}=846{,}636{,}978{,}475{,}316{,}672$. The corresponding rank bound on the deletion/addition rows is only 4033. The stronger all-row theorem remains $O(n^2)$. This quantifies the difference between a cover using affine certificates and the nonnegative factorization itself.
+
+\section{A support relaxation, with a sharp fractional margin}
+Let $y_i$ be a flag for essential original $i$. Consider the bounded extended formulation $K$ on real $(x,y)$ defined by
+\begin{align*}
+ &0\le x_S\le1,\quad 0\le y_i\le1,\qquad \sum_i y_i\le q_0,\\
+ &y_i\le\sum_{S\ni i}x_S,\qquad |S|x_S\le\sum_{i\in S}y_i\quad(S\ne\varnothing).
+\end{align*}
+It uses exactly $3D+3n$ inequalities including boxes. At a Boolean $x$, every flag is forced to its true value: a selected monomial forces all its original flags to one, and an unused original has flag zero. Thus its projected Boolean set is exactly $\{a:q(a)\le q_0\}$, containing $E$.
+\begin{proposition}\label{prop:margin}
+For a Boolean row $u$ with $q(u)>q_0$, its affine Hamming functional $\Ham(u,x)=\sum_{u_S=1}(1-x_S)+\sum_{u_S=0}x_S$ is at least $(q(u)-q_0)/d$ everywhere on $K$. This is sharp on an actual one-edit negative row.
+\end{proposition}
+\begin{proof}
+Assign every essential original of $u$ to one of its nonzero incident monomials $S$. The assigned subset $T_S$ is contained in $S$. For a feasible pair $(x,y)$,
+\[
+\begin{aligned}
+ q(u)-q_0&\le q(u)-\sum_{i\in Q(u)}y_i\\
+ &=\sum_{S:u_S=1}\sum_{i\in T_S}(1-y_i)\\
+ &\le\sum_{S:u_S=1}|S|(1-x_S)\le d\Ham(u,x).
+\end{aligned}
+\]
+For sharpness take $u=x_1\cdots x_d+\sum_{i=d+1}^{s+2}x_i$ on distinct originals, assuming $n\ge s+2$. Its exact cost is $s+1$ by essentiality and the explicit tree. Deleting one singleton gives a positive source. In the relaxation set the degree-$d$ coefficient and its $d$ flags to $1-1/d$, retain the other selected singleton bits and flags at one, and set the rest to zero. The support budget is met and the distance is exactly $1/d$.
+\end{proof}
+However this formulation accepts mandatory negatives even with integral flags. On $q_0$ originals let $p=\sum_{i=1}^{q_0}x_i$ and toggle the cubic monomial $x_1x_2x_3$ ($d\ge3$). The parity costs exactly $s$. The edited word has unchanged essential support and is adjacent to it, but an agreeing tree would have all singleton coefficients one and zero quadratics, forcing an affine function, as proved above. Hence the edited word is in $U$ while belonging to $K$ with integral support flags. The remaining obstruction is not merely fractional ambiguity of the flags.
+
+\section{Shared features for arbitrary source-excess patterns}
+A pattern $\tau$ fixes specified coefficient bits on a set $\Lambda_\tau$. Write $m_\tau(v)=\sum_{S\in\Lambda_\tau}[v_S\ne\tau_S]$. Say $(\tau,t)$, $0\le t\le s$, is \emph{valid} if
+\[
+                       v\in E,\ m_\tau(v)=0\quad\Longrightarrow\quad q(v)\le s-t.
+\]
+This is a semantic hypothesis to be proved for the catalogue, not an efficient pattern-discovery oracle. A row with $q(u)=q_0-t$ matching such a pattern is negative, and is mandatory if it lies in $W$.
+
+\begin{theorem}[Common feature factorization]\label{thm:pattern}
+Let $\mathcal P$ be any finite collection of valid pairs $(\tau,t)$, with $d\ge3$. Let $U_{\mathcal P}$ consist of all rows $u\in U$ having $q(u)>q_0$ or matching a pattern at its specified level $q(u)=q_0-t$. For sufficiently large project lengths,
+\[
+                   \rk(X_{\varepsilon_D}[U_{\mathcal P},E])
+                    \le 2D+2n+2|\mathcal P|+2.
+\]
+If all levels are zero, the sharper bound is $2D+2n+|\mathcal P|+2$.
+\end{theorem}
+\begin{proof}
+Put $\varepsilon=\varepsilon_D$, $\alpha=1/(2d(s+2))$, $K_0=\max_{\tau}|\{S:\tau_S=1\}|$, and $t_{\max}=\max_{(\tau,t)\in\mathcal P}t$, using zero maxima for the empty collection. Define
+\[
+ \theta=\frac{1-K_0\varepsilon}{1+K_0\alpha t_{\max}},\qquad
+ \gamma_{\tau,t}=\alpha\theta t+\varepsilon.
+\]
+Since $K_0\le D$, $t_{\max}\le s$ and $\varepsilon=2^{-3D}$, for large lengths $0<\theta\le1$, $0<\gamma_{\tau,t}<1$, $\alpha\theta\ge\varepsilon$, and $\theta+K_0\gamma_{\tau,t}\le1$. The last identity is equality when $t=t_{\max}$. For example $1+K_0\alpha t_{\max}\le 1+D/(2d)$, so the exponentially small shift easily meets the first three inequalities.
+
+For every positive column $v$, take its true flags $y_i(v)$, and let $B(v)=q_0-\sum_i y_i(v)\ge0$. Use the common features $v_S$, $p_S$, $y_i$, $1-y_i$, $B$, $1$, where
+\[
+                    p_S(v)=1-v_S-\alpha\sum_{i\in S}(1-y_i(v)).
+\]
+They are all nonnegative: if $v_S=1$ then every incident flag is one; otherwise the deducted sum is at most $\alpha d<1$. This is a total of $2D+2n+2$ features. For a row $u$ put $Q=Q(u)$, $q=|Q|$ and $c_i=|\{S:u_S=1,\ i\in S\}|$. Direct expansion gives the identity
+\begin{align}
+ \Ham(u,v)={}&\sum_{u_S=1}p_S(v)+\sum_{u_S=0}v_S\notag\\
+ &+\alpha\sum_{i\in Q}(c_i-\theta)(1-y_i(v))
+   +\alpha\theta\sum_{i\notin Q}y_i(v)\notag\\
+ &+\alpha\theta(B(v)+q-q_0).\label{eq:identity}
+\end{align}
+Indeed $\sum_{i\in Q}(1-y_i)=B+q-q_0+\sum_{i\notin Q}y_i$. For $q>q_0$, subtract $\varepsilon$ from the constant in the last term; it remains nonnegative and every other multiplier is nonnegative.
+
+Now let $u$ match $(\tau,t)$ and $q=q_0-t$. Include two extra column features for this catalogue entry,
+\[
+ F_{\tau,t}=B+t(m_\tau-1),\qquad G_{\tau,t}=B+(t+1)(m_\tau-1).
+\]
+If $m_\tau=0$, validity implies $B\ge t+1$, so both are nonnegative. Otherwise they are at least $B$. Write $\gamma=\gamma_{\tau,t}$ and $c_i^\tau=|\{S\in\Lambda_\tau:\tau_S=1,\ i\in S\}|$. In the first two sums of \eqref{eq:identity}, multiply the selected coefficient features by $1-\gamma$ on positions in $\Lambda_\tau$. The net change is
+\[
+            -\gamma m_\tau+\gamma\alpha\sum_{i\in Q}c_i^\tau(1-y_i).
+\]
+Replace the multiplier $\alpha(c_i-\theta)$ by $\alpha(c_i-\theta-\gamma c_i^\tau)$ to cancel the second part. It is still nonnegative because $c_i\ge1$, $c_i^\tau\le K_0$ and $\theta+K_0\gamma\le1$. Finally replace $\alpha\theta(B-t)$ by
+\[
+ (\alpha\theta-\varepsilon)F_{\tau,t}+\varepsilon G_{\tau,t}
+       =\alpha\theta(B-t)+\gamma m_\tau-\varepsilon.
+\]
+This cancels the remaining change and subtracts the exact shift. The coefficients and features are now all nonnegative. Each row chooses a valid matched pattern and assigns zero weights to all others. This proves the claimed common width; when $t=0$, $F_{\tau,0}=B$ is already in the common list, so only one new feature per pattern is needed.
+\end{proof}
+The high-support-only case has the bound $2D+2n+2$ even for every $0<\varepsilon\le1/d$: set $\alpha=1/d$, $\theta=1$ in \eqref{eq:identity}, and subtract the shift from the nonnegative constant. No catalogue is needed in that case.
+
+\paragraph{A concrete valid catalogue.} For every set $T$ of $k$ original variables with $k\le d$, take every full $2^k$-bit coefficient pattern whose function is not read-once. If such a pattern is observed on $T$, it cannot match a positive column with $q=q_0$: pinning all other originals to zero in the saturated source would give a read-once function on the full $T$ cube. Hence each pattern is valid at level zero. Taking all $k$-subsets yields at most $\binom nk 2^{2^k}$ patterns. With $k=\lfloor2\log_2 d\rfloor-2$, this is $D^{1/4+o(1)}=o(D)$ for large lengths. Theorem~\ref{thm:pattern} bounds the cross rank by $2D+o(D)$ for all over-support rows and those saturated negative rows possessing a non-read-once zero restriction on at most $k$ originals. A smaller obstruction embeds in a $k$-set by extension, because restrictions of read-once functions are read-once. The result does not cover all mandatory negative rows: the saturated parity plus a degree-$d$ monomial agrees with parity on every zero restriction to fewer than $d$ originals.
+
+\section{Global coefficient cuts and weighted-budget features}
+The preceding catalogue may be large. An example of a single economical aggregate cut is particularly useful. Put $L_h=\sum_{j=3}^d\binom{q_0}j$ and write $R_j(x)$ for the sum of degree-$j$ real coefficient coordinates. Let $R_{\ge3}$ denote the sum over degrees from 3 to $d$. For all positive traces,
+\begin{equation}\label{eq:cut}
+             R_1(v)+R_{\ge3}(v)/L_h-R_2(v)\le q_0.
+\end{equation}
+Indeed $R_{\ge3}\le L_h$ by essential support and $R_1\le q_0$. If $R_1<q_0$ or $R_2\ge1$, the inequality follows numerically. In the remaining case saturation gives a read-once tree with all singleton coefficients one and no quadratic coefficients. It is affine by the argument following Lemma~\ref{lem:ess}; all high coefficients vanish. Every Boolean word with $R_1=q_0$, $R_2=0$, $R_{\ge3}\ge1$ violates \eqref{eq:cut}, and is therefore negative. As all coefficients in the cut have absolute value at most one, adding it to the bounded support relaxation guarantees distance at least $1/L_h$ from those words, including degree-$d$ parity defects. This is why even a negative row invisible to every smaller local restriction may be handled by a single global linear cut.
+
+There is also a coefficient-only valid cut after using true support flags. For each $S$ of degree at least three, a positive trace satisfies
+\[
+ x_S\le q_0-\sum_i y_i +\sum_{i\in S}(1-x_{\{i\}})
+                           +\sum_{\{i,j\}\subset S}x_{\{i,j\}}.
+\]
+If the support slack or the last two sums are positive the inequality is immediate. Otherwise the source is saturated and its restriction to $S$ has all singleton coefficients one and all quadratics zero. It is affine and cannot contain $x_S$. This cut may exclude a row that escapes the aggregate test; it is valid on $E$, not an assertion that all such cuts suffice to decide it. If an integral row with $q=q_0$ violates this cut by one, Proposition~\ref{prop:margin}'s assignment argument bounds $q-\sum_i y_i\le d\Ham(u,x)$ on $K$. The other changed coefficient terms cost at most $\Ham(u,x)$. Thus imposing this one cut gives a distance margin at least $1/(d+1)$ against that row.
+
+Finally define the weighted monomial-cost region $V_w=\{v:\omega(v)\le q_0\}$ where $\omega(a)=\sum_S |S|a_S$ over the real coefficient bits. Computing each selected nonconstant monomial independently and XORing the results uses at most $\omega(v)-1$ gates; the exceptional complemented-literal case costs at most one. Hence $V_w\subset E$. Every negative row has $\omega(u)\ge q_0+1$. For $0<\varepsilon\le1/d$ the exact nonnegative identity
+\begin{align*}
+ X_\varepsilon(u,v)={}&(\omega(u)-q_0)/d-\varepsilon+(q_0-\omega(v))/d\\
+ &+\sum_{u_S=1}(1-|S|/d)(1-v_S)+\sum_{u_S=0}(1+|S|/d)v_S
+\end{align*}
+gives rank at most $2D+2$ on $U\times V_w$. If the row has zero constant coefficient and is homogeneous of positive degree $j$, all its selected monomials have weight $j$. In that case the same identity with scaling $1/j$ gives
+\[
+ |u|-q_0/j-\varepsilon+(q_0-\omega(v))/j
+                 +\sum_{u_S=0}(1+|S|/j)v_S,
+\]
+and the width improves to $D+2$, uniformly over such row degrees. These are useful alternative factorizations on selected positive columns. They do not contain all of $E$: the balanced bipartite sources in Theorem~\ref{thm:halfspace} can have weighted monomial cost far above $q_0$.
+
+\section{Verification and limits}
+The proofs of Theorems~\ref{thm:halfspace} and \ref{thm:pattern} are combinatorial and algebraic, respectively. The accompanying small exact-integer and rational checks replay the midpoint identities, the fixed-weight Hamming decompositions, the support and pattern identities, and the complete-bipartite graph predicate. Their role is to check the explicit formulae; arbitrary simulated patterns are not asserted to be source-valid merely because a rational identity holds. In particular no extrapolation from small instances to circuit-size lower bounds is made.
+
+The central negative conclusion about the affine-cover method is strong even when all negative rows are used: the selected columns alone require super-$D$ many affine certificates, but their entire cross matrix against $U$ has rank $o(D)$. The remaining full-matrix question would require a lower bound on genuinely joint nonnegative features or some other unrestricted-circuit invariant. Combining catalogue counts or adding the costs of unrelated row/column tests does not supply such a theorem. Nothing here solves the exact unrestricted P versus NP problem.
+
+\paragraph{AI assistance and provenance.} OpenAI ChatGPT assisted in the original derivations, recovery and checking of these arguments, exact finite tests, literature comparison and preparation of this manuscript. This is a consolidation of existing project research, with self-contained proofs and no claim of external peer review or comprehensive novelty assessment.
+\begin{thebibliography}{9}
+\bibitem{Hrubes} P. Hrube\v{s}, On $\varepsilon$-sensitive monotone computations, \emph{Computational Complexity} 29, article 6 (2020). \url{https://doi.org/10.1007/s00037-020-00196-6}.
+\bibitem{Yannakakis} M. Yannakakis, Expressing combinatorial optimization problems by linear programs, \emph{J. Comput. Syst. Sci.} 43 (1991), 441--466. \url{https://doi.org/10.1016/0022-0000(91)90024-Y}.
+\bibitem{source} Project manuscript, \emph{Sparse Source-Trace Signatures and Exact Membership in Boolean Circuit Images} (2026). \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/source_membership.tex}.
+\bibitem{joint} Project manuscript, \emph{Recognition from Partial Coefficient Traces and Obstructions from Shared Boolean Circuits} (2026). \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/partial_coefficient_recognition_joint.tex}.
+\end{thebibliography}
+\end{document}

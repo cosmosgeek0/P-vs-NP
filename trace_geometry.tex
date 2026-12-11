@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Ball}{\operatorname{Ball}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Ham}{\operatorname{Ham}}
+\newcommand{\ess}{\operatorname{ess}}
+\newcommand{\adim}{\operatorname{affdim}}
+\title{Affine Flats and Exact Edit Geometry of Low-Budget Boolean Source Traces}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $E$ consist of the degree-at-most-$d$ ANF traces realized by Boolean circuits with at most $s=d^2$ arbitrary binary gates on $n$ original variables, where $d=\lceil\log_2n\rceil$. Let $W_t$ be the coefficient-Hamming $t$-neighborhood of $E$. We prove that the largest dimension of an affine subspace wholly in $E$ or $W_t$, for fixed $t$, is $\Theta(s\log s)$; the lower bound holds even for a coordinate subspace whose entire radius-$\lfloor d/2\rfloor$ neighborhood lies in $E$. We compute exact coordinate-face avoidance thresholds and give a logarithmic-depth coexistence theorem by compiling monomial incidence atoms. We also show that every source-cost excess between one and $td$ occurs at the least possible coefficient distance, while OR traces at the very same cost levels can have distance $2^{\Theta(d\log d)}$ from $E$. These elementary constructions separate several notions of geometric and source complexity. They impose no superlinear lower bound on an unrestricted decision circuit.
+\end{abstract}
+
+\section{Source model and elementary facts}
+All logarithms are binary. A $B_2$ gate is any Boolean operation of two bits. Gate outputs may be reused without charge for fanout, original positive input bits and constants are free, and a stand-alone NOT counts as one gate. For integers $1\le d\le n$ put
+\[
+ D_{n,d}=\sum_{j=0}^d\binom nj,\qquad I_{n,d}=\{x\in\{0,1\}^n:|x|\le d\}.
+\]
+A coefficient vector $a\in\F^{D_{n,d}}$ represents the prescribed values of $f_a(x)=\sum_{|S|\le d}a_S\prod_{i\in S}x_i$ on $I_{n,d}$. All ANFs are squarefree. Let $\rho(a)$ be the minimum gate count of a source agreeing on this domain, with no constraint on the rest of the Boolean cube. Define
+\[
+ E=\{a:\rho(a)\le s\},\quad s=d^2,\qquad
+ W_t=E+\Ball_{D_{n,d}}(t),\quad W=W_2.
+\]
+Here addition is over $\F$, the balls are coefficient balls about zero, and a mandatory negative input is a member of $W_t\setminus E$. Unless explicitly stated otherwise, the original parameters are $d=\lceil\log_2 n\rceil$, and asymptotics are for $n\to\infty$. Write $D=D_{n,d}$. The source-trace model and its distinct input-recognition problem were set out in the earlier manuscript \cite{source}; the results below concern geometry and source costs, not a new hash construction or a magnification theorem.
+
+\begin{lemma}[Essential inputs]\label{lem:ess}
+The variables essential on $I_{n,d}$ are precisely the union of the supports of the nonzero coefficients. A trace with $q$ essential originals requires at least $q-1$ binary gates. For $q\ge2$, attaining this bound forces a read-once tree on the $q$ originals.
+\end{lemma}
+\begin{proof}
+The Boolean difference in coordinate $i$ has coefficients $a_{T\cup\{i\}}$ and degree at most $d-1$. If any is nonzero, Boolean M\"obius inversion implies some nonzero value on an assignment of weight at most $d-1$ to the other coordinates. Both endpoints of the resulting sensitive edge belong to the prescribed domain. Conversely, absence of every such coefficient makes the variable inessential. In the trimmed output ancestry with $g$ gates and at least $q$ distinct raw input vertices, connectedness requires at least $g+q-1$ edge occurrences, but fan-in two permits at most $2g$. Extra constant vertices or redundant inputs can only increase the required count. Equality forces a connected tree with exactly the essential leaves and no reuse. Its orientation toward the output gives the assertion.
+\end{proof}
+Computing a degree-$j$ monomial by $j-1$ AND gates and XORing it into an existing source costs at most $j\le d$ gates. A constant toggle costs at most one. In particular every word of coefficient weight at most $d$ belongs to $E$. The output phase is irrelevant to membership in $E$ when $s\ge1$: complement the last gate, or use one gate for a zero-gate source. If $a_\varnothing$ is separated from the other coefficient bits, both $E$ and $W_t$ are Cartesian products with $\F$ in that coordinate. The minimum circuit size of the corresponding partial decision problem is unchanged upon deleting this coordinate, by ignoring it in one direction and restricting it to zero in the other. This observation avoids charging a free output-phase bit to the outer decision problem.
+
+\section{Large affine flats with robust all-positive neighborhoods}
+For a subset $X$ of a binary vector space, let $\adim(X)$ be the largest dimension of an affine subspace contained wholly in $X$. The directions of such a subspace need not be coordinate vectors.
+\begin{theorem}[Sharp order of affine dimension]\label{thm:flat}
+For any fixed nonnegative integer $t$,
+\[
+        \adim(E)=\Theta(s\log s),\qquad
+        \adim(W_t)=\Theta(s\log s).
+\]
+Moreover for all sufficiently large $n$ there is a linear coordinate subspace $A$ of dimension at least $s\log s/2048$ such that
+\[
+                         A+\Ball_D(\lfloor d/2\rfloor)\subseteq E.
+\]
+\end{theorem}
+\begin{proof}[Upper bound]
+Every word of $W_t$ has at most $Q=s+1+td$ essential original variables, since $t$ coefficient edits can introduce at most $td$ new variables. Let $B=a_0+V$ be an affine subspace in $W_t$. Choose a uniformly random element of $B$. For every original variable occurring somewhere in $B$, the vector of its derivative coefficients is an affine map of the free binary parameters, not identically zero. The vanishing set of that map is empty or a proper affine subspace. Hence the variable is essential in at least half the points. If $K$ is the union of essential sets of all points of $B$, averaging gives $|K|\le2Q=O(s)$.
+
+Every coefficient of $B$ outside the degree-$d$ index set on $K$ is zero. Given any $a\in B$, choose a source trace $e\in E$ within distance $t$ and pin to zero every original variable outside $K$. This produces a trace in $E$ on $K$, with no increase in coefficient distance to $a$. The restricted coefficient dimension is at most $(|K|+1)^d$. The number of circuits of at most $s$ gates on $|K|$ variables is at most $2^{O(s\log s)}$: list a constant-size gate truth table, two predecessors among $|K|+s+2$ possible wires, and the output address. Counting the radius-$t$ neighborhoods adds only $O(t d\log s)$ bits to the logarithm of this bound. Thus $2^{\dim B}=|B|\le 2^{O(s\log s)}$. This covers arbitrary affine subspaces, including those having both labels in $W_t$.
+\end{proof}
+\begin{proof}[Construction and lower bound]
+We use the classical order $O(2^q/q)$ of worst-case Boolean circuit synthesis (Shannon--Lupanov theory; see \cite{Jukna}). For completeness a paid elementary construction suffices, with no sharp leading constant needed.
+
+For large $q$ divide the variables into $a=q-b$ head variables and $b=\lfloor\log q\rfloor-1$ tail variables. Build their two sets of minterms by branching along the respective prefix trees, costing at most $2(2^a-1)+2(2^b-1)+q$ gates including signs. Starting with zero, enumerate the $2^{2^b}$ subsets of the $2^b$ tail minterms in Gray-code order. Each new subset indicator function is the previous parity XOR one minterm, so every tail function is available at cost at most $2^{2^b}-1$ additional gates. An arbitrary target function uses one tail function for each head assignment. AND each of these selected wires with its head minterm, and XOR the $2^a$ products. These are actual fixed circuit connections for the particular target, not a free run-time lookup. The total is bounded by
+\[
+ 4\cdot2^a+2^{2^b}+2^{b+1}+q\le20\,2^q/q
+\]
+for sufficiently large $q$, using $q/4<2^b\le q/2$.
+
+Take $q=\lfloor\log(s\log s)\rfloor-10$, so $q<d$ eventually. On one fixed $q$-subset of original inputs, every Boolean function belongs to the source budget, even with at most $s/16$ gates for large $s$. Indeed $20\cdot2^q/q\le(20/1024)s\log s/q\le s/16$ eventually. The full ANF coefficient space on these inputs is a linear coordinate subspace of dimension $2^q\ge s\log s/2048$. Each of at most $\lfloor d/2\rfloor$ arbitrary coefficient toggles in the ambient $D$ positions costs at most $d$ gates by the monomial patching construction. The resulting size is bounded by $s/16+d\lfloor d/2\rfloor<s$. This proves the neighborhood inclusion, hence both lower bounds in the theorem.
+\end{proof}
+In particular every correct total extension of the partial membership labels is constant one on a flat of dimension much larger than $\log D=\Theta(d^2)$. It cannot be assumed to be an affine disperser for dimensions $O(\log D)$. Large affine dimension here is attained by a very simple family of sources, not a decision-circuit hardness witness.
+
+\begin{proposition}[Matching-incidence calibration]\label{prop:match}
+The affine dimension of the set of edge-indicator vectors of all perfect matchings of the complete graph on an even number $q\ge2$ of vertices equals $\lfloor q/4\rfloor$.
+\end{proposition}
+\begin{proof}
+For a uniform point in an affine subspace of matching vectors, every edge indicator has expectation $0,1/2$, or $1$. The integer degree at each vertex is exactly one. If an incident edge has expectation one it is fixed and all others vanish. Otherwise exactly two incident indicators are nonconstant. After removing fixed edges and their endpoints, the graph of variable edges is 2-regular. Each component is an even cycle, because every point restricts to a perfect matching of that component. Each such cycle has just two perfect matchings, and length at least four. The points in the affine subspace are determined by one choice per cycle, so its dimension is at most $\lfloor q/4\rfloor$. Conversely take disjoint four-cycles, independently select their two alternations, and pin the one remaining edge if $q=2\pmod4$.
+\end{proof}
+This graph result is independent of the choice of $n,d$. The size of a matching catalogue alone does not measure its affine dimension. The result is not a claim about the maximum dimension of any larger class of quadratic sources.
+
+\section{Exact coordinate-face thresholds and robust coexistence}
+A coordinate face fixes a specified subset of the original coefficient coordinates to prescribed bits. Its codimension is the number of fixed coordinates; this is not an arbitrary linear recoding.
+\begin{theorem}[Coordinate avoidance]\label{thm:avoid}
+Assume $d\ge3$ and $n\ge d(d+3)+2$. The least codimensions of coordinate faces disjoint from $E$ and $W$ are respectively $d+1$ and $d+3$.
+\end{theorem}
+\begin{proof}
+The ball of radius $d$ belongs to $E$; the ball of radius $d+2$ belongs to $W$. For a face of codimension at most the corresponding radius, set all unspecified bits to zero. This gives the lower bounds. For the upper bounds choose $d+3$ disjoint original-variable sets of size $d$. Force the coefficients of $d+1$ of those monomials to one. By Lemma~\ref{lem:ess}, every resulting word has at least $d(d+1)>s+1$ essential originals, so none is in $E$. Force all $d+3$ coefficients to one instead. After any two edits at least $d+1$ of these coefficients survive. The same essentiality bound excludes membership in $W$.
+\end{proof}
+
+\begin{theorem}[Coexistence on logarithmically many prescribed coordinates]\label{thm:coexist}
+Let $d\ge3$ and let the integer $r\ge1$ satisfy
+\[
+ R_r=(r-1)(2^r-1)<d,\qquad rd+R_r\le s,\qquad n\ge s+(r+2)d+r+3.
+\]
+Every coordinate face fixing at most $r$ coefficients contains two adjacent words $e\in E$ and $b\in W\setminus E$.
+\end{theorem}
+\begin{proof}
+Write $S_1,\ldots,S_k$ for the distinct nonempty supports prescribed one, where $k\le r$. Let $U=\bigcup_j S_j$, $q=|U|$. Group variables in $U$ by their nonempty incidence signatures $J\subseteq[k]$, so variables in the same atom occur in precisely the same selected monomials. Let $m\le2^k-1$ be the number of nonempty atoms. Compute one product for each atom, at cost $q-m$. Each selected monomial is a product of some of these $m$ wires; compute all $k$ such products and XOR them. The cost is at most
+\[
+ g_0=(q-m)+k(m-1)+(k-1)=q+(k-1)m-1.
+\]
+In this expression $g_0$ is an upper bound; use the actual number of gates of the constructed circuit in the following padding step. This circuit computes exactly the specified-one nonconstant monomials, so it matches all prescribed nonconstant zeros too. Its essential count is $q$ by Lemma~\ref{lem:ess}; its actual excess above $q-1$ is at most $R_r$. Since $q\le rd$, its cost is at most $s-1$.
+
+XOR fresh singleton variables into the circuit until it has exactly $s$ gates. Avoid original variables in $U$ and every singleton coordinate fixed to zero. The new word $e$ has at least $s+1-R_r$ essential originals. Use the last gate's output phase to meet any constant coefficient constraint. If $k=0$, directly use parity on $s+1$ fresh originals with the chosen phase. This also fits the budget and every prescribed bit. The bound on $n$ ensures sufficient original variables.
+
+Choose a fresh $d$-set of originals outside the support of $e$ and outside the union of the supports of all fixed-zero degree-$d$ monomials. At most $s+1+rd$ originals are excluded; the stated $n$ leaves room. Toggle its degree-$d$ coefficient, which is unprescribed and initially zero. The new word $b$ is adjacent to $e$, and still in the face. It has at least $s+1-R_r+d\ge s+2$ essential originals. Thus its source cost exceeds $s$, even allowing unrestricted reuse. This proves the claim.
+\end{proof}
+The choice $r=\lfloor(\log d)/2\rfloor$ meets these inequalities eventually, so every such face retains both labels. This does not imply that every restriction of growing codimension retains both labels: Theorem~\ref{thm:avoid} gives the exact small faces on which no care survives.
+
+It is also possible to guarantee coexistence while destroying every saturated read-once witness on a face. The following calculation explains why a proof assuming that all surviving positive faces contain a source on $s+1$ essential originals would be false.
+\begin{proposition}[Four constraints remove the saturated stratum]\label{prop:four}
+For three distinct originals $x,y,z$, prescribe $a_{xy}=a_{xz}=a_{yz}=1$ and $a_{xyz}=0$. For $d\ge3$ and $n\ge s+d+5$, the largest essential-original count among positive words on this face is exactly $s$. The face contains an adjacent positive and mandatory negative pair.
+\end{proposition}
+\begin{proof}
+A read-once three-variable function can be written, after permuting its leaves, as $\alpha+\beta g(x,y)+\gamma z+\delta g(x,y)z$. Its four coefficients in question are $\beta g_{xy},\delta g_x,\delta g_y,\delta g_{xy}$. The three required ones force $\delta=g_{xy}=1$, so the fourth cannot be zero. If a trace on the face had $s+1$ essentials and cost at most $s$, Lemma~\ref{lem:ess} would force a read-once tree. Fixing all other originals to zero would produce the forbidden read-once function on the full three-variable cube, which lies in $I_{n,d}$.
+
+On the other hand $(x+y)(y+z)=xy+xz+yz+y$ in the Boolean algebra, using three binary gates. Add $s-3$ fresh singleton XOR terms, obtaining an $s$-gate source $e$ on $s$ essentials satisfying all four constraints. Adding a degree-$d$ monomial on fresh originals produces $s+d>s+1$ essentials at one unconstrained coefficient edit. It is mandatory negative by the input-count bound.
+\end{proof}
+
+\section{Source cost and coefficient distance are different quantities}
+\begin{theorem}[Exact attained cost spectrum]\label{thm:spectrum}
+For all coefficient words $a,b$, $|\rho(a)-\rho(b)|\le d\,\Ham(a,b)$. If $t\ge1$ and $n\ge s+1+td$, then $\max_{a\in W_t}\rho(a)=s+td$. For every integer $1\le h\le td$ there is a word of exact cost $s+h$ and distance $\lceil h/d\rceil$ from $E$, and at least $\binom n{s+1+h}$ such words can be obtained by varying their essential support.
+\end{theorem}
+\begin{proof}
+A single coefficient toggle costs at most $d$ extra gates in either direction by the monomial patching construction. Iterating proves the Lipschitz inequality, and hence the upper bound on costs in $W_t$.
+
+For attainment, put $u=\lceil h/d\rceil$ and take $u$ positive integers $j_1,\ldots,j_u\le d$ summing to $h$. On disjoint original variables take a parity $P$ of $s+1$ inputs, together with disjoint groups $G_i$ of sizes $j_i$. Define $f=P+\sum_i x_{G_i}$, where $x_S=\prod_{i\in S}x_i$. The parity costs $s$, and adding the $u$ monomials uses $h-u$ AND gates and $u$ XOR gates. All $s+1+h$ variables are essential, proving exact cost by Lemma~\ref{lem:ess}. The word is at distance at most $u$ from the parity trace. Distance less than $u$ contradicts the Lipschitz bound since $h>d(u-1)$. Canonically partitioning each $(s+1+h)$-subset gives the claimed number of distinct words; their essential sets identify them. Set $h=td$ for the maximum.
+\end{proof}
+Here and below $\Ham$ denotes coefficient Hamming distance. For a word consisting of $k$ disjoint degree-$d$ monomials alone, the same counting method gives the separate exact identity $\dist(a,E)=\max(0,k-d)$, whenever $kd\le n$: dropping $k-d$ terms suffices, whereas retaining $d+1$ terms forces too many original variables.
+
+\begin{theorem}[OR distance]\label{thm:or}
+For $s+1\le q\le n$, let $a_q$ be the degree-$d$ trace of OR on a fixed set of $q$ originals. Then
+\[
+ \rho(a_q)=q-1,\qquad \dist(a_q,E)=D_{q,d}-D_{s+1,d},
+\]
+where $D_{q,d}=\sum_{j=0}^{\min(q,d)}\binom qj$.
+\end{theorem}
+\begin{proof}
+The OR tree costs $q-1$ and all its inputs are essential at the origin. Its ANF through degree $d$ has one at every nonempty subset of its input set of size at most $d$. Any $e\in E$ uses at most $s+1$ of these original variables, even if it also uses variables outside the chosen set. Hence its intersection with this OR support has at most $D_{s+1,d}-1$ coefficient ones. At least $D_{q,d}-D_{s+1,d}$ flips are required. The OR trace on any chosen $(s+1)$-subset attains equality.
+\end{proof}
+Thus at every cost level $s+h$, $1\le h\le2d$, Theorem~\ref{thm:spectrum} gives a mandatory negative input, but Theorem~\ref{thm:or} gives a word of the same cost whose distance is at least $\sum_{j=0}^{d-1}\binom{s+1}j=2^{\Theta(d\log d)}$. Membership in the geometric care $W$ cannot be inferred from cost excess alone.
+
+\begin{proposition}[Localization of edits]\label{prop:edits}
+If $e\in E$ has exactly $s+1$ essential originals $Q$, every nonzero corruption supported entirely on positions $S\not\subseteq Q$ leaves $E$. For up to two edits it is a mandatory negative word. The corresponding assertion for an arbitrary corruption having merely one such position is false.
+\end{proposition}
+\begin{proof}
+All old supported monomials remain, preserving the $s+1$ essential originals. Every changed outside position was zero, so a new essential original appears. For the counterexample take $e=x_X+\sum_i z_i$ with $|X|=d$, and $s+1-d$ fresh singleton variables. Replace $x_X$ by a monomial on a disjoint fresh $d$-set, avoiding the singletons. This costs two coefficient edits and changes the essential support, but both words have cost exactly $s$ by their read-once constructions and Lemma~\ref{lem:ess}.
+\end{proof}
+The exceptional fraction of uniformly selected one-edit neighbors of a fixed saturated $e$ not already excluded by the first assertion is at most $D_{s+1,d}/D$. For two distinct edits it is at most
+\[
+  \frac{\binom{D_{s+1,d}}2+D_{s+1,d}(D-D_{s+1,d})}{\binom D2}.
+\]
+Both are $2^{-d^2+O(d\log d)}$ in order as upper bounds, since the numerator of the first ratio has logarithm $O(d\log d)$ and $\log D=d^2-O(d\log d)$. It would be incorrect to replace the second bound by the square of the first on the ground that all mixed corruptions are negative. The explicit replacement above is a positive mixed corruption.
+
+\section{Scope and verification}
+All theorems give elementary source constructions or bounds against arbitrary shared binary sources; none requires a search over minimum circuits. As one numerical example take $n=64,d=6,s=36$. For $q=38$ the OR trace has cost $37$ and distance $\sum_{j=0}^5\binom{37}j$ from the source set; a parity on 38 originals also costs $37$ but has distance one. The coordinate avoidance thresholds are 7 and 9, respectively. The source-cost spectrum in $W$ ends exactly at $48$, not at an arbitrary larger gap. The companion checks verify these arithmetic identities, the incidence-atom expansion, and the matching examples at small arities. They do not substitute for the all-size proofs.
+
+The affine-flat argument is a support/counting application of classical Boolean synthesis, not a new synthesis theorem. The geometric constructions concern literal coefficient coordinates, rather than truth-table bits or arbitrary affine recodings. The previous project papers \cite{source,joint} describe the different problems of shared linear encoders, exact source-image recognition and truncated polynomial factorization. Their lower-bound obligations remain separate. The present results do not prove a positive surplus above $2D$ for all correct circuits on $W$, or resolve P versus NP. No claim of historical priority is made.
+
+\paragraph{AI assistance.} OpenAI ChatGPT assisted in the original project derivations, reconstruction of the supplied arguments, proof checking, finite calculations and preparation of this manuscript. The all-size proofs are supplied here. Finite replays are not external peer review, and this work has not been externally submitted in this extraction.
+\begin{thebibliography}{9}
+\bibitem{Jukna} S. Jukna, \emph{Boolean Function Complexity: Advances and Frontiers}, Springer, 2012, Chapter 1, in particular the Shannon function and Lupanov synthesis. \url{https://doi.org/10.1007/978-3-642-24508-4}.
+\bibitem{source} Project manuscript, \emph{Sparse Source-Trace Signatures and Exact Membership in Boolean Circuit Images} (2026). \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/source_membership.tex}.
+\bibitem{joint} Project manuscript, \emph{Recognition from Partial Coefficient Traces and Obstructions from Shared Boolean Circuits} (2026). \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/partial_coefficient_recognition_joint.tex}.
+\end{thebibliography}
+\end{document}

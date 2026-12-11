@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\tr}{\operatorname{tr}_4}
+\title{A Constant Approximation Gap and Sampled Certificates\large\\for Quartic Boolean Circuit Minimization}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a degree-at-most-four Boolean polynomial $f$, any arbitrary binary circuit of at most $n^2$ gates approximating $f$ within uniform error $2^{-16}$ can be corrected nonuniformly to an exact circuit of at most $10n^3$ gates. We give explicit gate accounting using the standard fifth-derivative identity. Consequently the quartic coefficient-input gap problem with budgets $n^2$ and $10n^3$ has a perfectly complete constant-query randomized witness check and an unconditional nondeterministic separator with polynomial advice: the full low-weight information set together with only $O(n^2\log n)$ additional addresses suffices simultaneously for all small circuit witnesses. We identify the stronger uniform construction of such detecting extras with dense-circuit hitting sets, distinguishing this stronger condition from the weaker one needed for soundness. Finally, evaluation rank gives explicit unsoundness criteria for low-degree seed generators and unions of small affine spaces. The results leave deterministic polynomial-time minimization and unrestricted lower bounds open.
+\end{abstract}
+
+\section{Problem and conventions}
+Let $f:\F^n\to\F$ have squarefree ANF of degree at most four. Write
+\[
+ D_n=\sum_{j=0}^{\min(4,n)}\binom nj,
+ \qquad C(f)=\text{minimum size of an unrestricted }B_2\text{ circuit for }f.
+\]
+Each gate may be any Boolean binary truth table. Positive raw input wires, constants and fanout are free, and stand-alone negations are charged. In this note the minimum circuit realizes the \emph{full} function, not merely a partial low-weight trace. A circuit approximating it may have arbitrary degree internally or at its output. Let $\dist(C,f)$ denote uniform disagreement on all $2^n$ inputs. The coefficient-input promise labels $f$ positive if $C(f)\le n^2$ and negative if $C(f)>10n^3$; any intermediate label is allowed in a separator. The earlier project manuscript \cite{source} gives a conditional circuit upper bound for this promise from $\mathrm{NP}\subseteq\mathrm{P/poly}$. We recover a distinct unconditional nondeterministic verification statement and the quantitative approximation gap supporting it.
+
+An elementary synthesis bound, used below, is $C(f)\le2D_n-n-2$ for $n\ge1$: build all squarefree monomials of degree two through four, each from one already built submonomial and one input, then XOR the selected terms, absorbing the constant into a last gate. Constants, literals and complemented literals satisfy this bound as well. The number of distinct circuit descriptions with at most $n^2$ gates is bounded by $2^{B(n)}$, where
+\[
+ B(n)=n^2(4+2\lceil\log_2(n+n^2+2)\rceil)
+               +\lceil\log_2(n+n^2+2)\rceil.
+\]
+Use exactly $n^2$ slots, with four bits per truth table, two parent addresses and one final output address. Unused slots pad smaller circuits; invalid syntax is excluded. This bound counts descriptions, not necessarily distinct functions.
+
+\section{A paid local-correction theorem}
+\begin{theorem}[Constant approximation gap]\label{thm:gap}
+Put $\epsilon=2^{-16}$. For every $n\ge1$ and every quartic $f$, if a circuit $C$ of at most $n^2$ gates satisfies $\dist(C,f)\le\epsilon$, then $C(f)\le10n^3$.
+\end{theorem}
+\begin{proof}
+For every $x$ and every five vectors $y_1,\ldots,y_5$ in $\F^n$,
+\begin{equation}\label{eq:rm}
+      \sum_{T\subseteq[5]}f\left(x+\sum_{i\in T}y_i\right)=0.
+\end{equation}
+Substitute $x+\sum_i u_i y_i$ in the ANF of $f$. As a Boolean polynomial in the five variables $u_i$, it has degree at most four. The sum over the five-dimensional cube extracts its coefficient on $u_1\cdots u_5$, which vanishes. The vectors need not be independent. This is the standard binary Reed--Muller affine-cube identity (see \cite{RM}). In particular the sum of the 31 nonempty-corner values equals $f(x)$.
+
+Choose the five directions independently and uniformly and use $C$ at these 31 corners. At any fixed $x$, each nonempty corner is uniformly distributed in $\F^n$. A union bound shows that the resulting trial has error probability at most $p=31\epsilon<2^{-11}$, without any independence assumption among its corners. Take $t=2\lfloor n/9\rfloor+1$ independent whole trials and output their majority. A union bound over sets of at least $(t+1)/2$ failed trials gives
+\[
+ \Pr[\text{wrong at }x]\le 2^t p^{(t+1)/2}<2^{-(9t+11)/2}.
+\]
+Writing $n=9q+r$, $0\le r\le8$, gives $(9t+11)/2=9q+10\ge n+2$. Union-bounding over every input proves the existence of one fixed set of directions for which the corrected circuit equals $f$ everywhere.
+
+Pay $n$ negations once for all complemented input wires. A hardwired translation is now a choice of an existing raw or complemented wire, not $n$ new gates at every query. Make $31t$ copies of $C$, XOR the 31 outputs within each trial at cost $30t$, and compute the majority of the $t$ trial results. A threshold dynamic program
+\[
+ G_{i,j}=G_{i-1,j}\lor(b_i\land G_{i-1,j-1})
+\]
+with $G_{i,0}=1$, $G_{0,j}=0$ for $j>0$, truncated at $j=(t+1)/2$, uses at most $t(t+1)$ binary gates. The complete size is bounded by
+\begin{align*}
+ 31tn^2+n+30t+t(t+1)
+ &\le \tfrac{62}{9}n^3+(31+\tfrac4{81})n^2+\tfrac{25}3n+32\\
+ &<10n^3\qquad(n\ge11).
+\end{align*}
+For the last comparison divide by $n^3$; the nonconstant terms decrease, and it holds at $n=11$. For $1\le n\le10$ the elementary monomial synthesis bound is already less than $10n^3$. This establishes the theorem at every length, with no uniformity claim for the selected directions.
+\end{proof}
+The contrapositive applies to every candidate size-$n^2$ source on a negative input, not just to low-degree candidates. It is a fixed positive error gap between all negative quartics and all such small circuits. It does not assert that the source has small exact truncation when its distance from that truncation is large.
+
+\section{Sampled witnesses and one fixed nonuniform separator}
+Theorem~\ref{thm:gap} gives a constant-query witness test: Merlin sends a valid small circuit; independently sample $\lceil\ln(3)/\epsilon\rceil$ uniform addresses and compare its output to the specified quartic. Positive inputs have a perfectly correct witness, and any witness for a negative input passes with probability at most $1/3$. In the reverse message order, announce $T=\lceil(B(n)+2)\ln(2)/\epsilon\rceil$ random addresses before the witness. Union-bounding over at most $2^{B(n)}$ circuit descriptions shows that the probability any witness for a fixed negative input passes is at most $1/4$. These are promise protocols; no assertion about arbitrary intermediate-gap probabilities is required.
+
+We can fix the sample list simultaneously for all quartic inputs using a smaller information-set union bound. Let $I_n=\{x:|x|\le4\}$, so $|I_n|=D_n$. Values on $I_n$ determine all coefficients of a quartic by Boolean M\"obius inversion. For an arbitrary circuit $C$, let $f_C=\tr(C)$ be the quartic obtained by taking only its degree-at-most-four ANF coefficients, or equivalently the unique quartic agreeing with it on $I_n$.
+\begin{theorem}[Shared information set and extras]\label{thm:samples}
+There exists one set $X_n=I_n\cup Z_n$ of at most $D_n+O(n^2\log n)$ addresses such that every circuit $C$ of size at most $n^2$ and every quartic $f$ with $\dist(C,f)\ge\epsilon$ disagree on some address in $X_n$. The corresponding gap problem has a total separator decidable by a fixed NP verifier with polynomial advice.
+\end{theorem}
+\begin{proof}
+Take $T=\lceil(B(n)+2)\ln(2)/\epsilon\rceil$ independent uniform addresses. For any particular valid circuit with $\dist(C,f_C)\ge\epsilon$, the probability that none of these extras detects a disagreement with $f_C$ is at most $e^{-\epsilon T}$. Union-bound over all descriptions; the failure probability is at most $1/4$. Fix a list for which no such circuit passes. If an arbitrary pair $(C,f)$ agrees on $I_n$, then $f=f_C$ by uniqueness on the information set. Otherwise the information set already detects disagreement. This proves the stronger simultaneous guarantee stated in the theorem, without union-bounding over all quartics separately.
+
+Define a total Boolean predicate on coefficient words by accepting if there exists a valid size-$n^2$ circuit agreeing with the specified quartic at every address in $X_n$. Every actual positive has a witness. An accepted input must be $f_C$ for its witness, and passing the extras forces distance less than $\epsilon$; Theorem~\ref{thm:gap} rules out an actual negative. The predicate is computed by a single NP language with inputs $(1^n,a,Z)$: guess the circuit description, verify its syntax and all specified evaluations. The information set is uniformly enumerable, and the only advice needed is the list $Z_n$ of $O(n^2\log n)$ addresses, occupying $O(n^3\log n)$ bits. All evaluations and witness checks are polynomial in this input length. Thus this is an unconditional nondeterministic separator with polynomial advice, not an unconditional deterministic small circuit for exact minimization. Under $\mathrm{NP}\subseteq\mathrm{P/poly}$, hardwiring the advice of this one fixed NP language yields polynomial-size deterministic separators.
+\end{proof}
+
+\section{What uniformizing the extras would require}
+Define a \emph{strong extras family} to be a uniformly polynomial-time generated polynomial-length list $Z_n$ hitting the disagreement between $C$ and $f_C=\tr(C)$ for every circuit of at most $n^2$ gates with distance at least $\epsilon$. The existence theorem above does not construct such a family uniformly.
+\begin{theorem}[Equivalence to dense-circuit hitting sets]\label{thm:hsg}
+A strong extras family exists if and only if there is a uniformly polynomial-time generated polynomial-length hitting set for every $m$-input circuit of size at most $m^2$ having acceptance density at least $32\epsilon=2^{-11}$, up to the explicit polynomial changes of arity below.
+\end{theorem}
+\begin{proof}
+Suppose the extras exist. Given the dense circuit family on $m$ inputs $z$, take $n=m+5$ and the circuit
+\[
+                        C(z,t)=H(z)\prod_{i=1}^5t_i.
+\]
+It adds just five AND gates, fitting $n^2$. Every nonzero ANF monomial has degree at least five, so $f_C=0$, and the acceptance density is at least $\epsilon$. Some extra address has $C=1$; necessarily all five tag bits are one. The projection onto the first $m$ bits of all such addresses from the generated list therefore hits every dense $H$. This is a uniform polynomial transformation of the list.
+
+Conversely assume the stated dense-circuit hitting sets. For a circuit $C$ on $n$ inputs let $A_C=C+f_C$ denote its disagreement function. Its circuit size is at most $n^2+(2D_n-n-2)+1\le4(n+1)^4$. Take 64 disjoint copies of $A_C$ and OR their results, padding with unused inputs to arity $m=32(n+1)^2\ge64n$. The size is at most $256(n+1)^4+63<m^2$. When the disagreement density is at least $\epsilon$, the OR has density at least
+\[
+       1-(1-\epsilon)^{64}\ge64\epsilon-\binom{64}{2}\epsilon^2
+                    >32\epsilon.
+\]
+The dense hitting set contains an address accepted by the OR. Put all 64 block projections of each of its addresses into $Z_n$. Some block hits the disagreement, simultaneously for every qualifying $C$. The arity and list construction are polynomial in $n$.
+\end{proof}
+This equivalence uses a stronger detecting condition than is needed for the gap separator. The weaker sufficient condition is to hit $C$ versus $f_C$ only when $C(f_C)>10n^3$. The tag gadget in the first reduction has $f_C=0$, and so cannot force an arbitrary dense-circuit hitting set from this weaker condition. With no extra addresses at all, the weaker condition asks whether every quartic truncation of a size-$n^2$ circuit has cost at most $10n^3$, an unproved normalization statement. It must not be asserted from the stronger equivalence.
+
+Another direct constraint on the strong hitting lists is worth recording. The membership function of a polynomial-size strong sample set $X_n$ must eventually have circuit size greater than $n^2-1$. Otherwise its complement has a circuit of at most $n^2$ gates, disagrees with the zero quartic on density $1-|X_n|/2^n\ge\epsilon$ eventually, and agrees with zero at every sample. This contradicts the strong guarantee. It gives a quadratic size consequence for a strong sample set, not a superpolynomial one.
+
+\section{Necessary evaluation rank for any sound sampling scheme}
+The following obstruction applies even to the weaker soundness condition. For an arbitrary sample set $X\subseteq\F^n$ let $r_X$ denote the binary rank of evaluation on $X$, acting linearly on the $D_n$ quartic coefficients.
+\begin{proposition}[Evaluation-rank condition]\label{prop:rank}
+Suppose the rule ``some size-$n^2$ circuit agrees on $X$'' rejects every actual negative quartic. Then
+\[
+ r_X\ge D_n-\log_2 M_{10n^3},
+ \qquad M_S=(n+S+2)[16(n+S+2)^2]^S.
+\]
+In particular $r_X\ge D_n-O(n^3\log n)$ is necessary.
+\end{proposition}
+\begin{proof}
+The kernel of evaluation consists of $2^{D_n-r_X}$ quartics, each agreeing with the zero-gate zero source on $X$. The number of functions having full-cube circuit size at most $S=10n^3$ is at most $M_S$, by counting padded topologically addressed binary-gate descriptions. If the kernel is larger it contains a quartic of cost exceeding $S$, an actual negative erroneously accepted by the sampling scheme. This proves the necessary inequality.
+\end{proof}
+For a sampler $G:\F^k\to\F^n$ whose coordinate functions have Boolean degree at most $h$, composition of a quartic with $G$ has degree at most $4h$. Therefore evaluation on its image has rank at most $\sum_{j\le\min(4h,k)}\binom kj$. For fixed $h$ and $k=O(\log n)$ this is $o(D_n)$, violating Proposition~\ref{prop:rank} at large lengths. A union of at most $n^2$ affine subspaces each of dimension $O(\log n)$ also fails, by summing the ranks of their degree-four evaluation maps, giving $O(n^2\log^4 n)=o(D_n)$. These are true negative instances by counting, not a lower bound on all possible generators. The full low-weight information set has rank exactly $D_n$, avoiding this particular obstruction. The remaining issue for that set alone is the unrestricted truncation question.
+
+\section{Scope and reproducibility}
+The correcting identity is classical, and the proof uses standard independent trials, amplification and a nonuniform union bound. The extracted results are the specific approximation thresholds, gate accounting and their consequences for this coefficient promise. The companion finite program checks the numerical inequalities, description-size bounds and fifth-derivative identities. It does not find the required hitting set uniformly or certify arbitrary minimum circuits. Neither the existence of a sampled witness language nor its conditional deterministic circuit construction supplies a lower bound on every completion of the gap. No general resolution of P versus NP or claim of historical priority is made.
+
+\paragraph{AI assistance.} OpenAI ChatGPT assisted with the original derivation, recovery, checking, literature comparison, exact finite replay and preparation of this manuscript. The proofs and resource bounds are supplied explicitly; the finite replay is not external peer review.
+\begin{thebibliography}{9}
+\bibitem{RM} A. Bhattacharyya, S. Kopparty, G. Schoenebeck, M. Sudan and D. Zuckerman, Optimal testing of Reed--Muller codes, arXiv:0910.0641 (2009), revised conference/journal versions. \url{https://arxiv.org/abs/0910.0641}.
+\bibitem{source} Project manuscript, \emph{Sparse Source-Trace Signatures and Exact Membership in Boolean Circuit Images} (2026), Section 1. \url{https://github.com/cosmosgeek0/P-vs-NP/blob/main/source_membership.tex}.
+\end{thebibliography}
+\end{document}

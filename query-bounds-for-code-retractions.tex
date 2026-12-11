@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{B_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\allowdisplaybreaks[2]
+\title{Truth-query bounds for exact Boolean code-valued retractions}
+\author{\texttt{admin@cosmosgeek.org}\\\texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026}
+\begin{document}\maketitle
+\begin{abstract}A deterministic oracle transformation must sometimes query many coordinates to return one globally consistent codeword, even if computational work between queries is free. For a total map onto a binary code of distance $\Delta$ and cardinality $2^D$, we prove a worst-input aggregate adaptive-query bound $\Delta D$. We distinguish this statement from a weaker map defined on truth tables of small Boolean circuits and fixing only the quartic members. In the latter setting a paid truth-table splice proves a nonadaptive lower bound of order $n^2\log n$ per output coordinate for quartic Reed--Muller targets; a separating query set gives a matching order upper bound. These bounds concern exact globally code-valued output, not ordinary circuit minimization or approximate local correction.\end{abstract}
+
+\section{Two different oracle tasks}
+Let $\mathcal C\subseteq\{0,1\}^N$ be a code with at least two words and minimum Hamming distance $\Delta$. A map $R$ defined on truth tables has a \emph{code-valued} output if $R(r)\in\mathcal C$ for every $r$ in its domain. A retraction fixes every word of $\mathcal C$. An output coordinate $R_i$ may be computed by its own deterministic query algorithm, with arbitrary nonuniform advice and unrestricted computation other than queries to the input word. An adaptive algorithm may choose later query indices from earlier answers. In the nonadaptive model there is a fixed query set $Q_i$, so agreement of two allowed inputs on $Q_i$ guarantees equal $i$th outputs. Repeated queries can be discarded.
+
+This differs from randomized self-correction, which typically promises a received word close to a codeword and seeks correctness at one requested coordinate with high probability. Such self-correction is central, for example, in Blum, Luby and Rubinfeld~\cite{blr}. It does not require that the coordinate algorithms collectively define an exact codeword on every received word. The exact requirement here is deliberately stronger. No probabilistic local-correction theorem is being contradicted.
+
+\section{Total maps: both nonadaptive and adaptive bounds}
+\begin{theorem}[Fixed query sets]\label{fixed}
+Suppose $R:\{0,1\}^N\to\mathcal C$ is onto and $R_i$ depends only on a fixed $Q_i\subseteq[N]$. Then
+\[
+ \sum_{i=1}^N |Q_i|\ \ge\ \Delta\log_2|\mathcal C|.
+\]
+\end{theorem}
+\begin{proof}
+Let $M$ be the union of the essential input coordinates of all the output functions. The whole map factors through projection to $M$, so $2^{|M|}\ge |\mathcal C|$. For each $j\in M$ there is an adjacent pair $r,r+e_j$ with unequal outputs. Those two outputs are distinct codewords and differ at at least $\Delta$ coordinates. Every changed output must have $j$ in its query set. Count the resulting incidences $(i,j)$ over $j\in M$.
+\end{proof}
+The same proof works when the image is merely a subset of the code, with the logarithm of the actual image size. For a retraction onto a linear code of dimension $D$, the bound is $\Delta D$. The following strengthening handles adaptive queries, where essential supports alone do not control worst-case query length.
+
+\begin{lemma}[Induced cube degree]\label{degree}
+A nonempty induced subgraph of the $N$-dimensional Boolean cube of minimum internal degree at least $\delta$ has at least $2^\delta$ vertices, for every integer $0\le\delta\le N$.
+\end{lemma}
+\begin{proof}
+Induct on $N$. Split by the last coordinate. If one half is empty the nonempty half retains minimum degree $\delta$ and the induction applies. If both are nonempty, each has minimum degree at least $\delta-1$ because at most one edge per vertex goes between the halves. For $\delta\ge1$ each then has at least $2^{\delta-1}$ vertices; for $\delta=0$ the conclusion is immediate.
+\end{proof}
+\begin{theorem}[Adaptive aggregate bound]\label{adaptive}
+Let $R:\{0,1\}^N\to\mathcal C$ be any total map, and put $K=|\operatorname{im}R|$. For deterministic adaptive query trees computing its output coordinates, let $q_i(r)$ count distinct queries made by the $i$th tree on $r$. There is an input $r$ such that
+\[
+ \sum_i q_i(r)\ge \Delta\log_2 K.
+\]
+In particular a common worst-case bound $t$ per output satisfies $t\ge(\Delta/N)\log_2 K$.
+\end{theorem}
+\begin{proof}
+Write $s(r)=|\{j:R(r)\ne R(r+e_j)\}|$ and $s=\max_r s(r)$. Each nonempty fiber $R^{-1}(c)$ has minimum internal cube degree at least $N-s$. Lemma~\ref{degree} gives at least $2^{N-s}$ points per fiber, hence $2^N\ge K2^{N-s}$ and $s\ge\log_2 K$.
+
+Choose $r$ attaining $s$. If output $i$ changes at $r+e_j$, its adaptive algorithm must query $j$ on $r$: otherwise the entire transcript and result remain identical on the neighboring word. Since a changed codeword has distance at least $\Delta$, each of the $s$ sensitive coordinates forces a query in at least $\Delta$ output algorithms on the same $r$. Double counting proves the assertion.
+\end{proof}
+The distinction between aggregate queries and the union of all queries matters. The theorem sums the queries needed by separate coordinate evaluators; it does not assert that recovering the entire word needs $\Delta\log_2K$ distinct input positions. For example, for the repetition code $\{000,111\}$, the output can repeat the bit selected by the rule ``if $r_1=0$ use $r_2$, else use $r_3$.'' Every output depends essentially on all three coordinates but needs only two adaptive queries. The preceding proof does not make the invalid inference from essential support to adaptive path length.
+
+\section{Application to the quartic Reed--Muller code}
+Let $n\ge4$, $N=2^n$, and let $\mathcal R_n$ consist of all Boolean truth tables of algebraic degree at most four, the binary Reed--Muller code $\operatorname{RM}(4,n)$ in the terminology of Reed and Muller~\cite{reed,muller}. Write
+\[
+ D_n=\sum_{j=0}^4\binom nj.
+\]
+Uniqueness of Boolean algebraic normal form gives dimension $D_n$. For completeness, its minimum distance is $N/16$. More generally any nonzero Boolean polynomial of degree at most $d\le n$ has weight at least $2^{n-d}$. Induct on the arity and write $p=g+x_nh$. If $h\ne0$, the two cofactors' weights sum to at least $\wt(h)\ge 2^{(n-1)-(d-1)}$. If $h=0$, both cofactors are identical and induction doubles the lower bound (for $d=n$ the required bound one is immediate). A degree-$d$ monomial attains the bound. Thus Theorem~\ref{adaptive} yields
+\[
+ t\ge \frac{D_n}{16}
+\]
+for every deterministic adaptive coordinate-query bound of a total retraction onto the entire quartic code. The same bound holds for fixed sets by Theorem~\ref{fixed}.
+
+\section{Small-circuit domain: corrected nonadaptive order}
+Let $T_n$ consist of all full truth tables of unrestricted $B_2$ circuits with at most $n^2$ gates. Unlike the full-code problem, now require only that $R(r)\in\mathcal R_n$ on $T_n$ and that $R(f)=f$ on $Y_{\rm all}=T_n\cap\mathcal R_n$. The map may be undefined elsewhere. Query indices remain fixed for each output and independent of the supplied circuit's description, which is not accessible to the oracle algorithms.
+
+\begin{theorem}[Sharp order for fixed queries on the source domain]\label{restricted}
+For every such map,
+\[
+ \frac1N\sum_i |Q_i|\ \ge\ \frac1{16}\log_2\left(\sum_{j=0}^{k}\binom{D_n}{j}\right),
+ \qquad k=\left\lfloor\frac{n^2-n-3}{8}\right\rfloor.
+\]
+Conversely there is a map of the stipulated type, even code-valued on the whole cube, with $O(n^2\log n)$ fixed queries per output. In particular the optimal fixed-query order is $\Theta(n^2\log n)$, not $\Theta(D_n)$.
+\end{theorem}
+\begin{proof}
+Let $Y$ consist of the degree-at-most-four ANFs with at most $k$ nonzero coefficients. A monomial costs at most three ANDs, and the sum of $j$ monomials costs at most $4j$ gates (including constant or one-literal cases). Thus $Y\subseteq Y_{\rm all}$, with cardinality the displayed binomial sum.
+
+Define $A$ to be the set of truth positions $j$ for which some adjacent pair $r,r+e_j$ both belong to $T_n$ and have different $R$ outputs. As in Theorem~\ref{fixed}, every $j\in A$ occurs in at least $N/16$ output query sets. Hence $\sum_i|Q_i|\ge (N/16)|A|$. We claim that restriction to $A$ is injective on $Y$.
+
+Suppose $f,g\in Y$ agree on $A$. Order truth positions by their $n$-bit integer addresses. For $0\le a\le N$ form the splice
+\[
+ h_a(x)=\begin{cases}f(x)&x<a,\\g(x)&x\ge a.\end{cases}
+\]
+A comparison with a fixed threshold $a$ uses at most $n$ binary gates: process the bits from low to high, updating a suffix comparison with a signed AND or OR according to each hardwired threshold bit. The endpoint comparisons are constants. Given the selector, a three-gate multiplexer $g+[x<a](f+g)$ completes the splice. Thus $C(h_a)\le8k+n+3\le n^2$ for every $a$. Consecutive tables differ in at most one truth position, at address $a$. If they differ there, the position is not in $A$, by agreement of $f,g$ on $A$. Their images under $R$ are then equal. Along the entire path in $T_n$, the output stays fixed, so its endpoints give $g=R(g)=R(f)=f$. This proves injectivity, hence $|A|\ge\log_2|Y|$ and the lower bound. Since $D_n=\Theta(n^4)$ and $k=\Theta(n^2)$, that logarithm is $\Theta(n^2\log n)$, by the elementary binomial estimates $(D_n/k)^k\le\binom{D_n}{k}\le(eD_n/k)^k$.
+
+For the upper bound, pad a circuit to at most $n^2$ ordered gates. Each gate has sixteen truth-table choices and at most $(n+n^2+2)^2$ ordered predecessor choices; the output can be any wire. Hence $|Y_{\rm all}|\le 2^{O(n^2\log n)}$. Two distinct words of $Y_{\rm all}$ disagree in at least $1/16$ of truth positions. Choose $m=\lceil 32(\ln |Y_{\rm all}|+1)\rceil$ independent uniform positions with replacement. A fixed pair agrees on all samples with probability at most $(15/16)^m\le e^{-m/16}$. A union bound shows there is a sample set separating all pairs. Deduplication cannot lose separation. Fix such a set $Q$. Given any word, output the unique element of $Y_{\rm all}$ agreeing on $Q$, if it exists, and the zero codeword otherwise. Every output uses only $Q$, with $|Q|=O(n^2\log n)$. This defines the required map; its lookup computation is deliberately unrestricted.
+\end{proof}
+Notice that spliced intermediate functions need not be quartic. The proof requires that they have small circuits, not that every intermediate input is in the code. Both endpoints are quartic and fixed by $R$; every intermediate image is quartic. This distinction supplies the valid path. The total-code lower bound cannot be invoked on a source-restricted domain, because the adjacent pairs and the full-cube fibers used in its proof may leave that domain.
+
+A further, different consequence of Theorem~\ref{adaptive} is that a map which is code-valued on \emph{all} truth tables and fixes $Y_{\rm all}$ needs $\Omega(n^2\log n)$ worst-case adaptive queries per coordinate: its image contains $Y$. This does not establish an adaptive version of Theorem~\ref{restricted} for maps guaranteed code-valued only on $T_n$. The fixed-query upper applies regardless of adaptivity.
+
+\section{Limits for minimization and local algorithms}
+A minimization predicate on the coefficient vector does not automatically furnish such a coherent transformation. Even pointwise choices of accepted quartics can be incompatible: for a given input address, one could query a source and choose the constant quartic having that bit. But assembling the resulting bits reproduces the source itself, which could have degree five, for example $x_1x_2x_3x_4x_5$ with four gates. The separate choices are all legitimate quartics, yet the assembled output is not a quartic codeword. Also, a source-syntax-sensitive procedure is a different access model; it need not read the source through truth queries. Theorems~\ref{fixed}--\ref{restricted} do not give lower bounds for such procedures, for randomized correction on near-codewords, or for ordinary circuits deciding membership in a promised source range.
+
+\section*{Scope and disclosure}
+This note preserves results from a November 2026 mathematical research record. The proofs and the stated finite checks are provided here for scrutiny. Neither originality relative to all literature nor external peer review is claimed. Nothing in this note establishes a resolution of $P$ versus $NP$.
+
+\textbf{AI assistance.} ChatGPT assisted in extracting, reconstructing and checking arguments, preparing this manuscript and its supporting computations. The listed addresses are the contacts designated by the project owner; they do not represent a claim of independent human verification.
+
+
+\begin{thebibliography}{9}
+\bibitem{reed} I. S. Reed, A class of multiple-error-correcting codes and the decoding scheme, IRE Transactions on Information Theory 4 (1954), 38--49. \url{https://doi.org/10.1109/TIT.1954.1057465}.
+\bibitem{muller} D. E. Muller, Application of Boolean algebra to switching circuit design and to error detection, IRE Transactions on Electronic Computers EC-3 (1954), 6--12.
+\bibitem{blr} M. Blum, M. Luby, R. Rubinfeld, Self-testing/correcting with applications to numerical problems, Journal of Computer and System Sciences 47 (1993), 549--595. \url{https://doi.org/10.1016/0022-0000(93)90044-W}.
+\end{thebibliography}
+\end{document}
