@@ -11,3 +11,7 @@ The [partial-coefficient recognition replay](pnp_joint_verification_recovery.zip
 ## Exhaustive polynomial and cut comparisons
 
 [Original four-variable checker](check_polynomial_cuts.py). It compares direct enumeration of products across a variable partition with the criterion in the joint manuscript. The 14,329 degree-two polynomial–cut pairs run over seven partitions. The 32,767 degree-three pairs use the designated two-by-two partition. The count excludes the zero coefficient vector. The program also checks the separate combinatorial boundary count 4,596,180,601,413,908. Run `python3 check_polynomial_cuts.py` with Python 3.10 or later and assertions enabled. These are deterministic finite tests of the stated criterion.
+
+## Two graphs with the same spectrum and different four-clique counts
+
+[Explicit graph data and exact checker](fixed-host-graph-check.zip). Two induced ten-vertex subgraphs of the same fourteen-vertex graph have the same characteristic polynomial and labelled degrees. One contains exactly one four-clique and the other contains none. The data and checker reconstruct the original example from its listed edges using classical Godsil–McKay switching. This tests a particular family of spectral summaries and makes no complexity lower-bound claim.
