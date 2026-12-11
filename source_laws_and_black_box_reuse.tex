@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Statistical Source Laws, Exact Support, and Black-Box Reuse of Boolean Tables}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}We distinguish statistical behavior of randomly generated circuits from the complexity of recognizing their entire source range. A recursive full-support circuit law has an explicit linear-size distinguisher; adding a fixed fraction of parity gates does not repair it. Reversible local gates avoid coalescence but their bounded source budget prevents full statistical mixing. Conversely, genuine low-weight traces can have high-wise independence and a small exact support test. We then give precise bounds for prefix-boundary anchor sampling and black-box reuse, including a positive-extension bound for bounded-width CNFs and a fully paid nonadaptive batch lookup. These results concern the stated source distributions and oracle interfaces; they do not determine the unrestricted exact-range circuit complexity.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{A recursive law with exact support but poor mixing}
+In this and the next two sections take $d=4$, $s=n^2$, and $D=D_{n,4}$. Start with the $n$ original input wires and two constant wires. Independently at each of $s$ steps, select two parent wires uniformly with replacement from the current pool and select a uniformly random binary truth table. Append the resulting gate; output the last gate.
+
+Every generated trace belongs to $E_s$. Conversely, any size-$\le s$ circuit can be topologically ordered and padded with projection gates until its output is last. Each such sequence has positive probability, including padded constant and free-input outputs. Thus the distribution has support exactly $E_s$ after taking the degree-four trace.
+
+\begin{theorem}[An explicit linear-size distinguisher]\label{thm:collapse}
+There is an $O(D)$-gate test on the complete coefficient word accepting this source law with probability at least $1-16/(n+2)$, but accepting a uniform coefficient word with probability
+\[
+ 2^{1-D}\sum_{j=0}^{\lfloor(D-1)/4\rfloor}\binom{D-1}j
+ =2^{-(1-H_2(1/4))D+O(\log D)},
+\]
+where $H_2$ is binary entropy. The test is not an exact source-range indicator.
+\end{theorem}
+\begin{proof}
+At two fixed addresses, let $p_t$ be the fraction of pool wires whose values differ after $t$ appended gates, with pool size $m=n+2+t$. The two selected parent patterns differ with probability $1-(1-p_t)^2$. Conditional on differing, the random truth-table outputs disagree with probability one half. Thus the new discrepancy probability is $p_t-p_t^2/2$ and
+\[
+ \mathbb E[p_{t+1}\mid\text{pool}]=p_t-\frac{p_t^2}{2(m+1)}.
+\]
+For the addresses $0,x\in I_{n,4}$ this gives $\Pr[C(x)\ne C(0)]\le4/(n+2)$. Convert coefficients to information values in at most $4D$ XOR gates. Let $W$ count nonzero information addresses at which the output differs from its origin. The test is $W\le\lfloor(D-1)/4\rfloor$. Markov's inequality and $\mathbb E W\le4(D-1)/(n+2)$ give the claimed acceptance bound. Counting the differing bits costs $O(D)$ gates: at each level of a balanced addition tree, the number of additions falls geometrically while their word length grows linearly. A uniform coefficient word has independent uniform information values by invertibility of the transform; conditioning on the origin gives the exact binomial probability.
+
+The elementary symmetric polynomial $e_4(x)$ has an $O(n)$-gate source (maintain its first four elementary symmetric accumulators, using at most $7n$ gates). On the information set it is one exactly at weight four. For large $n$ it is rejected by this test despite belonging to $E_s$. Conversely the test accepts $2^{\Theta(D)}$ words, more than the source-description bound $2^{B(n,s)}$.
+\end{proof}
+
+\paragraph{Fixed extra parity fraction.}
+At each step, choose XOR or XNOR with total probability $\theta$ (equally split), otherwise a uniform truth table. For fixed $0\le\theta<1$ this retains full support. The conditional discrepancy of a new gate becomes $(1+\theta)p-(1+3\theta)p^2/2$, since the XOR discrepancy is $2p(1-p)$. Consequently
+\[
+ \mathbb E p_t\le p_0\left(\frac{n+2+t}{n+2}\right)^\theta.
+\]
+The final gate differs at $0,x\in I_{n,4}$ with probability $O(n^{\theta-1})$. The same test accepts with probability $1-O(n^{\theta-1})$, while uniform acceptance is unchanged. The endpoint $\theta=1$ is affine, not full-support. This argument does not decide laws where $\theta$ tends to one with $n$, or other architectures.
+
+\section{Reversible sources: exact pair dynamics versus support entropy}
+For $n\ge3$ choose a target $i$, an unordered pair of distinct controls $j,k$ disjoint from the target, and two independent polarity bits $\alpha,\beta$, uniformly. Apply
+\[
+ x_i\leftarrow x_i+(x_j+\alpha)(x_k+\beta).
+\]
+Each update is an involution implemented by at most four ordinary gates, so the first output coordinate of at most $\lfloor n^2/4\rfloor$ updates is a source in $E_s$. There are $M_n=2n(n-1)(n-2)$ choices per step.
+
+For two current inputs, let $\delta$ be their difference vector. The target difference bit is unchanged if both controls have zero difference, and otherwise toggled with probability one half: two of the four polarities give different minterm values at distinct control patterns. Thus the difference process is closed, independent of the absolute state. If $h=\wt(\delta)$, direct counting gives
+\begin{align*}
+ b_h&=\Pr[h\to h+1]=\frac{(n-h)h(2n-3-h)}{2n(n-1)(n-2)},\\
+ d_h&=\Pr[h\to h-1]=\frac{h(h-1)(2n-2-h)}{2n(n-1)(n-2)}.
+\end{align*}
+For births the zero target leaves $h$ differing controls among $n-1$ choices; there are $\binom{n-1}2-\binom{n-1-h}2$ control pairs intersecting them. For deaths use a one target and $h-1$ differing controls. Multiply by the target probability and the toggle factor $1/2$ to obtain the formulas. In particular $b_1=1/n$, $d_1=0$. A nonzero difference can never disappear. Single-bit flips of a difference vector have symmetric transition probabilities, since the controls are unchanged. The chain is irreducible on nonzero vectors (introduce a one using an existing one as a control; remove a one whenever there is another), with holding probability. Its stationary law is uniform on nonzero vectors, and the weight law is $\binom nh/(2^n-1)$, also verified by detailed balance $\binom nhb_h=\binom n{h+1}d_{h+1}$. These formulas do not give a mixing-time theorem.
+
+After $t$ updates, the first-coordinate information word has at most $M_n^t$ possibilities. Its total-variation distance from a uniform $D$-bit word is at least $1-2^{t\log_2M_n-D}$. Thus full statistical mixing requires $\Omega(D/\log n)$ updates, beyond the source budget. This counting argument does not give a small support recognizer. A uniformly random permutation's first-coordinate projection on the $D$ information points is itself within $D(D-1)/2^{n+1}$ of uniform, by coupling sampling without replacement to sampling with replacement.
+
+The absence of coalescence supplies no time-independent low-weight restriction. The usual DES[2] reversible gate with arbitrary two-control Boolean function is a composition of at most four of the literal-controlled gates (decompose into minterms). The generation theorem for these gates gives every even permutation of the cube, as recalled in \cite[Theorem 2]{he}. For $n\ge9$, $D_{n,4}\le2^{n-1}$. Any $D$-bit word can be realized as the first-coordinate projection of an injective assignment of the information points to cube points with the prescribed first bits. Extend to a permutation and correct parity by swapping two unused images. Hence every information word is attainable at unrestricted length. Bounds on $k$-wise permutation mixing in \cite{he} and its cited Gretta--He--Pelecanos theorem concern their specified gate law and limited input-output observations; they do not assert whole-table security against arbitrary Boolean tests for the ensemble here.
+
+\section{High-wise independence with a cheap exact support test}
+\begin{theorem}[A genuine independent source family]\label{thm:indep}
+For all sufficiently large $n$, there is a distribution supported in $E_{n,4,n^2}$ whose information-value word is $k$-wise independent for $k=\Theta(n^2/\log^2 n)$, and whose coefficient word is $\lfloor k/16\rfloor$-wise independent. Its support has an exact ordinary recognizer with $O(Dn^2/\log n)$ gates and density $2^{q-D}$ for some $q=O(n^2/\log n)$.
+\end{theorem}
+\begin{proof}
+Put $m=\lceil\log_2n\rceil$, $r=1+4m$; choose distinct $a_i\in\mathbb F_{2^m}$. Define the binary linear map
+\[
+ \eta(x)=\left(\sum_i x_i,\sum_i a_i x_i,\sum_i a_i^3x_i,\sum_i a_i^5x_i,\sum_i a_i^7x_i\right)
+\]
+using a fixed field basis for each field coordinate. It costs at most $r(n-1)$ XOR gates. If two distinct information points collide, their symmetric difference selects $1\le t\le8$ distinct field elements with all displayed moments zero. Squaring supplies powers $2,4,6$, so powers $0$ through $7$ vanish, contradicting the nonsingular $t$-point Vandermonde matrix applied to the all-one vector. Thus $\eta$ is injective on the information set. This is the familiar finite-field power-sum syndrome construction; we do not claim a new coding-theoretic construction.
+
+Identify the $r$-bit image with $K=\mathbb F_{2^r}$ and let $\ell:K\to\F$ be a nonzero coordinate functional. For $z=(z_0,\ldots,z_{k-1})\in K^k$ take the source
+\[
+ C_z(x)=\ell\left(\sum_{j=0}^{k-1}z_j\eta(x)^j\right).
+\]
+The parameters $z$ are hardwired. Polynomial-basis field multiplication costs at most $4r^2$ ordinary gates: $r^2$ pair products, at most $r^2-(2r-1)$ convolution XORs, and at most $r(2r-2)$ XORs for linear reduction. Adding a fixed element costs at most $r$ gates. Thus Horner evaluation costs at most $r(n-1)+(k-1)(4r^2+r)$. Choose
+\[
+ k=1+\left\lfloor\frac{n^2-r(n-1)}{4r^2+r}\right\rfloor.
+\]
+It is positive for large $n$ and has the asserted order. Every source respects the original budget.
+
+For uniform $z$, evaluations at any $k$ distinct image points are independent uniform field elements by Vandermonde interpolation; taking the coordinate functional gives independent fair bits. A selection of $j$ coefficient rows uses at most $16j$ information positions and has independent linear rows of the invertible subset transform. When $16j\le k$ it therefore gives independent fair coefficient bits.
+
+The evaluation word is a linear function of the $rk$ parameter bits. Its image is a subspace of dimension $q\le rk$. Select $q$ pivot information coordinates on which restriction is bijective; every other coordinate is a fixed linear form in the pivots. Check those linear equalities and conjoin them, after coefficient-to-value conversion. The total cost is at most $D(q+16)$ ordinary gates by a direct XOR implementation. The exact support has $2^q$ elements.
+\end{proof}
+The field evaluation is a standard bounded-independence construction; the point here is the complete paid source budget and the exact support recognizer. It recognizes a subfamily, not all of $E_s$. High-order independence and sparse support alone cannot imply a lower on arbitrary circuits accepting that subfamily.
+
+\section{Random-prefix laws and the selection bias}
+We now return to four-partite degree-four tables of side length $t=2^\ell$. For an $M=t^4$-bit table $h$ write $F_h$ for its four-partite polynomial on $4t$ originals. An individual monomial patch costs at most four source gates. Dummy original-variable padding preserves partial source cost, as it can be undone by zero restriction. We consider an exact budget test $T$ of anchor tables, possibly using this padding.
+
+Sample an independent uniform endpoint $Z\in\F^M$ and independent uniform coordinate order. Follow the path from zero to $Z$ by replacing coordinates in that order. Suppose $T$ contains the entire radius-$k$ ball and that $Z$ is outside $T$. A first exit or bisection between a YES left endpoint and a NO right endpoint selects an adjacent YES boundary word. Its weight is at least $k$.
+\begin{proposition}[Exact visitation probability]\label{prop:visit}
+For a fixed word of weight $w$, the probability that the unconditioned path visits it is
+\[
+ f_M(w)=\frac{\Pr[\operatorname{Bin}(M,1/2)\ge w]}{\binom Mw}.
+\]
+This is nonincreasing in $w$. Thus any such boundary selection has unconditional point mass at most $1/\binom Mk$; conditioning on a successful endpoint of probability $p$ gives min-entropy at least $\log_2\binom Mk+\log_2p$.
+\end{proposition}
+\begin{proof}
+Condition on the number of endpoint ones. If there are at least $w$, their first $w$ in the random order form a uniform $w$-subset; otherwise the word cannot be visited. For monotonicity, write
+\[
+ 2^M f_M(w)=\sum_{j=0}^{M-w}\prod_{i=1}^j\frac{M-w-i+1}{w+i}.
+\]
+Increasing $w$ reduces every retained factor and removes the last term. Outputting a particular word implies visiting it. Divide by the conditioning probability for the last assertion.
+\end{proof}
+For a square padded budget $A=\Theta(t^2)$, $k=\lfloor A/4\rfloor$ is valid by direct monomial synthesis. The density of $T$ is at most $2^{B-M}$ for the appropriate padded description bound $B=O(t^2\log t)$. Hence resampling until a NO endpoint yields min-entropy $\Omega(t^2\log t)$. This is an actual output entropy bound despite selection bias; it does not give a circuit-complexity subtraction for the payload.
+
+\section{Black-box reuse with a fixed number of queries}
+The following arguments bound oracle reuse in their literal access model. They do not assert that an arbitrary shared source circuit can be converted to such an oracle circuit. Let $g$ be fixed on $m$ address bits, with ordinary size $C(g)>u$. Let $Z$ be a random table on $a$ address bits and let an oracle $h$ be chosen by any procedure satisfying $h\le Z$ coordinatewise. This includes a prefix-boundary choice.
+
+\begin{theorem}[One-call anti-reuse]\label{thm:onecall}
+For a uniform endpoint $Z$, $u\ge v$, and circuits with at most $v$ ordinary gates and one $a$-bit oracle call, put
+\[
+ W=\lceil\log_2(m+v+3)\rceil,\quad
+ B_v=\lceil\log_2(v+1)\rceil+(a+1)W+v(4+2W),\quad
+ k_v=\lfloor(u-v)/(a+1)\rfloor+1.
+\]
+The probability that some such circuit computes $g$ with the selected oracle is at most $\min(1,2^{B_v-k_v})$.
+\end{theorem}
+\begin{proof}
+For a fixed circuit and payload input, acyclicity fixes the address before the sole oracle call, and the eventual output is a unary function of that answer. Wrong constant outputs or contradictory forced values make correctness impossible. Otherwise the requirements fix sets of one and zero addresses. Let $w$ be the number forced one. Setting every unspecified address zero still computes $g$. This sparse oracle can be synthesized by $w$ point minterms and their OR in at most $w(a+1)$ gates. Hence $C(g)\le v+w(a+1)$ implies $w\ge k_v$. Since $h\le Z$, those specified endpoint bits must all be one, an event of probability at most $2^{-k_v}$. Pad the ordinary gates, encode the oracle position, its $a$ parents, the ordinary gate records, and the output. The given $B_v$ counts all possibilities, including invalid records. Union-bound over them.
+\end{proof}
+Conditioning the endpoint on any event of probability $p>0$ divides the upper bound by at most $p$. The payload is fixed before the endpoint; the oracle selection can even depend on that fixed payload. The theorem rules out small one-call reencodings in a suitable quantitative regime, not arbitrary internal sharing.
+
+\begin{lemma}[Positive-extension CNF bound]\label{lem:cnf}
+Let $\Phi$ be a width-$q$ CNF, $q\ge1$, all of whose satisfying assignments have weight at least $w$. If $Z$ has independent Bernoulli-$p$ bits, then
+\[
+ \Pr[\exists h\le Z:\Phi(h)=1]\le(qp)^w.
+\]
+\end{lemma}
+\begin{proof}
+Build a search tree independent of $Z$. At a set $R$ of already selected ones with $|R|<w$, the assignment $1_R$ is not satisfying. Select a violated clause by a fixed rule. Any satisfying extension must add a positive variable in that clause: all its negative literals are already false and cannot become true upon adding ones. Branch on its at most $q$ positive variables outside $R$. A purely negative violated clause ends that branch. Every satisfying $h\le Z$ follows a path to depth $w$ using $w$ distinct variables of $Z$ set to one. There are at most $q^w$ paths, each of probability $p^w$. The result follows.
+\end{proof}
+
+\begin{theorem}[Biased-endpoint multi-call bound]\label{thm:multicall}
+Consider circuits with at most $v$ ordinary gates and $q\ge1$ oracle calls, possibly adaptive, to an $a$-bit table. Set
+\[
+ W'=\lceil\log_2(m+v+q+2)\rceil,\qquad B'=5v+q+(2v+qa+1)W',\quad
+ w_0=\left\lfloor\frac{u-v}{q(a+1)}\right\rfloor+1
+\]
+for $u\ge v$. With independent Bernoulli-$p$ endpoint bits, the probability that some such circuit with some $h\le Z$ computes $g$ is at most $\min(1,2^{B'}(qp)^{w_0})$.
+\end{theorem}
+\begin{proof}
+For one fixed circuit, expose its query decision tree separately for every payload input. Every consistent bad-output leaf forbids one conjunction of at most $q$ oracle bits, hence supplies a clause of width at most $q$. Repeated addresses are merged; inconsistent paths are discarded. The resulting fixed CNF characterizes exactly the oracle tables making the circuit compute $g$. It need not have an efficient explicit construction. A satisfying oracle of weight $w$ can be substituted by $q$ sparse lookups at cost at most $q(a+1)w$. Therefore $C(g)>u$ implies $w\ge w_0$. Apply Lemma~\ref{lem:cnf}. For the union bound the padded circuit encoding has one type bit per gate, four truth bits per ordinary gate, $2v+qa$ parent pointers, and an output pointer. Its length is at most $B'$; this covers all circuits by padding unused gates. Sum the probabilities.
+\end{proof}
+For $p=1/(2q)$ the bound is $2^{B'-w_0}$ before capping at one. At this bias an injective endpoint embedding into a size-bounded range with logarithmic cardinality $B$ has YES-endpoint probability at most $2^B(1-p)^M\le2^{B-M/(2q\ln2)}$. For fair-coin bounded-time sampling one may choose the dyadic $p=2^{-\lceil\log_2(2q)\rceil}$, which lies in $(1/(4q),1/(2q)]$ and retains a corresponding entropy bound. Thus sufficiently biased endpoints still have abundant NOs when $M/q\gg B$. This is a change of endpoint law, not a theorem for the original uniform multi-call law.
+
+\section{A paid simultaneous sparse lookup}
+In the nonadaptive case there is a better substitution than paying for each sparse oracle lookup independently. Let $q$ query addresses of $a$ bits be simultaneously available, and let the oracle have $w\ge1$ positive addresses. Set $P=2^{\lceil\log_2(q+w)\rceil}$ and $L=\log_2 P$.
+\begin{theorem}[Batch dictionary lookup]\label{thm:lookup}
+All $q$ membership answers can be computed with at most
+\[
+ F(q,w,a)=(8a+20)PL(L+1)/4+P(2a+2)
+\]
+ordinary gates, and with zero gates when $w=0$.
+\end{theorem}
+\begin{proof}
+Make one record for each query and each fixed dictionary address. The key, in decreasing significance, is dummy bit, address, type (dictionary zero, query one). Pad to $P$ with dummy records after all genuine records. Use Batcher's bitonic sorting network \cite{batcher}, which has $PL(L+1)/4$ compare-exchanges. A comparison of $a+2$ bits costs at most $4(a+2)$ gates by the recurrence $G_i=(x_i\land\neg y_i)\lor((x_i\operatorname{XNOR}y_i)\land G_{i-1})$. Conditional swap of a pair of bits uses four gates (XOR, mask by the control, two XORs). Thus compare-exchange costs at most $8(a+2)$. Keep its swap control.
+
+In sorted order mark a dictionary record by $D_i=\neg\text{type}_i$; propagate the flag by $f_i=D_i\lor(\operatorname{Eq}(\mathrm{address}_i,\mathrm{address}_{i-1})\land f_{i-1})$, with $f_1=D_1$. All queries at a present dictionary address are marked, and the marking costs at most $P(2a+2)$ gates. Dummy records cannot affect genuine predecessors. Reverse the sorting network, swapping only the answer flags with the saved controls, at four more gates per compare-exchange. The original query positions now have their answers. This also handles duplicate queries and equal-key exchanges.
+\end{proof}
+For a fixed nonadaptive oracle circuit with $v$ ordinary gates, substituting a dictionary of weight $w$ costs at most $v+F(q,w,a)$. If $C(g)>u$ and $v+F(q,W_0-1,a)\le u$, with $F(q,0,a)=0$, every compatible dictionary has weight at least $W_0$ by monotonicity. Theorem~\ref{thm:multicall}'s proof then replaces $w_0$ by $W_0$. No simultaneous batch is assumed for adaptive queries: sequential dependency rounds require separate batches. All dictionary and reverse-routing work is charged.
+
+\section{Interpretation}
+A distribution with full support can be strongly distinguished statistically; conversely high independence on a subfamily can coexist with cheap exact recognition of that subfamily. The probabilistic black-box bounds exploit a literal interface to an anchor table. Neither the selection entropy nor the biased-CNF argument proves that every shared source for a disjoint anchor and payload can be extracted into this interface. Indeed the disjoint common-law anchor reduction at sub-quarter-power thresholds has a zero-restriction counterexample; an independent success of a restricted black-box estimate cannot repair that obstruction. The actual exact-range recognizer must cover every small source and exclude every nonmember, not merely distinguish a random sample.
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{he} W. He and R. O'Donnell, \emph{Pseudorandom permutations from random reversible circuits}, arXiv:2404.14648, version 2, 2024. \url{https://arxiv.org/abs/2404.14648}.
+\bibitem{batcher} K. E. Batcher, \emph{Sorting networks and their applications}, AFIPS Spring Joint Computer Conference (1968), 307--314. \url{https://doi.org/10.1145/1468075.1468121}.
+\end{thebibliography}
+\end{document}

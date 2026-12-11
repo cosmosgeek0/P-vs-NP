@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Paid Four-Partite Encodings and Obstructions to Additive Source-Cost Amplification}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}We give an additive-size comparison between a total Boolean truth table and its four-partite quartic low-weight trace. The comparison preserves ordinary unrestricted gate costs up to explicit linear overhead, but disjoint repetition, independent random anchors, and a symmetric two-share repair fail to amplify source complexity as intended. A fixed filler of partial truth tables can destroy completeness even after paying the original arity. Joint multi-output source cost also fails submodularity, including when output complements are free. We prove these statements with their different quantifiers and source models; none is a hardness theorem for general reductions or a lower bound for exact-range recognition.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{A paid truth-table embedding}
+For $t=2^\ell$, $\ell\ge1$, a Boolean function $g$ on $4\ell$ address bits has a table on $[t]^4$ (indices start at zero). On $n=4t$ original variables in four blocks define
+\[
+ F_g(X)=\sum_{i_1,\ldots,i_4\in[t]}g(i_1,\ldots,i_4)X_{1,i_1}X_{2,i_2}X_{3,i_3}X_{4,i_4}.
+\]
+We measure its partial source cost at cutoff four. All unspecified high-weight behavior of a source is permitted.
+\begin{theorem}[Additive comparison]\label{thm:lift}
+\[
+ C(g)-(2n-12)\le \rho_{n,4}(F_g)\le C(g)+2n-4\ell-4.
+\]
+\end{theorem}
+\begin{proof}
+For $t$ one-hot input wires compute their nonempty OR flag and their $\ell$ label bits, correct on zero and one active wire, with zero label when empty. For a singleton the flag is the input. Recursively split into two halves; the new flag is their OR, the most significant label bit is the right flag, and every lower label bit is the OR of the corresponding child labels. The cost recurrence is $E(1)=0$, $E(t)=2E(t/2)+\ell$, hence $E(t)=2t-\ell-2$. Apply it to the four blocks. Compute $g$ on the four labels and conjoin with the four flags in four further gates. On weight at most four, all flags being one forces precisely one active original per block; otherwise $F_g$ vanishes. Total overhead is $4E(t)+4$.
+
+Conversely, decode each $\ell$-bit address to its $t$ one-hot wires. The first level uses one NOT gate; each later level splits a prefix indicator into its two extensions by an AND and AND-NOT. The cost is $1+\sum_{j=2}^{\ell}2^j=2t-3$. The four decoded blocks always have total weight four, so a partial source for $F_g$ computes $g$ on these wires. The added cost is $8t-12$.
+\end{proof}
+Let $M=t^4$. Copying the truth bits into the four-partite coefficient positions and zeroing all others is a wiring-only reduction from the promise $C(g)\le n^2-(2n-4\ell-4)$ versus $C(g)>n^2+2n-12$ to exact $\rho_{n,4}\le n^2$ membership. This is a square-root truth-table scale: $n^2=16\sqrt M$. Four unequal blocks of product $M$ still have $n\ge4M^{1/4}$. More generally an injective encoding of all $M$-bit tables into degree-four coefficients requires $D_{n,4}\ge M$, so $n^2\ge(\sqrt{24}-o(1))\sqrt M$. This does not restrict arbitrary noninjective reductions. Adding dummy original variables preserves $\rho$ but increases the canonical square budget.
+
+For any fixed $\beta<1/2$ the same coefficient-copy map fails as a soundness reduction at source threshold $M^\beta$. By counting circuits choose $h$ on $2\ell$ bits with $C(h)>t^{4\beta}$ for all large $t$, possible since the logarithm of the size-$t^{4\beta}$ description count is $o(t^2)$. Extend $h$ to $g$ by ignoring two address blocks, preserving its cost. The elementary three-gate multiplexer tree gives $C(g)\le3(t^2-1)$, so Theorem~\ref{thm:lift} makes $F_g$ a target YES despite the source NO. No efficient choice of the counting-hard table is needed for this counterexample.
+
+\section{Disjoint repetitions can reuse one address circuit}
+For $r=2^k$, $k\ge0$, let $H_{g,r}$ be the XOR of $r$ disjoint copies of $F_g$, on $N=4rt$ originals.
+\begin{theorem}\label{thm:repeat}
+\[
+ \rho_{4t,4}(F_g)\le\rho_{N,4}(H_{g,r})\le C(g)+2N-4\ell+2k-4.
+\]
+\end{theorem}
+\begin{proof}
+Zeroing every copy except one proves the lower inequality. For the upper, regroup by the four variable blocks, now with $(k+\ell)$-bit labels encoding copy and within-copy index. Use the preceding encoders on length $rt$, evaluate $g$ once on the four within-copy labels, and compare the three other copy labels to the first in $3k$ XNOR gates. Conjoin these, the four flags, and the $g$ result in $3k+4$ gates. The total overhead is $4E(rt)+6k+4=2N-4\ell+2k-4$. On the global weight-four domain, the selected nonempty blocks must each have one active variable, and the copy labels must agree for a monomial of $H_{g,r}$ to survive. The global information set, not a product of separate information sets, is essential.
+\end{proof}
+By circuit counting choose $g$ with $C(g)=\Omega(t^4/\log t)$ and set $r=t$. The ratio $\rho(H_{g,t})/\rho(F_g)$ tends to one by Theorems~\ref{thm:lift}--\ref{thm:repeat}, even while the number of copies tends to infinity. This refutes a direct sum near $r\rho(F_g)$ in this partial model. Moreover every $g$ satisfies $\rho(H_{g,t})\le3(t^4-1)+8t^2-2\ell-4<16t^4=N^2$, whereas the counting-hard single copy is outside budget $(4t)^2$ for large $t$. Repetition turns these target NOs into target YESs.
+
+\section{Disjoint anchors: a restriction obstruction independent of calibration}
+Let $h:[r]^4\to\F$ be any anchor, $g:[t]^4\to\F$ the payload, and place $Q_{h,g}=F_h(X)+F_g(Y)$ on disjoint originals, with $N=4(r+t)$. For a unary address table $v:[t]\to\F$, define $g_v(i)=v(i_1)$. Zero the first-block payload wires $Y_{1,i}$ for which $v(i)=0$, leaving all other originals unchanged. Calling this restriction $R_v$, we have exactly
+\begin{equation}\label{eq:zero}
+ Q_{h,1}\circ R_v=Q_{h,g_v},\qquad
+ \rho_{N,4}(Q_{h,g_v})\le\rho_{N,4}(Q_{h,1}).
+\end{equation}
+The first identity follows from $F_1(Y)=\prod_{j=1}^4\sum_i Y_{j,i}$. The second is ordinary zero restriction of a source: it preserves $I_{N,4}$ without changing declared arity or adding gates. It also holds for total scalar circuit complexity.
+
+\begin{theorem}[Common-law soundness failure]\label{thm:common}
+For any distribution on $h$ common to the two payloads and any fixed target budget $S$,
+\[
+ \Pr_h[\rho(Q_{h,g_v})\le S]\ge\Pr_h[\rho(Q_{h,1})\le S].
+\]
+For every fixed $0<\beta<1/4$ and sufficiently large $t$, a fixed $g_v$ can be chosen before the anchor coins with $C(g_v)>M^\beta$, $M=t^4$.
+\end{theorem}
+\begin{proof}
+The probability inequality is pointwise \eqref{eq:zero}. The constant-one payload has cost zero. Counting on $\ell$ address bits gives a $v$ of cost $\Omega(t/\log t)$, which exceeds $t^{4\beta}$ eventually. Ignoring the other three blocks and restricting them proves $C(g_v)=C(v)$.
+\end{proof}
+Thus no common-law anchor map of this form can have completeness probability strictly exceeding its soundness error at those thresholds. The law may depend on any calibration algorithm or the target predicate; it need not have any particular entropy or distance from a budget. Input-dependent laws and different target maps are not covered. For arbitrary gap completions the argument requires the completeness image to lie in the actual small-source set, not merely to be accepted as a gap point.
+
+\paragraph{Paid section reuse.}
+There is also an exact wrapper cost when $g(i)=h(\phi_1(i_1),\ldots,\phi_4(i_4))$ for arbitrary fixed maps $\phi_j:[t]\to[r]$. Let $b_j=|\operatorname{im}\phi_j|$ and let the anchor source cost $a$. For each block group the payload wires by their images (cost $t-b_j$), OR each group with its named anchor wire (cost $b_j$), and OR the group values into a payload tag (cost $b_j-1$). Feed the merged wires into the source for $h$. Three XNORs, two ANDs, and a final AND enforce equal tags in all four blocks. The resulting partial source for $Q_{h,g}$ has cost
+\begin{equation}\label{eq:wrapper}
+ a+4t+\sum_j b_j+2.
+\end{equation}
+The merge is Hamming-nonexpanding. If its four-partite source is nonzero, there is exactly one selected original per block, so the tag test permits precisely all-anchor or all-payload choices. This verifies correctness without querying the anchor off its information domain. The cost is for a specified folding, not an assertion that every shared source admits such a representation.
+
+\section{A symmetric two-share repair and its labelled variant}
+Consider instead $Q_{R,g}=F_R(X)+F_{R+g}(Y)$, with $N=8t$ originals and an anchor law invariant under permutations of the first address block. Let $l$ be a binary address literal and $v$ any balanced unary table. A permutation $\pi$ of $[t]$ satisfies $l\circ\pi=v$. Write $\Pi$ for its action on the first block of address tuples. A common original-variable permutation in the two copies sends $Q_{R,l}$ to $Q_{R\circ\Pi,v}$. It preserves both partial and total source sizes. Hence
+\begin{equation}\label{eq:share}
+ \Pr_R[\rho(Q_{R,l})\le S]=\Pr_R[\rho(Q_{R,v})\le S].
+\end{equation}
+Balanced tables number at least $2^t/(t+1)$, so a balanced $v$ with $C(v)>M^\beta$ exists for every fixed $\beta<1/4$ eventually. The literal has cost zero. This refutes this two-share construction under the invariant law, not every input-dependent map.
+
+The actual prefix-boundary sampler that starts from an independent identically distributed endpoint and independent uniform coefficient order is invariant if its choice rule depends only on the predicate answers, path positions and independent control coins. Permuting endpoint and order couples every prefix, and exact source membership is invariant under the original-variable permutation. This covers first-exit selection, binary bisection, endpoint-NO resampling and zero fallback under these hypotheses; it does not cover fixed label-dependent orders or non-equivariant fallback rules.
+
+A real symmetry break is possible without adding originals: take $\ell$ distinct existing variables $z_b$ of the second anchor block and set
+\[
+ L(X,Y,z)=\sum_{b=0}^{\ell-1}z_b\sum_{i\in[t]}\operatorname{bit}_b(i)(X_{1,i}+Y_{1,i}).
+\]
+A common first-block permutation fixes this quadratic only if it fixes every binary label vector. A source for $L$ costs at most $c=3t+\ell-3$: merge the $t$ wire pairs by XOR, compute the label parities by the encoder recurrence with XOR in place of OR (cost $2t-\ell-2$), multiply and add the $\ell$ selected values (cost $2\ell-1$).
+
+However, if the proof of completeness for $Q_{R,l}+L$ uses a source of size $b_R$ for $Q_{R,l}$ and appends $L$ separately, with $b_R+c+1\le S$ on a set of seeds of mass $\gamma$, the same bound works for $v$. Permute only the source for $Q$, then append the original, unpermuted $L$. By invariance the bad payload is accepted on seeds of mass at least $\gamma$. This does not exclude a genuinely joint source saving for the labelled polynomial, or a noninvariant calibration using those labels.
+
+\section{A fixed filler can destroy completeness}
+This obstruction concerns totalization of partial examples, not the choice of a minimum promise separator. It uses an OR-type keyed specification related to the partial-MCSP setting of \cite{hirahara}; the following count is for the explicit specification below.
+
+Let $\ell\ge16$, $\lambda=2^\ell$, $m=\lfloor\ell/2\rfloor$. Choose arbitrary key functions $f_1,\ldots,f_m$ on $\ell$ bits. For each $z$ specify just two opposite row positions:
+\[
+ p_f(z,f_1(z),\ldots,f_m(z))=0,\qquad
+ p_f(z,1+f_1(z),\ldots,1+f_m(z))=1.
+\]
+Every key $f_i$ gives a consistent total completion $h_i(z,\xi)=\xi_i+f_i(z)$. Fix any filler $B(z,\xi)$ independent of the keys, and fill all unspecified entries with $B$.
+
+\begin{lemma}[Exact row count]\label{lem:rows}
+For a fixed $z$, let $p=2^{m-1}$ be the number of antipodal pairs and let $q_z$ count those pairs on which the filler has different values. Varying the key row gives exactly $2p-q_z+1[q_z>0]\ge p+1$ distinct completed rows.
+\end{lemma}
+\begin{proof}
+On an equal-valued pair both orientations change the row, and the two resulting rows are distinct. On a mixed pair one orientation leaves the filler unchanged, the other changes both positions. A changed row identifies its pair by its nonempty difference support. The unchanged row occurs once in the set if any mixed pair exists. Count these possibilities.
+\end{proof}
+Key rows vary independently at all $\lambda$ addresses, so the number of filled tables exceeds $2^{(m-1)\lambda}$ for every fixed filler.
+
+\begin{lemma}[Paid uniform size bound for arbitrary keys]\label{lem:key}
+Every $\ell$-input Boolean function has a source of size less than $17\lambda/\ell$ for $\ell\ge16$.
+\end{lemma}
+\begin{proof}
+Put $k=\lfloor\log_2(\ell/2)\rfloor$. Precompute every function of $k$ low bits: successively joining pairs of smaller functions by three-gate multiplexers costs at most $3\sum_{j=1}^k2^{2^j}\le6\sqrt\lambda$. Decode the high bits and select the prescribed low functions by minterms and OR, using at most $4\,2^{\ell-k}-4<16\lambda/\ell$ gates. Since $6\sqrt\lambda\le\lambda/\ell$ for $\ell\ge16$, the claim follows. This elementary construction is the usual local-coding approach to Boolean synthesis; no new optimal universal-synthesis theorem is asserted.
+\end{proof}
+\begin{theorem}[Budget-preserving partial completion versus fixed filling]\label{thm:filler}
+Pad the $\ell+m$ address bits with at most three unused bits to a multiple $L$ of four. Set $t=2^{L/4}$, $n_0=4t$, and $N=\lceil\sqrt{40\lambda/\ell}\rceil$. For every fixed filler, all sufficiently large $\ell$ admit keys such that a consistent completion has four-partite trace cost at most $N^2$ on $N$ originals, but the filled table's trace has cost greater than $N^2$.
+\end{theorem}
+\begin{proof}
+Eventually $N\ge n_0$ since $n_0=O(\lambda^{3/8})$. By Lemma~\ref{lem:key} and Theorem~\ref{thm:lift}, the trace of $h_i$ has size less than $17\lambda/\ell+1+2n_0<N^2$. Extend by ignoring extra original variables. A table of source cost $\le S=N^2+2n_0-12$ on $L$ address bits has a padded circuit description of logarithmic count at most $(80+o(1))\lambda$, by \eqref{eq:code}. The number of distinct filled tables from Lemma~\ref{lem:rows} has logarithm greater than $(m-1)\lambda$, exceeding that count. Thus one filled $g$ has $C(g)>S$. The reverse bound of Theorem~\ref{thm:lift} and exact dummy padding give $\rho_{N,4}(F_g)>N^2$. Both comparisons concern the same partial instance.
+\end{proof}
+The theorem excludes fixed key-independent fillers at this paid arity and budget. It does not exclude instance-aware completion, and does not provide an NP-hardness reduction.
+
+\section{Semantic common-output credit is not submodular}
+For a set $\mathcal A$ of traces on one common information domain, let $J(\mathcal A)$ be the minimum number of gates in a \emph{single} circuit producing all the specified outputs. Output pointers are free, but a negated output is not automatically free. An alluring inequality is
+\begin{equation}\label{eq:submod}
+ J(\mathcal A\cup\mathcal B)+J(\mathcal A\cap\mathcal B)\le J(\mathcal A)+J(\mathcal B).
+\end{equation}
+It is true for cardinalities of supplied compatible gate sets, not in general for optimized implementations.
+
+\begin{theorem}[Exact guard-chain counterexample]\label{thm:sub}
+Suppose $F(0)=1$ has partial cost $r\ge2$ and there are $g\ge2$ fresh guard variables. For $h_S=\operatorname{tr}_{\le d}[F\prod_{i\in S}(1+z_i)]$, let $\mathcal A$ contain the $g$ nonempty initial intervals of $[g]$ and $\mathcal B$ the $g$ nonempty final intervals, interpreted as the corresponding $h_S$. Then
+\[
+ J(\mathcal A)=J(\mathcal B)=J(\mathcal A\cap\mathcal B)=r+g,
+ \qquad J(\mathcal A\cup\mathcal B)=r+2g-1.
+\]
+\end{theorem}
+\begin{proof}
+Appending each guard costs one gate; its singleton witness makes it essential, so zeroing it deletes a gate while the base complexity remains at least two. Thus $\rho(h_S)=r+|S|$. Each chain is realized with $r+g$ gates and contains the full guard set, which is their sole common trace. The union has $K=2g-1$ distinct nonfree outputs; the two chains share the base and their last output, giving $r+K$ gates.
+
+For a lower bound on any joint source, choose the earliest target-output gate $v$ topologically. After all guards are zero, every target gate computes $F$ on the base information domain. Keep $v$ and replace all other target gates by it, deleting $K-1$ gates. This substitution is acyclic and preserves required outputs on that domain. Before restriction $v$ depended on a guard, so its ancestry contains a gate reading a guard, distinct from those later target gates. After fixing the guards that gate can be removed as unary or constant, with signs absorbed into consuming gate tables. The final single output has complexity $r\ge2$, excluding the literal exception. At least $K$ gates have been removed, leaving a source for $F$. Hence the union costs at least $r+K$.
+\end{proof}
+In the canonical $s=n^2,d=\lceil\log_2 n\rceil$ regime, reserve $g=\lfloor n/3\rfloor$ originals. Counting constant-one traces on the remaining variables and taking a first coefficient-path crossing within $d$ gates of $s-g$ allows exact calibration to $r=s-g$ by additional zero guards reserved inside that base. Hence all individual traces are actual YESs, both chains cost $s$, and the deficit in \eqref{eq:submod} is $g-1$. The counting calibration is existential.
+
+\begin{theorem}[Free output complements do not repair semantic credit]\label{thm:comp}
+For all sufficiently large $n$ there are two families of linear forms on the same $n$ originals, each jointly computable with at most $n(n-1)$ gates, for which the deficit in \eqref{eq:submod} is $\Omega(n^2/\log n)$, even allowing free output complements.
+\end{theorem}
+\begin{proof}
+Choose $q=n$ distinct linear forms $\mathcal Q$ containing both tags $x_1,x_n$, with arbitrary internal variables. There are $\binom{2^{n-2}}n$ such families. The number of size-$\le S$ multi-output circuits is at most $(S+1)16^S(n+S+2)^{2S+q}$, multiplied by $2^q$ if signs are free. For $S=\lfloor n^2/(64\log_2 n)\rfloor$ this count is smaller than the number of families. Distinct forms remain distinct on every cutoff $d\ge1$. Thus choose $\mathcal Q$ with $J(\mathcal Q)>S$.
+
+Compute each form by a forward parity chain starting at $x_1$, adding its internal variables in increasing order and adding $x_n$ last. Deduplicate identical prefixes. Let $\mathcal A$ be the set of all its gate-output forms. There are $|\mathcal A|\le n(n-1)$ gates, and $J(\mathcal A)=|\mathcal A|$ by distinct nonfree outputs. For $\mathcal B$ reverse the procedure, starting with $x_n$ and adding $x_1$ last. Nonfinal outputs of the two constructions contain opposite tags and omit the other. Hence $\mathcal A\cap\mathcal B=\mathcal Q$. The combined constructions omit the duplicate final outputs; no final output is needed as a proper prefix. Their union costs exactly $|\mathcal A|+|\mathcal B|-q$ by the same output count. All forms vanish at the origin, so they are distinct modulo complement as well. The deficit is $J(\mathcal Q)-q=\Omega(n^2/\log n)$.
+\end{proof}
+In particular subtracting $J(\mathcal A\cap\mathcal B)/(\log n)^c$ for any fixed $c\ge0$, even with additive $O(n)$ error, cannot be a universal upper bound for the joint union. The semantic common functions do not identify compatible internal computations. These are genuine sources in the quadratic budget, not a hardness statement for the full scalar indicator.
+
+\section{Restriction fibers and an oracle-extraction obstruction}
+For $m=2^{2^j}$ put $q=\log_2 m$, $k=m/q$, and fix $g=\bigwedge_{i=1}^m x_i$. For every unordered partition $P$ into $k$ blocks of size $q$, set $h_P=\bigvee_{B\in P}\bigwedge_{i\in B}x_i$. These functions are distinct because their inclusion-minimal satisfying supports are the blocks. Each, as well as $g$, has exact cost $m-1$ by essential inputs and its tree.
+
+Compute the block ANDs in $m-k$ gates. Join them by selectable binary operations $(u\land v)\lor((u\lor v)\land\neg z)$, four gates each. At $z=1$ this gives $g$, and at $z=0$ it gives $h_P$, at total cost $S=m+3k-4=(1+o(1))m$. Define $\mathcal F_S(g)$ to be all possible other restrictions of size-$S$ selector circuits and $\mathcal C_S(m)$ the size-$S$ function class. Then
+\[
+ |\mathcal F_S(g)|\ge\frac{m!}{(q!)^k k!}.
+\]
+A rooted depth-first circuit encoding of $t\ge1$ trimmed gates records four truth bits per gate, a new-gate/reference flag for each of its $2t$ child slots, and $t+1$ reference slots (exactly $t-1$ child slots first visit a gate). Each reference names an input, constant or previously encountered gate. Invalid descriptions are ignored. Including zero-gate circuits gives
+\[
+ |\mathcal C_S(m)|\le (S+1)64^S(m+S+2)^{S+1}.
+\]
+The logarithm of this bound is $m\log_2 m+O(m)$ at the displayed $S$, whereas Stirling's formula gives the partition count logarithm $m\log_2 m-m\log_2\log_2 m-O(m)$. It follows that
+\[
+ 0\le\log_2|\mathcal C_S(m)|-\log_2|\mathcal F_S(g)|=O(m\log\log m).
+\]
+Thus a universal entropy penalty $\Omega(C(g)\log C(g))$ for this selector fiber is false. The example uses $C(g)=m-1$, not superlinear complexity in the address arity. It also does not contradict coding inequalities in other resource models, such as printing-time public-randomness complexity.
+
+\begin{theorem}[Few selector switches do not imply cheap one-call extraction]\label{thm:one}
+Let $m$ be divisible by four. On two equal disjoint input blocks let $P,Q$ be their parities, $h=P\lor Q$, and $g=P+Q$. Both have exact cost $m-1$. A joint selector of cost $m+2$ has $z$ entering only one gate. Nevertheless every circuit computing either function with one oracle call to the other and $v$ ordinary gates requires $v\ge m/4$.
+\end{theorem}
+\begin{proof}
+The selector is $(P+Q)+((1+z)PQ)$, with three additional gates beyond the XOR source for $g$. Both functions depend on all originals. The selector uses an AND-NOT gate on $z,PQ$.
+
+For a one-call circuit, at most $2v$ distinct original variables feed ordinary gates directly. Call them covered. If $v<m/4$, there is an uncovered variable in each block. Fix all other variables to zero. When the oracle is $g$, all available dependence on these two variables is through one affine bit; a unary function of an affine bit cannot equal their OR.
+
+For the reverse direction, fix the covered variables. The remaining set $U$ has size at least $m-2v>m/2$. The $h$ oracle answer is an OR of two affine forms of the uncovered variables, each involving at most $m/2$ input slots. If their linear parts are independent it has density $3/4$, and no unary function of it is the balanced target parity. If their span has rank at most one, to produce parity of all $U$ that span must contain the full parity; one of the forms must involve all $U$. Its $m/2$ slots cannot do so. A direct output wire cannot compute either target, so there is no omitted zero-gate exception.
+\end{proof}
+This theorem refutes extracting a cheap one-call oracle representation from few switches and a small restriction deficit alone. It does not refute arbitrary multi-call representations or extraction under a stronger superlinear-complexity assumption.
+
+\section{A distinct total-function direct-sum failure}
+Even on disjoint ordinary input blocks, generic additive XOR cost can fail beyond polylogarithmic losses. This observation uses classical fast matrix multiplication, not a new multiplication identity. Fix $0<\delta\le1$ and let $m$ be dyadic, $h=2^{\lfloor\delta\log_2 m\rfloor}$. Among the $2^{hm}$ binary matrices $A$ of shape $h\times m$, counting supplies $g_A(x,y)=x^\top Ay$ of ordinary circuit size $\Omega(hm/\log m)$. The functions are distinct by evaluation on unit-vector pairs. Use $m$ independent copies. Their XOR is the inner product of the $h\times m$ matrix of the $x$ columns with $AY$, where $Y$ has $m$ columns of $y$ inputs. Tiling into $h\times h$ products and using Strassen's seven-product identity over $\F$ \cite{strassen} computes this with $O(m^2h^{\omega-2})$ ordinary gates, $\omega=\log_2 7$; the additions and final $2hm-1$ product-and-XOR gates fit the same bound. The ratio to $mC(g_A)$ is $O(\log m/h^{3-\omega})$, smaller than every fixed inverse power of $\log m$. This is a nonexplicit counting example at intermediate polynomial circuit complexity. It is not a direct-sum lower bound or a result about all functions.
+
+\section{Scope}
+The four-partite lift uses the global low-weight domain. Its reversal and all budget comparisons are paid. The anchor failures require precisely the common-law or invariance hypotheses stated; the labelled construction is not dismissed when completeness uses joint savings. The fixed-filler count concerns key-independent filling. Finally, the semantic multi-output and selector-fiber failures do not determine the size of a minimum full exact-range indicator. The total-function direct-sum observation is classical in mechanism and is included only to clarify the distinct paid sharing obstruction.
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{hirahara} S. Hirahara, \emph{NP-hardness of learning programs and partial MCSP}, FOCS 2022; ECCC TR22-119. \url{https://eccc.weizmann.ac.il/report/2022/119/}.
+\bibitem{strassen} V. Strassen, \emph{Gaussian elimination is not optimal}, Numerische Mathematik 13 (1969), 354--356. \url{https://doi.org/10.1007/BF02165411}.
+\end{thebibliography}
+\end{document}

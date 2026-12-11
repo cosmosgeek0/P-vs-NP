@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Conditional circuit bounds for exact low-weight trace recognition}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}We consider exact membership in the set of low-weight Boolean traces having a source circuit of prescribed size. The entire coefficient vector is supplied, but the source is required to agree only on the information set. Assuming $\NP\subseteq\Ppoly$, we obtain, uniformly over all degrees, a bound $dD+O(Dn^2\log^4 n)+n^{O(1)}$ for source budget $n^2$. The unknown exponent of the conditional short decision kernels occurs only in the additive term. The construction combines bounded-domain majority prediction, storage of the complete prediction record, and exact prefix merging. We distinguish this from wide-gap membership, give counterexamples to shortcuts that discard correct predictions, and record the costs of packed indexing and an evaluation-speedup reduction. The result is conditional, not a circuit lower bound.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{One exact language and a short merge kernel}
+For every $n,d,s$, membership in $E_{n,d,s}$ is verified by guessing a source description and evaluating it at every information point. With $n,s$ in unary this is a single NP language; in particular the language rejects malformed parameter encodings. For $d=4,s=n^2$ this gives a total NP language on the canonical coefficient lengths (with other lengths rejected). This argument alone gives a polynomial in the entire explicit input length, not the finer bound below.
+
+Assume throughout the conditional algorithm sections that $\NP\subseteq\Ppoly$. Every fixed $\Sigma_2^P$ language then has polynomial-size circuits. Indeed, the inner universal predicate of an existential--universal description is a fixed coNP language, and has polynomial-size circuits by complementation. Feed the appropriate inner-circuit description, with the outer input fixed, to one fixed existential circuit satisfiability language. The resulting circuits have a fixed polynomial exponent. This argument does not assert that the families are uniformly constructible.
+
+Order $I_{n,d}$ lexicographically. Maintain a valid size-$s$ description $C$ agreeing with the scanned value prefix. Given the next address $x$ and bit $b$, ask for a valid description $C'$ of size at most $s$ such that
+\[
+ C'(x)=b,\qquad C'(y)=C(y)\quad(y\in I_{n,d},\ y<x).
+\]
+The predicate with an additional prescribed prefix of the new description is one fixed $\Sigma_2^P$ language on $\poly(n+s)$ bits. Successively fixing the $B(n,s)$ new description bits recovers a witness or detects failure. The previous witness encodes all earlier requirements, not the input's unprocessed tail. The invariant proves exactness by induction: a full source witnesses every update, and a successful final witness agrees everywhere on the information set. Unrolling yields
+\begin{equation}\label{eq:initial} C(H_{n,d,s})\le D_{n,d}(n+s+2)^{K}
+\end{equation}
+for one fixed $K$ (enlarged to include the subset transform). This is the partial-domain application of the Stream-Merge framework of McKay, Murray and Williams \cite{mmw}, not a new generic search-to-decision equivalence for exact membership. Under $\mathrm P=\NP$ it also gives a uniform algorithm in $D\poly(n+s)$ time.
+
+\section{A leading exponent independent of the kernel exponent}
+\begin{theorem}\label{thm:scan}
+If $\NP\subseteq\Ppoly$, there exist constants $C,J,n_0$ such that, for every $n\ge n_0$ and every $1\le d\le n$,
+\[
+ C(H_{n,d,n^2})\le dD+C D n^2\log^4(n+2)+(n+2)^J.
+\]
+The unknown conditional polynomial exponent occurs only in the additive term; the constants and starting length are common to all $d$.
+\end{theorem}
+\begin{proof}
+We use relative approximate counting for a fixed polynomial-time witness relation under the stated assumption. The existence of simultaneous polynomial-size counting approximators is Corollary 4.3 of Oliveira, Pich and Santhanam \cite{ops}. For clarity, encode $n,s$ in unary and require a valid padded $B$-bit source, with any further witness padding zero. A history $L$ is a list of at most $R=4(B+1)$ pairs of an original address and its label, padded to this capacity. Let $V_L$ be the pool of source descriptions consistent with $L$, and $N_{L,x,b}$ the number of its members outputting $b$ at $x$. Multiplicities of descriptions are allowed. The approximator $A$ for this single relation is polynomial in $n+s$; for all histories and addresses at a fixed length it satisfies
+\[
+ (15/16)N\le A(N)\le (17/16)N.
+\]
+Here $A(N)$ denotes the output on the query defining the count $N$, not an algorithm given $N$ itself. Counts equal to zero are detected exactly. Fixing randomness simultaneously over all queries, as in \cite{ops}, makes the approximation valid for adaptive histories as well.
+
+\paragraph{Fixed short predicates.} Set $s=n^2$. We will partition the information values into consecutive blocks; a block is specified by two address endpoints $\ell,u$, including an end-of-domain sentinel. The following two languages are fixed before the block length is chosen.
+\begin{enumerate}
+\item Given $A,L,\ell,u$, a tuple length $M\le n$, and a prescribed tuple-description prefix, ask for a tuple of $M$ valid descriptions in $V_L$ extending that prefix, such that its majority bit $b_x$ satisfies
+\[3 A(N_{L,x,b_x})\ge A(|V_L|)\qquad(x\in I_{n,d}\cap[\ell,u)).\]
+\item Given a previous size-$s$ source $C$, endpoints, a prescribed description prefix, and a succinct record $W$ of the current block, ask for a valid size-$s$ description $C'$ extending the prefix and satisfying
+\[C'(x)=C(x)\ (x\in I_{n,d},x<\ell),\quad C'(x)=W(x)\ (x\in I_{n,d}\cap[\ell,u)).\]
+\end{enumerate}
+The record $W$ will consist of at most $R+1$ tuples and their phase endpoints, plus at most $R$ exceptions. Its bit at a given original address is obtained by locating its phase and evaluating the indicated tuple. All supplied descriptions and records have polynomial length in $n$ under the fixed cap $M\le n$. Both languages have a fixed existential--universal verifier: the universally quantified object is an $n$-bit address. The code of $A$ is ordinary input data to the first verifier, not a new oracle or a change of its definition. Malformed records have a bounded rejecting interpretation. Thus the short predicates have polynomial-size circuits under the assumption, including prefix queries to recover their witnesses.
+
+Choose the advice first. There is a single fixed exponent $J_0$ bounding the entire exceptional processing cost per block: interpretation of all advice, $R$ tuple searches of at most $MB+1$ prefix queries each, construction and archival of the records, one $B$-bit merge search, initialization, and state output. All these costs are polynomial under the cap $M\le n$. Only after $J_0$ is fixed put
+\[
+ Q=n^{J_0+2},\qquad M=256(\lceil\log_2(Q+1)\rceil+1)+1.
+\]
+For large $n$, $M$ is odd, $M=O(\log n)$, and $M\le n$. The short languages and their exponent have not changed. Partition the $D$ values into blocks of at most $Q$ consecutive information points. Endpoints are constants of the block circuits; the interval may contain many more than $Q$ ambient cube addresses, but only information points are certified.
+
+\paragraph{Local prediction.} Reset the pool to all valid descriptions at the start of each block. If it is nonempty, choose a tuple passing the first predicate. To see existence, sample $M$ descriptions independently and uniformly from the pool. For a bit with true frequency below $2/5$, the probability it wins a sample majority is at most $\exp(-M/50)$ by the Bernoulli concentration bound. A union bound over the two labels and at most $Q$ points is smaller than one. A tuple whose winning label has true mass at least $2/5$ everywhere satisfies the approximate certificate, since $3(15/16)(2/5)>17/16$. Conversely the certificate ensures selected true mass at least $(15/17)/3=5/17$.
+
+Scan the block once. On a correct prediction continue; on a mistake save its actual label and address, restrict the pool to descriptions having that label, and choose a new tuple if the pool is nonempty. Every mistake reduces the count by a factor at most $12/17<3/4$. Since $|V_L|\le2^B$, after $R$ mistakes a nonempty pool is impossible. A genuine global source never leaves a pool. Save every tuple, its interval of use, and the exceptions. This defines the full block word $W$ exactly: use the majority that processed a point, with its actual label substituted at the mistake endpoints. There is no claim that later pool members agree with earlier correctly predicted bits.
+
+\paragraph{Exact merge.} At the end of the block, use the second predicate to obtain a size-$s$ source matching the old source on the earlier prefix and $W$ on the new block. If none exists, reject. A full source is a witness to every successful merge because $W$ is exactly the supplied block. Conversely, induction proves that the carried source matches the entire processed prefix. A successful last merge therefore certifies exact membership. Crucially, the counting pool is reset and is not conditioned on the old source on the entire prefix: that would change the simple counting relation to one with a universal condition.
+
+\paragraph{Cost.} Evaluating a variable size-$s$ binary circuit on an address on a multitape Turing machine takes $O((n+s)\log^2(n+s+2))$ time (Pippenger's evaluation theorem, as stated and proved in exposition in Shalunov \cite[Theorem 2.1 and Appendix A]{shal}). Maintain the current tuple on local tapes, and touch the longer advice and archived tuples only during the exceptional updates. Enumerating successive information points does not require traversing $2^n$ ambient addresses: keep the list of selected indices and generate the next support in lexicographic order, with even a quadratic-in-$n$ bound per successor sufficient here. The $M=O(\log n)$ evaluations, majority, comparison, and enumeration cost $O(n^2\log^3(n+2))$ per value. One block transducer, with the carried source and rejection flag as output, takes
+\[
+ T_{\rm block}=O(Qn^2\log^3(n+2)+n^{J_0})
+\]
+time on all inputs, with explicit caps for malformed data. We use the $O(T\log T)$ circuit simulation of multitape computations (Pippenger--Fischer \cite{pf}; see also the whole-configuration construction in Shalunov \cite[Appendix B]{shal}). The outgoing description bits are obtained jointly from the final configuration, not by repeating a simulation separately for every bit. All tapes and finite-control operations, including advice evaluation, are paid. As $Q$ is a fixed polynomial in $n$, $\log T_{\rm block}=O(\log(n+2))$. Cascading the block circuits, on their own separate raw input intervals, costs
+\[
+ O((D/Q+1)(Qn^2\log^3(n+2)+n^{J_0})\log(n+2))
+ \le C D n^2\log^4(n+2)+(n+2)^J.
+\]
+The last block processes its true length. There is no dynamic access to the whole $D$-bit word. Prepend the at-most-$dD$-gate coefficient-to-value transform. This proves the theorem.
+\end{proof}
+
+\begin{corollary}
+For $d=\lceil\log_2 n\rceil$, an infinitely-often lower bound $C(H_{n,d,n^2})>D n^{2+\epsilon}$ for any fixed $\epsilon>0$ would imply $\mathrm P\ne\NP$. For ordinary complete truth-table input ($d=n$, $N=2^n$), the conditional bound is $N(\log N)^{2+o(1)}$, so an infinitely-often lower bound $N(\log N)^{2+\epsilon}$ for exact $\MCSP[n^2]$ would also suffice.
+\end{corollary}
+\begin{proof}
+In the first case $\log D=\Theta(\log^2 n)$, so the additive fixed polynomial is negligible. In the second case omit the coefficient transform; $n=\log_2 N$. In both cases $\mathrm P=\NP$ would imply the assumed nonuniform inclusion. No such lower bound is proved here. In particular, the exponent $2$ should not be applied to an unrelated source budget or a wide-gap completion without a separate reduction.
+\end{proof}
+
+\section{Why the complete prediction record and the prefix matter}
+A concrete failure already occurs for $n=d=2,s=0$. Order addresses $00,10,01,11$. The complete source pool consists of $0,1,x_1,x_2$. The majority of the tuple $(1,x_1,x_2)$ is OR, and its selected label has at least one third of the pool at every point. If the input word is XOR, prediction is correct at the first three addresses and wrong at $11$. The final mistake pool is the singleton $\{0\}$, but XOR has no zero-gate source. The record of predictions and exceptions, unlike the final pool, distinguishes this NO. Independently feasible chunks do not suffice either: the OR word $0111$ (in the displayed address order) has each consecutive two-point chunk consistent with a zero-gate source, but not the whole word.
+
+A more general obstruction applies to replacing the merge predicate by one exact-membership query on the old witness with only the next bit changed. Suppose a sufficiently large arity has a trace of minimum source size greater than $s$. Choose the least active arity $m$ for which this holds. Split a hard trace by its first variable $u$. Its zero cofactor has a size-$s$ source, and the one cofactor has one as well by arbitrary extension from the smaller care ball before invoking minimality. Pad both sources to the original arity. Begin with the trace of the one-cofactor source ignoring $u$, and replace its $u=0$ block successively by the zero-cofactor values. At the end the resulting trace is the hard trace. At the first YES-to-NO step, the processed prefix still has a size-$s$ completion, namely the zero-cofactor source. The old-tail-filled query is NO, but prefix extension is YES. This is a value-bit change, whose direct source patch costs at most $n$ gates (signed minterm and XOR), not a degree-$d$ coefficient patch. The construction is existential and concerns exact membership only.
+
+\section{Paid indexing and a uniform batch-evaluation consequence}
+Let $m=\lceil\log_2 D_{n,d}\rceil$. Order supports by size and then colexicographically. For $S=\{i_1<\cdots<i_j\}$, its zero-based index is
+\[
+ r(S)=\sum_{h<j}\binom nh+\sum_{t=1}^j\binom{i_t-1}{t}.
+\]
+This has a binary rank circuit of size $O(n(d+1)(m+1))$: scan the $n$ original bits with a one-hot running count $0,\ldots,d$, select the appropriate fixed binomial summand and add it to the accumulator at each step. A sum of disjoint selected constants needs $O(dm)$ binary gates, and a ripple adder needs $O(m)$. Select the final layer offset using the count. The inverse, on valid indices, first selects the size layer and subtracts its offset. With residual weight $t$ and rank $r'$, descending position $i$ is included iff $t>0$ and $r'\ge\binom{i-1}{t}$. Subtract that constant on inclusion and decrement $t$. Pascal's identity proves $0\le r'<\binom it$ at each stage. One-hot count, constant selection, comparison and subtraction cost $O((d+1)(m+1))$ per stage. Invalid indices are masked to zero. Consequently if $V_a$ is the padded total $m$-bit-addressed value function (first $D$ entries are the information values, others zero),
+\begin{equation}\label{eq:index} \rho_{n,d}(a)\le C(V_a)+e,\quad C(V_a)\le\rho_{n,d}(a)+b,\quad e,b=O(n(d+1)(m+1)).\end{equation}
+These bounds are about one packed source, not a free decoder on the outer coefficient input.
+
+\begin{proposition}
+Let $d=\lceil\log_2 n\rceil$. Suppose there is a uniform deterministic algorithm that, on a variable size-$\le n^2$ source description, tests whether its information values are all zero in time $D n^{2-\delta}\polylog(n)+n^K$ for fixed $0<\delta<2$ and $K$. Then general Circuit-SAT on $N$ variables and at most $N^c$ gates can be decided in time $2^{N-\Omega(\sqrt N)}$ for each fixed $c$.
+\end{proposition}
+\begin{proof}
+For a circuit of size $P\le N^c$, take the largest $n$ with
+\[
+ m(n)+a(n)\le N,\quad a(n)=\left\lfloor\log_2\frac{n^2}{16(P+1)}\right\rfloor\ge0,
+\]
+where $m(n)=\lceil\log_2D\rceil$. Enumerate the remaining $b=N-m-a$ input bits externally; for each setting OR-expand the next $a$ bits. This leaves a circuit on $m$ bits of size at most $2^a(P+1)\le n^2/16$. Compose each of its two leading-bit cofactors with the last $m-1$ bits of the rank circuit. Every $m-1$ bit string occurs, since $D\ge 2^{m-1}$, so testing both resulting information tables for zero tests the expanded circuit exactly. The new sources have size at most $n^2/16+O(n\log^3 n)<n^2$. The main running time is bounded by
+\[
+ O(2^b D n^{2-\delta}\polylog n)\le O(2^N(P+1)n^{-\delta}\polylog n).
+\]
+The jumps of $m$ are $O(\log n)$: at a degree increase $D(n+1)/D(n)\le n+2$, and at fixed degree the ratio is at most two. Thus maximality gives $b=O(\log n)$, and $\log_2n=(1+o(1))\sqrt N$ by $\log_2D=(\log_2n)^2+O(\log n\log\log n)$. The additive term, enumeration and circuit construction overhead are $2^{O(\sqrt N)}$ times fixed polynomial factors, and the claimed saving follows. Integer parameters and binomial sums are constructible in the same time budget.
+\end{proof}
+This is a uniform algorithmic consequence, not a consequence of an arbitrary nonuniform batch circuit. Williams's algorithm-to-lower-bound result \cite{williams} then gives $\mathrm{NEXP}\not\subseteq\Ppoly$, not $\mathrm P\ne\NP$. Recomputing whole tables after every adaptive prediction phase would not automatically amortize this batch time in Theorem~\ref{thm:scan}.
+
+There is an obstruction to the stronger proposal of an independently reset, inexpensive point decoder for every source. A coefficient-by-coefficient path from zero to a counting-hard word has a last size-$s$ trace with $s-d<\rho\le s$, since one coefficient flip costs at most $d$ gates. Hardwiring any prepared state for this source into an ordinary query circuit of size $o(n^2)$ would contradict that bound (use \eqref{eq:index} if its input is the packed address). A polynomial-factor faster independent point evaluation, with only polylogarithmic conversion overhead and no free random-access storage, is therefore impossible for all sources. Joint stateful enumeration is not excluded.
+
+\section{Relationship to existing results}
+The short prefix-merge mechanism and the near-linear-with-polynomial-overhead conditional implication are applications of \cite{mmw}. The consistency counts and shrinkage of the description pool use the established relative approximate-counting result \cite{ops}. The particular refinement above is to predict a polynomial-size interval with a small tuple, record all its phases, then merge exactly; choosing the block length after fixing the short-kernel exponent separates the repeated cost from the exceptional cost. The original full-table and single-bit merge bounds are not claimed as new. The sparse-signature technique at the much smaller source budget $s=\lceil\log_2 n\rceil^2$ addresses a different parameter regime, so the bounds in this paper neither replace it nor assert a sharper leading constant there. We make no priority claim for the combination of standard algorithmic mechanisms.
+
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+
+\begin{thebibliography}{9}
+\bibitem{mmw} D. M. McKay, C. D. Murray, R. R. Williams, Weak lower bounds on resource-bounded compression imply strong separations of complexity classes, STOC 2019, Section 4 and Theorem 1.4. \url{https://people.csail.mit.edu/rrw/MCSP-MKTP-stoc19.pdf}.
+\bibitem{ops} I. C. Oliveira, J. Pich, R. Santhanam, Hardness magnification near state-of-the-art lower bounds, \emph{Theory of Computing} 17(11), 2021, 1--38, Corollary 4.3. \url{https://theoryofcomputing.org/articles/v017a011/}.
+\bibitem{shal} Y. Shalunov, Improved bounds on the space complexity of circuit evaluation, ECCC TR25-078, 2025, Theorems 2.1--2.2 and Appendices A--B. \url{https://eccc.weizmann.ac.il/report/2025/078/}.
+\bibitem{pf} N. Pippenger, M. J. Fischer, Relations among complexity measures, \emph{J. ACM} 26(2), 1979, 361--381. \url{https://doi.org/10.1145/322123.322138}.
+\bibitem{williams} R. R. Williams, Improving exhaustive search implies superpolynomial lower bounds, STOC 2010, Theorem 1.1. \url{https://people.csail.mit.edu/rrw/improved-algs-lbs2.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Minimum Boolean separators need not respect source-cost levels or symmetries}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}For a source-size promise, the optimal recognition circuit is minimized over all labels in the gap. We give an exact finite example in the full binary basis: the optimum is five gates, both exact endpoint predicates need at least seven, and the optimum among original-variable-permutation-invariant separators is six. Every five-gate separator splits a single source-cost level. We then prove a cofactor-envelope bound for arbitrary shared circuit DAGs, and give actual-source obstructions to inferring joint witness realizability, gate shrinkage, or inexpensive closure normalization from local witnesses. These are results about the distinction between exact indicators and freely completed promises; they do not assert a superlinear lower bound for general source-size recognition.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{An exact small promise}
+\begin{theorem}\label{thm:small}
+At $n=d=3$, $s=0$, $T=1$, the minimum separator size is
+\[
+ q_{3,3}(0,1)=5.
+\]
+Both exact indicators $1_{E_0},1_{E_1}$ have size at least seven. Every size-five separator accepts some and rejects some traces of source cost exactly one. The minimum size subject to invariance under permutations of the three original variables is six.
+\end{theorem}
+\begin{proof}
+The full Boolean domain is the information set in this example. There are five zero-gate functions $0,1,x_1,x_2,x_3$. The one-gate range consists exactly of functions with at most two essential inputs, since the gate basis contains every two-input truth table. It has size $2+3\cdot2+3(16-2-4)=38$.
+
+Order the eight coefficient coordinates as constant, three linear, three quadratic, cubic. Consider
+\[H(a)=\neg(a_{12}\vee a_{13}\vee a_{23}\vee a_{123}\vee(a_2\wedge a_3)).\]
+Combine the nonlinear coordinates in three OR gates, compute the linear pair in one AND, and combine both with a NOR. Every zero-gate function is accepted. Accepted functions are affine with at most two essential variables, and hence are in $E_1$. This separator has five gates and accepts twelve words.
+
+Each nonlinear input is essential to every separator. The following pairs of genuine YES and NO functions differ only in the indicated coefficient:
+\begin{center}
+\begin{tabular}{ccc}\toprule
+Coordinate&YES&NO\\\midrule
+$12$&$x_3$&$x_3+x_1x_2$\\
+$13$&$x_2$&$x_2+x_1x_3$\\
+$23$&$x_1$&$x_1+x_2x_3$\\
+$123$&$0$&$x_1x_2x_3$\\\bottomrule
+\end{tabular}
+\end{center}
+A NO has three essential original inputs. At least two linear coordinates must be essential: a predicate reading only one linear coordinate $i$ cannot distinguish $x_i$ from $x_1+x_2+x_3$ (all other inspected coefficients agree). Reading none cannot distinguish the latter from zero. Thus at least six coefficient inputs are essential, requiring at least five binary gates. At equality the constant and exactly one linear coefficient $i$ are ignored. Let the other two linear coordinates be $j,k$. Ignoring $i$ forces acceptance of $x_i+x_j$ from the acceptance of $x_j$, and rejection of $x_j+x_k$ from the rejection of $x_1+x_2+x_3$. Both have source cost exactly one. No optimum can be defined solely by the numerical source cost, even with an arbitrary assignment to that cost level.
+
+The exact indicator of $E_0$ depends on all eight inputs. A constant-coordinate witness is $x_1$ versus $1+x_1$; a linear-coordinate witness toggles it at a different positive literal; nonlinear-coordinate witnesses toggle it at zero. Hence its size is at least seven.
+
+The exact indicator of $E_1$ depends on all seven nonconstant inputs. Its complement $G$ is the monotone predicate that the union of the active monomials covers all three original variables. A minterm of $G$ is the set of coefficient positions $\{12,13\}$. A minimal zero certificate is the set $\{1,12,13,123\}$ fixed to zero, and the intersection has size two. A monotone read-once AND/OR tree has singleton intersection of each minterm and minimal zero certificate (the necessary direction of Gurvich's criterion): at an AND root a minterm combines both children and a minimal zero certificate comes from one; at OR the roles reverse. Induction proves the assertion. A monotone function represented by an essential read-once binary tree can be represented by an AND/OR tree: choose the sign of each child so that an essential cofactor of the parent exposes it as a monotone function. The resulting root is monotone and essential in both child values, hence AND or OR; recurse on the children. Thus $G$ is not read-once. A six-gate source on seven essential inputs would be read-once. Complementing its last gate gives the same tree for $G$, impossible. So $C(1_{E_1})\ge7$.
+
+Permutation invariance makes either all or none of the three linear inputs essential. The first case is required, so at least seven coefficient inputs are essential and six gates are necessary. They suffice for
+\[H_{\rm sym}=\neg(a_{12}\vee a_{13}\vee a_{23}\vee a_{123}\vee(a_1\wedge a_2\wedge a_3)).\]
+This accepts fourteen words. It rejects all NOs and accepts every zero-gate source. The proof covers all possible total completions, not a selected class of circuit topologies.
+\end{proof}
+\noindent The counts are finite and can be checked by enumerating the 256 ANFs. The lower bounds are the essential-variable and read-once arguments above, not an inference from an incomplete circuit enumeration. They do not show that the same symmetry phenomenon necessarily occurs at growing budgets.
+
+\section{Minimum circuits and shared cofactor envelopes}
+Let $H$ be a globally minimum separator, of size $q$, trimmed to its output cone. Its true YES and NO sets are $E_s$ and $\F^D\setminus E_T$. Replacing any gate by a constant or parent removes at least that gate after simplification; consequently each such replacement must make a mistake on a true YES or a true NO. An erroneous output on a gap input alone is not sufficient. For a gate $g$, denote by $H_b$ the output with $g$ forced to $b$. A YES-sensitive fault is a true YES $a$ with $H_{1-g(a)}(a)=0$; a NO-sensitive fault is a true NO with $H_{1-g(a)}(a)=1$.
+
+\begin{theorem}\label{thm:envelope}
+Force a set $W$ of $k$ gate outputs simultaneously to independent bits $z\in\F^k$, permitting ancestor-overlapping cut wires. Let $P$ be the gates removed when evaluation is stopped at these wires, and write $p=|P|$. For each surviving gate $v$, let $S_v$ be the subset of cut bits that can reach it without crossing another cut wire. The AND and OR envelopes of all complete cofactors each have size at most
+\begin{equation}\label{eq:envelope}
+ \sum_{v\notin P}2^{|S_v|}+2^k-1\le q-p+(2^k-1)(r+1),
+\end{equation}
+where $r$ counts the surviving gates affected by the cut. If $p>(2^k-1)(r+1)$ then some forced joint fault rejects a true YES and some (possibly different) forced joint fault accepts a true NO.
+\end{theorem}
+\begin{proof}
+In topological order, compute one copy of each surviving gate for each assignment to its own relevant set $S_v$. At every incoming edge use the restriction of that assignment to the parent's relevant set, or the specified forced bit. This produces every complete cofactor while sharing all unaffected computations. The envelope needs at most $2^k-1$ combining gates. This proves the first expression; bounding the additional copies for each affected gate by $2^k-1$ proves the second.
+
+The original execution on input $a$ equals the cofactor at the endogenous values of all cut gates. If every cofactor accepts every true YES, their AND is a valid separator: on a true NO at least the endogenous cofactor rejects. If every cofactor rejects every true NO, their OR is valid by the dual argument. Either construction would contradict global minimality under the strict saving hypothesis. The two fault types therefore both occur.
+\end{proof}
+For one cut gate the cost specializes to $q-p+r+1$; $p$ counts only ancestors with no bypass to the output, not the entire ancestry. If the two cofactors are pointwise ordered, minimum status already forces the two opposite kinds of critical witnesses by constant pruning. The theorem does not require or imply that a true NO witness has a small source.
+
+If for every external input the cofactor function of the forced bits has Boolean degree at most $\ell$, it suffices to take forced assignments of weight at most $\ell$. A degree-$\ell$ polynomial is constant exactly when its values there are that constant. Put $K=\sum_{j\le\ell}\binom kj$ and $K_v=\sum_{j\le\min(\ell,|S_v|)}\binom{|S_v|}j$. The same construction costs
+\[\sum_{v\notin P}K_v+K-1\le q-p+(K-1)(r+1).\]
+For affine cofactor dependence $K=k+1$. It is essential that the bound be on the outer forced-wire function, not on the low-degree source represented by its input.
+
+\section{Limits of local witnesses}
+For the remainder take $d=\lceil\log_2n\rceil$, $s=n^2$, $T=10n^3$ with $n$ sufficiently large. Choose an actual NO $b$ by description counting. Both the all-zero and the all-one coefficient word are cheap sources (the latter is the low-weight trace of the all-zero-input minterm), so $b$ has both kinds of coordinate. Let $Z=\{i:b_i=0\}$ and $O=\{i:b_i=1\}$. The two private cones
+\[g_0(a)=\bigvee_{i\in Z}a_i,\qquad g_1(a)=\bigwedge_{i\in O}a_i\]
+have the desired signatures zero and one individually on actual YESs $0$ and $1^D$. Jointly $(g_0,g_1)=(0,1)$ specifies precisely $b$. Each cone is individually optimal, and the joint equality test has exactly $(|Z|-1)+(|O|-1)+1=D-1$ gates, also optimal. Small cut width, local optimality, and individually realized source signatures do not imply a common source realizing the signature. This equality test is not a full separator, so it does not disprove a new theorem specific to globally minimum full separators.
+
+There is a different valid whole-word compilation. If the entire target information-value word factors as $G(C_1(x),\ldots,C_t(x))$ through the pointwise profile of $t$ actual size-$s$ sources, its source cost is at most $ts+3(2^t-1)$ by a full multiplexer tree. For $t\le3\log_2 n$ this is less than $10n^3$ for large $n$. The hypothesis concerns original addresses $x$, not outer gate values on several coefficient words. In the example above the two source value profiles only separate the zero address from the others, and no such combiner realizes the hard word. Likewise, arbitrary labels on at most $n$ prescribed information points can be realized using signed point minterms and XOR at cost at most $n^2$; this does not extend to a prescribed full word.
+
+\section{Restriction and closure normalization}
+Original-variable zeroing $R_U$ deletes every coefficient whose support is not contained in $U$. It never increases $\rho$ and does not change the declared budget. For a valid separator $H$, its canonical zeroing core
+\[H^\downarrow(a)=\bigwedge_{U\subseteq[n]}H(R_U a)\]
+is a valid separator and is the largest zeroing-closed subset of its acceptance set. The identity restriction excludes every true NO and zeroing preserves all true YESs. This semantic fact does not give a cheap circuit for the core.
+
+\begin{theorem}\label{thm:projection}
+For the above growing parameters, choose any verifier $V(x,z)$ on $p+r$ bits with $2p+r\le\lfloor n/2\rfloor$. There is a valid separator $H'$ of size $q+O(D+C(V))$, where $q=q_{n,d}(s,T)$, and an encoding $x\mapsto a_x$ using constants, copies and at most $p$ negations such that
+\[H'^\downarrow(a_x)=\bigwedge_{z\in\F^r}V(x,z).\]
+In particular, if $C(V)=O(q)$ then $H'$ is within a constant factor of optimum. No hardness for the universal projection is asserted.
+\end{theorem}
+\begin{proof}
+Reserve $k=\lceil n/2\rceil$ original variables for an anchor. Put $L=\binom kd$, let $B=B(k,2s)$ from \eqref{eq:code}, and take $w=\lceil3B/\log_2 L\rceil$. For large $n$, $w\le\sqrt L$ and $\log_2\binom Lw\ge w\log_2(L/w)>B$. Some weight-$w$ homogeneous anchor word $b$ therefore has $\rho(b)>2s$, while direct monomial synthesis costs at most $dw-1=O(s)<T$. This is a nonuniform counting choice. Padding preserves its source size by zero restriction.
+
+The orbit of $b$ under original-variable zeroings has an $O(D)$ recognizer. Check that coefficients vanish off its fixed support $\mathcal S$; for each original variable $i$ compute the OR $u_i$ of the selected coefficients in $\mathcal S$ containing it. Then test $c_S=\bigwedge_{i\in S}u_i$ for each $S\in\mathcal S$. These equations characterize the orbit: an active monomial forces its variables to remain, and retaining exactly the forced variables gives the proposed word. The cost is $O(D+dw)$.
+
+Define a family of words consisting of an orbit member, arbitrary singleton coefficients on $2p+r$ other variables, and zero elsewhere. The first $2p$ singleton positions are paired to encode input bits by one-hot rails. Every word of the family has source size at most $dw+2p+r<T$. With intact anchor $b$ it has size greater than $2s$, since zeroing the singleton variables recovers $b$. Thus such words are in the gap, never actual YESs. Take a minimum full separator and modify it only inside this family: accept automatically if the anchor is not intact or a rail pair is invalid; otherwise output $V(x,z)$. This preserves every true label and costs $q+O(D+C(V))$. A valid separator accepts zero; if it ignores $j$ coordinates, it accepts the corresponding $2^j$-element face. By counting at cutoff $T$, $j\le B(n,T)=O(n^3\log n)$, so $q=\Omega(D)$. This proves the constant-factor claim.
+
+For $a_x$, take the intact anchor, valid rails for $x$, and all witness singleton bits equal to one. Every zeroing stays in the family. A changed anchor or invalid input rail is accepted by construction. In the remaining restrictions $x$ stays fixed and the witness bits independently range over all $z$. The conjunction is exactly the displayed universal projection. The encoded inputs require at most $p$ paid negations. Thus $C(\forall z\,V(x,z))\le C(H'^\downarrow)+p$, which is a structural reduction, not a lower bound.
+\end{proof}
+This example is deliberately about a constant-factor-optimal completion, not a globally minimum one. It cannot be used to deduce that every minimum separator has expensive zeroing closure.
+
+Further, the actual YES set contains zero, every coefficient unit, the all-one word, and the complements of the units. The all-one trace is the signed all-zero-input minterm (cost $n-1$), and changing one monomial costs at most $d$. Hence requiring an accepting set containing $E_s$ to be closed under arbitrary coefficientwise OR, AND, XOR, majority or Hamming intervals would force it to contain the whole cube. These closure operations are stronger than source restriction and incompatible with any true NO. Even XOR of two YESs has only the upper bound $2s+1$; the gap provides no guaranteed accepted label there.
+
+\section{Simultaneously easy random faces for the wide gap}
+There is a useful difference between full exact recognition and locally chosen gap completions. Let $|E_s|\le2^B$, retain each of the $D$ coefficient inputs independently with probability $p\in(0,1)$, and let $R$ be the retained set. Put
+\[ w=\left\lceil\frac{2B+t}{\log_2(1/p)}\right\rceil.\]
+With probability at least $1-2^{-t}$, every fiber obtained by fixing the complement of $R$ has all its YES words within Hamming distance $w$ of each other. Indeed, for each ordered YES pair of distance exceeding $w$, agreement off $R$ has probability at most $p^w$, and the union bound applies to $2^{2B}$ pairs. This statement is simultaneous over every outside assignment.
+
+On the good event, if $s+dw+1\le T$, every fiber has a valid separator of size $O(|R|+1)$. Reject constantly when it has no YES; otherwise take one YES center and accept its Hamming ball of radius $w$ within the fiber. All YESs lie there, and every accepted word has a source obtained by adding the at most $w$ changed monomials to the center, of size at most $s+dw+1$. A binary counter and comparison implement the ball in linear size (a carry-save adder tree). For the canonical budgets, $B=O(n^2\log n)$ and $t=B$, so $p=1/2$ works. Even $p=1-dB/n^3=1-o(1)$ works for large $n$: using $\log_2(1/p)\ge dB/(n^3\ln2)$ gives $dw\le3n^3\ln2+d$. This is an upper bound on independently chosen local minimum \emph{gap} completions. It is not the circuit restriction of a fixed global optimum and not a local exact-membership algorithm. Choosing the center in every fiber is a separate global computation.
+
+\section{Limits of the results}
+The finite exact optimum proves that source-cost symmetry cannot be imposed on a minimum separator without a theorem preserving its cost. The envelope argument gives a genuine statement for globally minimum shared DAGs, but the faults can be of either color and their source values cannot in general be merged using local signatures. The projection and random-face results give two different ways in which semantic closure can conceal a global selection task. None of these conclusions applies to freely assigning labels of the exact indicator, and none yields the required superlinear lower bound. The elementary read-once and gate-elimination tools are classical; we do not claim originality of those tools.
+
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+
+\begin{thebibliography}{9}
+\bibitem{gurvich} V. A. Gurvich, To repetition-free Boolean functions, \emph{Uspekhi Matematicheskikh Nauk} 32(1), 1977, 183--184. (Read-once minterm--maxterm characterization.)
+\bibitem{paul} W. J. Paul, A $2.5n$-lower bound on the combinational complexity of Boolean functions, \emph{SIAM Journal on Computing} 6(3), 1977, 427--443. \url{https://doi.org/10.1137/0206030}.
+\end{thebibliography}
+\end{document}

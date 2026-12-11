@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Exact Source Costs and Compatible Restrictions of Low-Weight Boolean Traces}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}We examine restriction principles for circuit-size recognition from complete degree-truncated Boolean coefficient data. Exact paid guard and parity-duplication identities yield calibrated source boundaries and determine the translation-period space. Affine hyperplanes glue compatible local witnesses into a full wide-gap source, whereas every fixed smaller-than-half fraction fails by a sparse-support counting construction. The exact predicate has a hereditary three-row obstruction on dense top-degree families and a corresponding linear gate lower bound. A stronger four-row property fails on almost-full faces, which can instead admit a small Hamming-weight interface. Finally, even an actual small source may resist every polynomially smaller original-variable zeroing. All lower bounds are for their specified measures and budgets; no superlinear lower bound for the unrestricted outer recognition problem is claimed.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{Gate deletion and exact extensions}
+Restrictions on \emph{original} inputs must be distinguished from restrictions on the outer coefficient word. Setting unused originals to zero proves that adding ignored originals does not change $\rho$. More generally, fixing $a$ originals to one lowers the residual information-set degree by $a$; fixing originals to zero does not lower it (except for clipping to the remaining arity).
+
+\begin{lemma}[Deletion of essential inputs]\label{lem:delete}
+Let a partial function be prescribed on a nonempty Boolean domain. Suppose $k$ of its essential input variables are fixed to constants, leaving a nonempty restricted domain on which the residual minimum circuit size is $r\ge2$. Then its original minimum size is at least $r+k$.
+\end{lemma}
+\begin{proof}
+Trim a minimum source to its output cone. Substitute the constants, propagate them, and remove unary gates by substituting copies or complemented copies and absorbing signs into every consuming gate's truth table. Remove newly dead gates as well. Consider the undirected components of the deleted gates together with the fixed original-input nodes, keeping the old edges between them. A component with $q$ gates and $t$ fixed inputs has at least $q+t-1$ internal edges. It must have an incoming edge from an unfixed input or a surviving gate. Otherwise the component produces only constants; any first surviving gate consuming one would itself become unary or constant, contrary to simplification. The original cone was trimmed, and the residual output is nonconstant, so a wholly constant component cannot terminate the entire cone. Internal edges and this incoming edge all end at the $q$ deleted gates. Therefore $q+t\le2q$. Every fixed essential input was present in the cone. Summing gives at least $k$ deletions. A sign at the final output can be absorbed into its last gate; a residual complemented input would cost at most one gate and is excluded by $r\ge2$.
+\end{proof}
+
+\begin{theorem}[Exact extensions]\label{thm:ext}
+Let $F$ be a trace on $I_{m,d}$ of cost $r\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item If $F(0)=1$, adjoining $g$ fresh zero guards gives
+\[\rho_{m+g,d}\!\left(\operatorname{tr}_{\le d}\left[F\prod_{i=1}^g(1+z_i)\right]\right)=r+g.\]
+Replacing the product by $1+\sum_{i=1}^g z_i$ gives the same equality.
+\item If $F$ has an essential variable $z$, splitting it into the parity of itself and $g$ fresh variables gives exactly $r+g$ gates.
+\item If $S_1,\ldots,S_q$ are pairwise disjoint fresh $d$-sets, then, for every $b\in\F^q$,
+\[\rho_{m+qd,d}\left(F+\sum_i b_i x_{S_i}\right)=r+d\wt(b).\]
+\item If instead $G$ has degree at most $d-1$ and minimum cost $r\ge2$ on $I_{m,d-1}$, then $\rho_{m+1,d}(zG)=r+1$ for fresh $z$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In (a) append $g$ AND-NOT gates, or compute the parity in $g-1$ XORs and use one AND-NOT. When all guards vanish the original information set is recovered. Each guard is essential at the origin and its singleton; apply Lemma~\ref{lem:delete}. In (b) the substitution is Hamming-nonexpanding. It takes $g$ XOR gates, and each fresh variable is essential: replace the selected old input at the two points witnessing essentiality by the new input. Zero the fresh variables for the lower bound. In (c) each selected monomial takes $d-1$ gates plus one XOR into the old output. All its variables are essential, as witnessed by the support $S_i$ and that support with one variable removed. Zeroing the selected fresh variables recovers $F$. In (d) one AND suffices because when $z=1$ the residual input has weight at most $d-1$. The function $G$ is nonzero somewhere on that domain, so $z$ is essential. Fix $z=1$ and apply the lemma on that smaller domain. All statements use only information-set agreement.
+\end{proof}
+
+For $s\ge1$, complementing the output preserves membership in $E_s$. When the minimum source cost is at least two it preserves that cost exactly: complement the output gate, in both directions. At cost zero or one the negative-literal exception is harmless for the threshold. Consequently the constant coefficient can be set to one before applying zero guards. For $t\ge1$, the map
+\begin{equation}\label{eq:transport}
+ a\longmapsto \operatorname{tr}_{\le d}\left[f_{a'}\prod_{j=1}^g(1+z_j)\right],\qquad a'_\varnothing=1,
+\end{equation}
+transports membership at budget $t$ to membership at budget $t+g$. It uses only coefficient copying and constants: the coefficient of a base monomial times a guard monomial is the corresponding normalized base coefficient. If the base is a NO its cost is at least two, so exactness follows from the theorem; otherwise the direct upper suffices. This does not transport the quadratic budget $k^2$ to $n^2$: with only $n-k$ fresh originals the available increase is at most $n-k<n^2-k^2$.
+
+\paragraph{One-step reoptimization.}
+Suppose a valid size-$\le s$ source on $k$ variables has trace $F$, normalized to $F(0)=1$, and add a fresh leading lexicographic input $y$. The strict information-set prefix of $(y,x)=(1,0)$ is the entire $y=0$ information set. There exists a size-$\le s$ source matching that prefix and outputting zero at $(1,0)$ if and only if $\rho(F)\le s-1$, for $s\ge2$. The forward implication follows by essential-input deletion, except when the conclusion already holds because $\rho(F)\le1$. The reverse appends one zero guard. Thus a witness-producing update routine for every budget could minimize a supplied source by repeatedly lowering its size, with the residual zero/one-gate cases checked directly. This is not an efficient implementation of that routine or a hardness result for it. In particular, one exact-indicator evaluation is not a general succinct prefix-extension oracle.
+
+\section{Calibrated boundaries and translation periods}
+A single nonconstant coefficient toggle changes $\rho$ by at most $d$: append its monomial and an XOR, and reverse the operation for the other direction. The description bound \eqref{eq:code} and a path of single toggles therefore calibrate exact budgets as follows. In the regime $d=\lceil\log_2 n\rceil$, $s=n^2$, and active arity $k=\lfloor n^\alpha\rfloor$ for fixed $\alpha>0$, reserve $d$ originals. There are more constant-one coefficient words on the remaining originals than sources of size at most $s-d$, for all sufficiently large $n$. Along a path from constant one to such a hard word, the first exit has cost $r$ with $s-d<r\le s$. Adjoin $s-r$ zero guards. Theorem~\ref{thm:ext} gives cost exactly $s$. Padding by unused originals is exact. The choices are existential; no efficient search or minimization is claimed.
+
+\begin{theorem}[Translation periods]\label{thm:period}
+Suppose $s\ge2$ and an exact-cost-$s$ trace exists on $k-1$ originals at cutoff $d$ (clipped to arity if necessary). The only translations preserving $H_{k,d,s}$ on its entire coefficient cube are zero and the constant-coefficient unit vector. In particular, in the calibrated regime just described, deleting the constant coefficient leaves an indicator with no nonzero translation period.
+\end{theorem}
+\begin{proof}
+The constant translation is a period by output complementation. Suppose another period has ANF $b=b_0+x_i b_1$ with $b_1\ne0$. For every local YES $F$ on the other $k-1$ variables, lift it by ignoring $x_i$, translate by $b$, and zero $x_i$. This shows $F+b_0$ is a local YES. The involution proves that $b_0$ is a period of the local exact set (not necessarily of the global set). Let $A$ have exact local cost $s$. Then $A+b_0$ is a YES; translating its lift gives $A+x_i b_1$, also purportedly a YES. Unisolvence supplies a point of weight at most $d-1$ where $b_1$ is one. Thus $x_i$ is essential and its zero cofactor is $A$. Lemma~\ref{lem:delete} gives cost at least $s+1$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Distant exact-NO zeroings]\label{thm:distance}
+For $d=\lceil\log_2 n\rceil$ and $s=n^2$, there are exact-NO words of cost $s+1$ for all sufficiently large $n$ such that every zeroing which remains an exact NO retains $\Omega(n)$ specified original variables. Every distinct zeroing of the word differs in more than $n^c$ coefficient positions for each fixed $c$, eventually.
+\end{theorem}
+\begin{proof}
+Put $k=\lfloor n/2\rfloor$, $m=n-k$, and $d_0=\lfloor d/2\rfloor$. The constant-one degree-$\le d_0$ words on $k$ originals outnumber all size-$\le s-m$ sources, even when cost is measured on the larger $I_{k,d}$. A first crossing by degree-$\le d_0$ coefficient toggles gives a base $F$ with $s-m<r\le s-m+d_0$. Adjoin $g=s+1-r$ zero guards, where $m-d_0+1\le g\le m$. Pad to arity $n$. By Theorem~\ref{thm:ext} the resulting word $b$ costs $s+1$; dropping any guard gives cost at most $s$, and further zeroing cannot increase it.
+
+Its coefficients on base set $S$ and guard set $U$, $|S|+|U|\le d$, equal $a_S$, the coefficient of $F$. If a guard is dropped, at least $D_{g-1,d-1}$ pure-guard coefficients disappear. If all guards are kept and the word changes, at least one nonzero base coefficient of degree at most $d_0$ disappears, along with all its guard extensions, at least $D_{g,d-d_0}$ coefficients. Thus every distinct zeroing has distance at least $D_{g-1,\lceil d/2\rceil}$, which exceeds every fixed polynomial in $n$.
+\end{proof}
+The theorem excludes a specific strategy that finds a nearby exact YES by original-variable zeroing and then makes a polynomial-size sparse coefficient patch. It does not exclude other nearby YESs or give a wide-gap NO. For a fixed base the guard family itself is just a Hamming threshold in the chosen guards.
+
+\section{The half-arity boundary for compatible wide-gap sources}
+\begin{theorem}[Affine-hyperplane gluing]\label{thm:glue}
+Label the $n$ original variables by distinct points of $\F^d$, where $d=\lceil\log_2 n\rceil$. Let $\mathcal U$ consist of the two fibers of each nonzero linear functional on $\F^d$, restricted to these labels, and let $m=2(2^d-1)<4n$. For any trace $a$, if its zeroing to $U\in\mathcal U$ has a source of size $s_U$, then
+\begin{equation}\label{eq:glue}
+ \rho_{n,d}(a)\le\sum_{U\in\mathcal U}s_U+mn/2+4m-3.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Every support of size at most $d$ lies in some affine hyperplane, since its affine span has dimension at most $d-1$. For each $U$ test whether all originals outside $U$ are zero, using at most $|U^c|$ gates. Complementary fibers imply total mask cost $mn/2$. Order the masks and use a prefix OR and AND-NOT to select the first true mask in $2m-2$ gates. Mask each local source and OR the outputs, in $2m-1$ more gates. On every information point the selected local source agrees with the original trace, because its support is contained in that fiber. This pays all source copies and selector gates.
+\end{proof}
+If all local costs are at most $s=n^2$, the right side is below $10n^3$ for large $n$. For dyadic $n$, all $m=2n-2$ sets have size $n/2$, and the bound is $2n^3-n^2+7n-11$. With $r_{k,d}(s)=C(H_{k,d,s})$, the AND of exact local indicators gives
+\[
+ q_{n,d}(n^2,10n^3)\le\sum_{U\in\mathcal U}r_{|U|,\min(d,|U|)}(n^2)+m-1.
+\]
+The local coefficient arrays are obtained by wiring only. For dyadic $n$ their total input volume is $(2+o(1))D_{n,d}$, since $D_{n/2,d}/D_{n,d}=2^{-d}(1+O(d^2/n))$. The budget remains $n^2$, not the new-arity square. This is an upper bound on a minimum wide-gap separator, not a lower bound or exact membership reconstruction.
+
+\begin{theorem}[Every fixed smaller fraction fails]\label{thm:small}
+Fix $0<\alpha<1/2$. For every sufficiently large $n$ with $d=\lceil\log_2 n\rceil$, there exists a homogeneous degree-$d$ word of cost greater than $10n^3$ whose restriction to every set of at most $\alpha n$ originals has cost at most $n^2$.
+\end{theorem}
+\begin{proof}
+Let $L=\binom nd$, $B=B(n,10n^3)$, $w=\lceil4B/\log_2 L\rceil$, and $t=\lfloor(n^2+1)/d\rfloor$. Eventually $w\le\sqrt L$, so $\log_2\binom Lw\ge w\log_2(L/w)\ge2B$. Choose a uniform $w$-element support of top monomials. For fixed $U$ with $|U|\le\alpha n$, the number $X_U$ of surviving monomials has the hypergeometric bound
+\[
+ \Pr[X_U\ge t+1]\le\binom w{t+1}\alpha^{d(t+1)}\le\left(\frac{ew\alpha^d}{t+1}\right)^{t+1}.
+\]
+Indeed, sample without replacement and union-bound over the $t+1$ selected positions. Set $\gamma=-1-\log_2\alpha>0$. Since $w/t=O(n)$ and $\alpha^d\le n^{-1-\gamma}$, the failure probability is $\exp(-\Omega_\alpha(n^2))$. A union bound over at most $2^n$ sets $U$ leaves more than half the supports good. Their restrictions have at most $t$ monomials, hence cost at most $dt-1\le n^2$ (or zero if empty). There are more than $2^B$ distinct good words; at least one exceeds the size-$10n^3$ budget by \eqref{eq:code}.
+\end{proof}
+
+\section{Dense pure-top faces: a hereditary three-row obstruction}
+The following source-specific calibration underlies a classical two-gates-per-eliminated-input argument. It is useful to separate the calibration from the gate-elimination principle itself, which is due to the standard Schnorr-style method (see \cite{golovnev}).
+
+\begin{lemma}[Calibration within an arbitrary dense family]\label{lem:cal}
+Put $d=\lceil\log_2 n\rceil$, $s=n^2$, $L=\binom nd$, and $T_0=\lceil20d^2L/n\rceil$. For all sufficiently large $n$, let $\mathcal F$ be any family of at least $T_0$ free degree-$d$ coefficient positions, all other coefficients zero. Given distinct $S,T\in\mathcal F$ and a set $X$ of at most two excluded originals, there is an exact-cost-$s$ word supported in $\mathcal F$ independent of $X$. Optionally one can require the coefficient at $S$ to be one, provided $S\cap X=\varnothing$.
+\end{lemma}
+\begin{proof}
+Delete all edges meeting $S\cup T\cup X$. At most $(2d+2)dL/n$ edges disappear. The average codegree of a $(d-1)$-set in the remaining family is at least
+\[
+ (18d^2-2d)(n-d+1)/n>d-1.
+\]
+Thus a core $R$ of size $d-1$ has $d$ distinct extension vertices $Z=\{z,y_1,\ldots,y_{d-1}\}$, all avoiding the excluded sets, with $R\cup\{v\}\in\mathcal F$ for $v\in Z$. Force $a_{R\cup\{z\}}=1$, all other edges meeting $Z\cup X$ to zero, and optionally $a_S=1$. The remaining dimension is at least $|\mathcal F|-(d+2)dL/n-2$, exceeding $B(n,s)$ eventually. The slice therefore contains a hard word. Its specified one- or two-monomial starting word costs at most $2d-1$. Toggle the other coordinates until the first crossing of $s-d$. The cost $r$ satisfies $s-d<r\le s$, and its only $z$-term is the forced star term. Parity-split $z$ with $s-r$ of the reserved $y_j$. Theorem~\ref{thm:ext} adds exactly $s-r$ gates. It adds only the corresponding available star positions and preserves all prescribed zeros and ones.
+\end{proof}
+
+\begin{theorem}[Dense-face elimination]\label{thm:elim}
+With the preceding notation, every surviving pair of free inputs of the exact predicate on $\mathcal F$ has no one-bit Boolean quotient: there is no representation $K(g(a_S,a_T),a_{\rm rest})$. Consequently
+\[
+ C(H_{n,d,s})\ge2L-T_0-1=(2-o(1))D_{n,d}.
+\]
+The argument also holds at active arity $k=\lfloor n^\alpha\rfloor$ for fixed $\alpha>0$, keeping the original $d,s$, with $L=\binom kd$, $T_0=\lceil20d^2L/k\rceil$.
+\end{theorem}
+\begin{proof}
+Choose $X$ of at most two originals meeting both $S,T$. Lemma~\ref{lem:cal} supplies an exact-$s$ anchor independent of $X$. Each nonzero pair assignment adds a term involving an essential original in $X$ and has that anchor as a zero restriction. Lemma~\ref{lem:delete} makes it a NO. Thus the pair pattern is $(1,0,0,0)$ in order $00,10,01,11$, forcing any $g$ to be OR or NOR up to output sign. Now take $i\in T\setminus S$. Calibrate independently of $i$ with $a_S=1$. This YES becomes a NO by adding $x_T$, since $i$ becomes essential and its zero cofactor has cost $s$. It distinguishes $10$ from $11$, contradicting that quotient.
+
+Every free coordinate is essential. In a minimum circuit with more than $T_0$ free inputs, absorb unary and constant gates. A bottom gate cannot have two private input wires, since they would give the forbidden quotient. At least one input feeds two gates. Setting that coefficient to zero removes both, absorbing signs; the residual still has many essential inputs. Its free family remains above the calibration threshold. Reoptimize and iterate until $T_0$ remain, each costing at least one gate per input except the first. The bound is $2(L-T_0)+T_0-1$. Restricting the full predicate to the pure-top face gives the desired inequality. At arity $k$, the same codegree and counting margins hold because $d^2/k=o(1)$ and $L/k$ dominates every fixed power of $n$.
+\end{proof}
+The new ingredient here is the dense arbitrary-family calibration at the quadratic source budget, not a generic two-gate elimination theorem. All near-boundary NOs in this proof may be accepted in the wide $n^2/10n^3$ gap. The lower bound is linear for an exact indicator, not a lower bound for every wide-gap separator. The iteration charges each eliminated input once.
+
+\section{Four cofactor rows, and why the property is not hereditary}
+For a block of coefficient inputs, its cofactor rows are the Boolean functions of the remaining inputs obtained by fixing the block assignment. The number of distinct rows determines the least possible number of values of an exact semantic interface for the block, without accounting for the gates needed to compute that interface.
+
+\begin{theorem}[Four full pair rows]\label{thm:four}
+At $d=\lceil\log_2 n\rceil,s=n^2$, for sufficiently large $n$, any two distinct top monomial coordinates have four distinct cofactor rows in the full pure-top predicate. Yet on a coordinate face retaining $(1-o(1))D$ positions the same conclusion can fail, with exactly three rows for a selected pair.
+\end{theorem}
+\begin{proof}
+Take distinct $d$-sets $S,T$, $z\in S\setminus T$, $R=S\setminus\{z\}$. On originals outside $S\cup T$, construct a homogeneous degree-$(d-1)$ trace $C$ of exact cost $s-d$, measured at cutoff $d-1$. For clarity, the homogeneous calibration is by the same star argument as Lemma~\ref{lem:cal}: reserve a core of size $d-2$ and $d-1$ extension vertices, keep only one term involving the distinguished extension, cross the target minus $d-1$ by top-coefficient toggles, then parity-split to the exact target. The available slice has dimension exceeding the polynomial description bound. The target and residual cost are at least two. The four words
+\[
+ zC,\quad z(C+x_R),\quad zC+x_T,\quad z(C+x_R)+x_T
+\]
+have respective costs $s-d+1,s,s+1,$ and at least $s+|T\setminus S|$. The first three follow from Theorem~\ref{thm:ext}(c,d); for the last, zero $T\setminus S$ and delete those essential originals. This gives the pattern $(1,1,0,0)$. Swapping the pair gives $(1,0,1,0)$; an independent homogeneous exact-$s$ anchor gives $(1,0,0,0)$. Together the patterns separate every pair of rows.
+
+For the failure, take $S,T$ disjoint and allow only the coefficients on the other $n-2d$ originals and these two monomial coordinates. There are $D_{n-2d,d}+2=(1-O(d^2/n))D$ allowed coordinates. Interchanging $S,T$ pointwise fixes all the remaining coordinates, so rows $10$ and $01$ coincide by genuine original-variable symmetry. Exact base anchors at costs $s$ and $s-d$ give patterns $(1,0,0,0)$ and $(1,1,1,0)$. Hence exactly three rows remain.
+\end{proof}
+The second statement does not contradict Theorem~\ref{thm:elim}: three distinct rows already exclude a private two-to-one-bit quotient. But the stronger four-row statement cannot be used hereditarily to charge additional gates.
+
+\begin{corollary}[Growing weight interface]
+Take $q=\lfloor n/d^3\rfloor$ disjoint $d$-sets $S_i$ and $m=n-qd$ base originals. Retain the $D_{m,d}$ base coefficients and the $q$ separate monomial coefficients $b_i$. This face retains at least $(1-1/d)D$ coordinates. The exact predicate on the whole face is
+\[
+ H_F(c,b)=1[\rho_{m,d}(c)\le s-d\wt(b)].
+\]
+It has exactly $q+1$ cofactor rows in $b$, with a Hamming-weight label computable in $O(q\log q)$ gates.
+\end{corollary}
+\begin{proof}
+Removing $qd$ originals removes at most $qd^2D/n$ positions. For base cost at least two use Theorem~\ref{thm:ext}(c); at smaller cost both sides accept by the direct upper and $s\ge dq+1$. Exact-cost base anchors at $s-dw$ separate distinct weights $w$. They exist by the same homogeneous calibration on the base originals. Binary addition computes the label with the stated cost. The exact-range readout is not assumed free.
+\end{proof}
+Before this restriction the same $q$-block has all $2^q$ rows distinct in the full coefficient predicate, as follows. For focal $j$, split each $S_i$, $i\ne j$, into nonempty $A_i,B_i$. Set its lower-degree context to $x_{A_i}+x_{B_i}$; either choice of $b_i$ then gives a read-once XOR or OR of two products, of cost $d-1$, with all $d$ inputs essential. On $S_j$ set the context to $x_{S_j\setminus\{v\}}$, so the two choices have $d-1$ or $d$ essential originals and cost $d-2$ or $d-1$. Adjoin an independent exact-cost-$(s-qd+1)$ base. Lemma~\ref{lem:delete} and the direct source construction give exact total cost $s+b_j$. Hence the row can read any selected $b_j$. This proof uses lower-degree fixed coefficients and does not claim all rows distinct in the pure-top predicate for an arbitrary growing block.
+
+\section{Actual small sources resisting every smaller zeroing}
+\begin{theorem}\label{thm:noshrink}
+Fix $0<\alpha<1$, $k=\lfloor n^\alpha\rfloor$, and $d=\lceil\log_2 n\rceil$. For all large $n$ there is a trace of source cost at most $n^2$ for which every original-variable zeroing to $k$ originals has partial source cost $\Omega(nk/\log n)$. In particular all of these restrictions eventually have cost greater than $k^2$.
+\end{theorem}
+\begin{proof}
+Set $m=2\lfloor\log_2 n\rfloor-8$, $\ell=\lceil\log_2(8en/k)\rceil$, and $r=m-\ell+1$. For a random $m\times n$ binary matrix $A$, any fixed codimension-$\ell$ subspace contains at least $k$ columns with probability at most $\binom nk2^{-\ell k}\le8^{-k}$. There are at most $2^{m^2}$ such subspaces, so fix a matrix avoiding them all. Every set $U$ of $k$ columns then has rank at least $r$. Choose $r$ independent columns in $U$. Their distinct subset sums of weight at most $d$ give at least $2^{r-1}$ different images, because $r\le2d$. The parameter choices give
+\[
+ |A_U(I_{k,d})|\ge2^{m-\ell}\ge nk/(16384e)>2^{-16}nk=\eta nk.
+\]
+Choose a uniform truth table $h$ on $m$ bits and let $f(x)=h(Ax)$. For fixed $U$ and a fixed candidate source, agreement on $I_{k,d}$ imposes at least $\eta nk$ independent truth-table conditions (or is impossible). Set $t=\lfloor\eta nk/(32\log_2 n)\rfloor$. The logarithm of the source count at size $t$ is at most $8t\log_2 n\le\eta nk/4$ for large $n$, and $\log_2\binom nk\le\eta nk/4$. The union bound over all $U$ and all such sources is at most $2^{-\eta nk/2}<1$. Some $h$ defeats all of them.
+
+At full arity, compute $Ax$ in at most $m(n-1)$ XOR gates, and $h$ by a three-gate-per-node binary lookup tree with at most $3(2^m-1)$ gates. The sum is less than $n^2$ eventually. Its low-weight trace is the desired genuine YES. Zeroing commutes with taking this trace, even though $f$ may have degree greater than $d$ off the information set.
+\end{proof}
+This proves a source-complexity counterexample, not a lower bound on the restricted minimum \emph{outer} recognition circuit. In particular the ratio of the restricted cost to $n^2(k/n)^{1+\delta}(\log n)^a$ tends to infinity for every fixed $\delta>0,a\ge0$. Selecting the best original-variable zeroing does not guarantee such a source shrink. Arbitrary linear-subspace restrictions need not behave the same way.
+
+\section{Interpretation}
+The compatible half-arity theorem concerns local tests of one common trace and the wide gap. The period, pair-row, and guard results concern exact indicators. The loss of four-row separation occurs inside actual exact ranges, not merely in an invented source subfamily. None permits imposing a preferred completion, replacing the original threshold by a smaller-arity square, or charging independent lower bounds for overlapping source charts. Earlier work on partial coefficient recognition and sparse source images uses related source conventions but different objectives, including the smaller budget $s=d^2$ and a radius-two care set. The present statements retain the quadratic budget and the precise restriction hypotheses.
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{golovnev} A. Golovnev, E. A. Hirsch, A. Knop, and A. S. Kulikov, \emph{On the limits of gate elimination}, MFCS 2016, LIPIcs 58, Article 46. \url{https://doi.org/10.4230/LIPIcs.MFCS.2016.46}.
+\end{thebibliography}
+\end{document}

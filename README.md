@@ -1,5 +1,17 @@
 # P vs NP
 
+**Exact source restrictions.** Gate deletion and guard constructions calibrate the source boundary. Affine hyperplanes allow consistent local witnesses to be glued; a counting construction gives a converse below half the variables. [Read the PDF](exact_source_restrictions.pdf) · [LaTeX](exact_source_restrictions.tex).
+
+**Conditional exact trace recognition.** A short decision kernel and paid indexing give an explicit size bound for the stated source budget under the hypothesis NP ⊆ P/poly. [Read the PDF](exact_trace_recognition.pdf) · [LaTeX](exact_trace_recognition.tex).
+
+**An exact minimum-separator example.** For a specified three-variable promise the optimum is five gates, the symmetric optimum is six, and each exact endpoint indicator requires at least seven. [Read the PDF](minimum_separator_structure.pdf) · [LaTeX](minimum_separator_structure.tex).
+
+**Obstructions to amplifying partial-source bounds.** Explicit guard, filler and shared-output examples show which completion and gate-accounting steps fail. [Read the PDF](partial_source_amplification_obstructions.pdf) · [LaTeX](partial_source_amplification_obstructions.tex).
+
+**Source distributions and black-box reuse.** Explicit distinguishers and visitation identities separate statistical properties of generated circuits from recognition of their full range. [Read the PDF](source_laws_and_black_box_reuse.pdf) · [LaTeX](source_laws_and_black_box_reuse.tex).
+
+**Trace interfaces and representation costs.** Query, streaming-state and storage-access arguments identify the cost of converting between value, coefficient and program interfaces. [Read the PDF](trace_interfaces_and_representation_limits.pdf) · [LaTeX](trace_interfaces_and_representation_limits.tex).
+
 ## Circuit recognition and source traces
 
 [Exact Boolean circuit completion on weighted downsets (PDF)](weighted_completion.pdf) · [TeX](weighted_completion.tex). Reconstruction at the tree boundary and with one additional gate.

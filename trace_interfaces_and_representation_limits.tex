@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\B}{\mathcal B_2}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\xor}{\mathbin{\oplus}}
+\DeclareMathOperator{\MCSP}{MCSP}
+\title{Query, State, and Multi-Output Interface Limits for Exact Boolean Trace Recognition}
+\author{\texttt{admin@cosmosgeek.org}\quad\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}Short descriptions of source functions do not make arbitrary representations of their traces cheap. We prove query lower bounds for code-valued normalization and for exact partial-source membership, an exact streaming-state lower bound that depends on value versus coefficient order, a dimension obstruction for bilinear updates, and paid storage-access lower bounds for universal source-program interfaces. Explicit multi-output masking and union-component materialization require substantially more work than their scalar use might suggest. A block-occupancy example shows why affine rank and multiplicative complexity cannot simply be added. These are scoped interface theorems, not superlinear lower bounds for unrestricted scalar exact-range recognition.\end{abstract}
+\section{Conventions}
+Circuits use the full binary Boolean basis $\B$: every gate is an arbitrary Boolean function of at most two inputs, including unary negation. Constants and positive input wires are free; every gate is counted, and arbitrary fanout is allowed. Write $C(f)$ for minimum ordinary circuit size. Polynomial calculations are over $\F$, with $x_i^2=x_i$ when interpreting polynomials as Boolean functions.
+For $1\le d\le n$, put
+\[
+ I_{n,d}=\{x\in\F^n:\wt(x)\le d\},\qquad D_{n,d}=\sum_{j=0}^{d}\binom nj.
+\]
+The coefficient vector $a=(a_S)_{|S|\le d}$ represents $f_a(x)=\sum_S a_S\prod_{i\in S}x_i$. Write $\rho_{n,d}(a)$ for the minimum size of a circuit agreeing with $f_a$ on $I_{n,d}$. Off this domain its behavior is unrestricted. This is not in general the ordinary full-cube complexity $C(f_a)$. The values $v_S=f_a(1_S)$ and coefficients satisfy
+\[
+ v_S=\sum_{T\subseteq S}a_T,\qquad a_S=\sum_{T\subseteq S}v_T.
+\]
+Both transforms cost at most $dD_{n,d}$ XOR gates by the usual in-place subset stages on this downward-closed family. Define $E_{n,d,s}=\{a:\rho_{n,d}(a)\le s\}$ and $H_{n,d,s}=1_{E_{n,d,s}}$. An outer circuit takes the entire coefficient word (or, when expressly specified, the entire value word) as input. For budgets $s\le T$, a separator must accept $E_s$ and reject the complement of $E_T$; all other values may be chosen freely. Denote the minimum size over these completions by $q_{n,d}(s,T)$.
+
+A padded topologically ordered description of an $n$-input circuit of size at most $s$ uses at most
+\begin{equation}\label{eq:code} B(n,s)=s(4+2w)+w,\qquad w=\lceil\log_2(n+s+2)\rceil.
+\end{equation}
+There are four gate-table bits and two parent addresses per slot, and one output address. Invalid forward references are rejected. Smaller circuits are padded by unused gates. The number of possible traces is consequently at most $2^{B(n,s)}$. A circuit of $g$ gates has at most $g+1$ essential inputs: the connected trimmed output cone has at least one fewer edge than vertices and at most $2g$ edges. At equality the cone is a read-once binary tree (no shared internal or input node, and no constant leaf). These facts apply even if the prescribed domain is partial.
+
+\section{Two oracle-query obstructions}
+We first work with black-box input values; arbitrary computation between queries is permitted. Neither result is a restriction on source-syntax algorithms.
+
+\begin{theorem}[A code-valued map must inspect enough input bits]\label{thm:code}
+Let $R:\F^N\to\mathcal C\subseteq\F^L$ be total, with image size $M\ge2$ and minimum image distance $\Delta$. Suppose each output coordinate is computed by a deterministic adaptive bit-query tree. Let $q_i(v)$ be the number of distinct queried input positions of output $i$ on input $v$. Then
+\[
+ \max_v\sum_{i=1}^Lq_i(v)\ge\Delta\log_2 M.
+\]
+\end{theorem}
+\begin{proof}
+Put $b=\max_v|\{j:R(v)\ne R(v+e_j)\}|$. Every nonempty fiber of $R$ induces a cube subgraph of minimum internal degree at least $N-b$. A nonempty induced subgraph of the cube of minimum degree $u$ has at least $2^u$ vertices: split at a coordinate; if both halves occur, each has minimum degree at least $u-1$, and otherwise the nonempty half retains degree $u$. Induction proves the assertion. Hence $2^N\ge M2^{N-b}$, or $b\ge\log_2 M$. At a point attaining $b$, each changing input neighbor changes at least $\Delta$ output bits. The corresponding trees must query the changed input coordinate on the original point, since otherwise their transcripts coincide. Count these incidences.
+\end{proof}
+For Boolean degree-at-most-four functions on $n\ge4$ variables, the truth-table code has $2^{D_{n,4}}$ words and minimum distance $2^{n-4}$. The distance bound follows from the standard induction on multilinear degree: if $p=p_0+x_np_1$ with $p_1\ne0$, the two slices have total weight at least the weight of $p_1$, whose degree is at most one less; otherwise weight doubles. The bound is attained by a monomial. Thus a total code-valued retraction fixing all quartics requires at least $D_{n,4}/16$ queries in some output tree on some input. The information-set projection uses at most $D_{n,4}$ queries per output. Even fixing just all quartics of size at most $n^2$ requires $\Omega(n^2\log n)$ in this total setting, by the number of sparse monomial sums.
+
+\begin{theorem}[Code-valuedness only on small sources]\label{thm:fixed}
+Consider a map on truth tables that is quartic-valued on every size-$\le n^2$ source and fixes every size-$\le n^2$ quartic. Suppose output $i$ queries a fixed set $Q_i$ of truth-table positions, independent of the values. For $k=\lfloor(n^2-n-3)/8\rfloor$ and sufficiently large $n$,
+\[
+ 2^{-n}\sum_i|Q_i|\ge\frac1{16}\log_2\sum_{j=0}^k\binom{D_{n,4}}j=\Omega(n^2\log n).
+\]
+This order is achievable with unrestricted post-query computation.
+\end{theorem}
+\begin{proof}
+Let $J$ be the truth positions across whose single-bit flip the map changes for two size-$\le n^2$ source tables. The image change has distance at least $2^{n-4}$, so $\sum|Q_i|\ge 2^{n-4}|J|$. Let $Y$ be all quartics with at most $k$ nonzero coefficients. Each costs at most $4k$ gates. For $f,g\in Y$ agreeing on $J$, join them by the tables taking $f$ below an integer address cutoff and $g$ at or above it. A fixed-cutoff comparator costs at most $n$ gates by a nested binary recurrence; a multiplexer costs three. Each hybrid costs at most $8k+n+3\le n^2$. Consecutive different hybrids differ in one bit outside $J$, so their mapped values coincide. Since endpoints are fixed, $f=g$. Thus restriction of $Y$ to $J$ is injective, giving the lower bound.
+
+Conversely there are at most $2^{B(n,n^2)}$ small quartics. Every distinct pair differs on a fraction at least $1/16$ of addresses. A union bound gives $O(B(n,n^2))$ fixed sample positions separating every pair. Return the unique small quartic matching those samples, or zero if none exists. This is a total map with the desired fixed-query upper, but its lookup may be enormous.
+\end{proof}
+Totality in Theorem~\ref{thm:code} and the fixed-query hypothesis in Theorem~\ref{thm:fixed} are essential. We do not assert the latter lower for general adaptive source-restricted maps or for ordinary syntax-reading compilers.
+
+\begin{theorem}[Value-query recognition of the exact range]\label{thm:query}
+Put $d=\lceil\log_2n\rceil$, $s=n^2$, $L=\binom nd$, $B=B(n,s)$. A randomized adaptive algorithm with access only to the $I_{n,d}$ values, deciding exact membership with two-sided error at most $\varepsilon<1/2$, makes at least $(1-2\varepsilon)(L-B)$ expected distinct queries on some actual YES. For perfect YES completeness the factor is $1-\varepsilon$.
+\end{theorem}
+\begin{proof}
+On the pure degree-$d$ coefficient cube, let $A$ be the accepted exact set. It contains zero and has size at most $2^B$. Every nonempty subset of an $L$-cube has average internal degree at most $\log_2|A|$: splitting into sizes $a,b$ bounds twice its internal edge count by $a\log a+b\log b+2\min(a,b)\le(a+b)\log(a+b)$ by binary entropy concavity. Induction proves the bound. Some YES $u$ thus has at least $L-B$ top-coordinate neighbors outside the exact set. Each such toggle changes just one information value, namely at the support of its degree-$d$ monomial. Couple the algorithm at $u$ and this neighbor using identical coins. Until the differing position is queried they have identical transcripts, so that position must be queried on $u$ with probability at least the acceptance-probability difference. Sum over the neighbors.
+\end{proof}
+Since $L=(1-o(1))D$, polynomially many sampled value positions cannot suffice. This does not exclude aggregation of all values in a near-linear gate circuit. Sampling values of the full degree-$d$ polynomial outside the information set is a different oracle.
+
+A related distinction concerns an almost-universal hash whose output bits are each computable from an arbitrary value oracle in polynomial time in $n$ with a fixed $a$ quantifier blocks. Expand the quantified strings and deterministic oracle decision trees into a formula of depth at most $a+2$ and size $\exp(O_a(T))$, where $T=\poly(n)$ is the time cap. Rossman's bounded-depth formula average-sensitivity theorem \cite{rossman} bounds each output bit's influence by $O_a(T^{a+1})$. For $\kappa=\poly(n)$ output bits, the probability (uniform input and uniformly chosen neighbor, averaging the seed) that any bit changes is at most $\kappa O_a(T^{a+1})/D=o(1)$. Some fixed adjacent pair therefore collides with probability $1-o(1)$. This excludes a universal all-pairs hash in that black-box fixed-alternation model; it does not exclude a source-syntax image test or a hash with a more limited separation objective.
+
+\paragraph{A distinct positive result for total scalar sources.}
+If the source itself must compute the entire degree-$\le d$ polynomial, every distinct pair differs on fraction at least $2^{-d}$ of full-cube points. Sampling $t=\lceil2^d(B+\lambda)\ln2\rceil$ independent points gives, for each fixed NO, probability at most $2^{-\lambda}$ of colliding with any size-$\le s$ total degree-bounded source. Every YES survives. For $d\le\lceil\log_2 n\rceil$, a supplied source's degree-$\le d$ property is in coNP: a nonzero $(d+1)$-fold Boolean coordinate derivative, evaluated at a base point, certifies higher degree in at most $2^{d+1}\le4n$ source evaluations. Thus image membership with the sample points as input is one fixed $\Sigma_2^P$ language of polynomial length for $s=n^2$ and $\lambda=\poly(n)$. Under $\NP\subseteq\Ppoly$ it has a polynomial-size circuit (apply the assumption first to the universal subpredicate, then to satisfiability of that fixed circuit with existential inputs). But the joint sample encoder still costs $O(tD)$ by direct coefficient evaluation. No constant-times-$D$ encoder follows. This observation does not hold for arbitrary partial sources, which may differ off $I_{n,d}$.
+
+\section{Streaming rows and composable states}
+For the exact $s=n^2,d=\lceil\log_2 n\rceil$ range, a boundary construction gives an exact lower for one specified value-stream order. The proof includes the source calibration to avoid importing an arbitrary language example.
+
+\begin{theorem}[An identity rectangle in value-prefix order]\label{thm:stream}
+Let $u$ be the first original variable and scan all $u=0$ information values before all $u=1$ values. Every deterministic one-pass exact membership scan needs $\Omega(s\log n)$ state bits at that cut for sufficiently large $n$, even with unrestricted transition functions. The corresponding collection of prefixes gives a single cofactor row when instead the coefficient coordinates are split according to the presence of $u$.
+\end{theorem}
+\begin{proof}
+On the $m=n-1$ originals other than $u$, reserve $d$ fresh variables $z,y_1,\ldots,y_{d-1}$, with $q=m-d$ base originals and a fixed $(d-1)$-set $R$ among them. Let $L$ range over constant-zero polynomials of degree at most $d-1$ on the base, of weight at most $w=\lfloor s/(4d)\rfloor$. Start with $L+x_Rz$, of cost at most $wd+d<s-d$. Vary only the degree-$d$ coefficients on the base, keeping all other reserved-variable terms zero. The slice dimension $\binom qd$ exceeds the source-description logarithm. Cross the threshold $s-d$ by one monomial toggle at a time, yielding cost $s-d<r\le s$. Split $z$ into its parity with $s-r$ reserved variables. This costs exactly $s-r$ additional gates: the merge preserves the information domain, and each new essential variable can be zeroed while deleting a gate (the residual is at least two gates). Thus obtain $f_L$ of exact cost $s$ with unchanged lower-degree trace $L$.
+
+On the two value blocks consider
+\[
+ f_L(x)+u(L(x)+L'(x)).
+\]
+The prefix is the full value table of $f_L$ on $I_{m,d}$; the suffix is $L'$ on $I_{m,d-1}$. When $L=L'$ the word is a YES. Otherwise a point of weight at most $d-1$ distinguishes $L,L'$, making $u$ essential; zeroing it recovers an exact-$s$ source and deletes a gate. This is a NO. With $P=D_{q,d-1}-1$, choosing $L$ of weight exactly $w$ gives an identity rectangle of order $\binom Pw$ and log order $\Omega(s\log n)$. Distinct prefix rows need distinct streaming states.
+
+In coefficient order, the same prefix $f_L$ is followed by a freely chosen $u$-coefficient block $C$. The entire row is $1[C=0]$, by the same deletion proof. The subset-zeta transform mixes the two blocks, so the value-rectangle rank cannot be assigned to coefficient rows by a blockwise relabeling.
+\end{proof}
+Equality comparing the suffix to the prefix's values on the smaller information set recognizes this rectangle with $2D_{m,d-1}-1$ gates. The theorem is about persistent state, not per-transition cost or scalar lower bounds. In particular a scan with random access to the uncharged old prefix is not covered.
+
+For arbitrary coefficient blocks the number of rows of $H$ is at most $|E_s|+1$: every nonzero row has an accepted word and there is at most one all-zero row. Thus a semantic row label always exists using $B+1$ bits. This supplies no cheap label encoder. There is even a finite actual-source nonlinear quotient: at $n=3,d=2,s=1$ the block $(a_1,a_2,a_{12})$ can be replaced by $(a_1\lor a_{12},a_2\lor a_{12})$. Indeed the complete one-gate range is the set of words supported on at most two active originals, and these two flags preserve exactly the needed contribution. Its four row classes differ, but no one-bit compression is claimed.
+
+A stronger persistent representation supporting all exact operations has a different lower. Suppose a state encoding of traces of budget $s$ supports exact XOR and product updates with budget $t+u+1$ for operands of costs at most $t,u$, and exact threshold queries even below the syntactic source budget. Such a state must be injective on $E_s$: two distinct traces differ at some information point $x$. Multiply both by the point minterm $\delta_x$ (a signed product on all originals, of cost at most $n-1$ for $n\ge2$). The results are zero and $\delta_x$. For $d\ge2$ the latter has at least two essential originals and is not a zero-gate trace. Testing $H_0$ distinguishes them. Hence at least $\log_2|E_s|=\Theta(s\log n)$ bits are necessary in the canonical regime, by the description upper and the compulsory coefficient ball of radius $\lfloor s/d\rfloor$. This does not rule out a state containing a full source description, or an adaptive polynomial-time kernel with external data.
+
+\section{Bilinear multiplication states}
+Work in the quotient algebra
+\[
+ A_d=\F[x_1,\ldots,x_n]/(x_i^2-x_i,\ x_S:|S|>d).
+\]
+The high-support monomials span an ideal in the Boolean algebra because multiplication unions supports. The surviving monomials form a basis. Evaluation on $I_{n,d}$ is an algebra isomorphism onto $\F^{I_{n,d}}$ with coordinatewise multiplication, by the invertible subset transform. Let $\delta_x$ be the primitive point idempotents.
+\begin{theorem}[No compressed linear state with a bilinear product]\label{thm:bilinear}
+Let $L:A_d\to\F^r$ be linear and $L(\delta_x)\ne0$ for every $x\in I_{n,d}$. Suppose a bilinear update $B$ satisfies
+\[
+ B(L(x_S),L(x_T))=L(x_Sx_T)
+\]
+for every pair of surviving basis monomials. Then $L$ is injective and $r\ge D$.
+\end{theorem}
+\begin{proof}
+Linearity and bilinearity extend the identity to every pair of elements. If $0\ne f\in\ker L$, choose $x$ with $f(x)=1$. Then $f\delta_x=\delta_x$, but $L(f\delta_x)=B(0,L(\delta_x))=0$, a contradiction.
+\end{proof}
+All the test basis pairs and point words have cheap ordinary sources. In particular, injectivity on the full canonical source set suffices for the hypothesis. If the update is field multiplication, nonzero images of two distinct point idempotents would be nonzero orthogonal idempotents, impossible in a field. If the update is multiplication of $t\times t$ matrices, their nonzero pairwise orthogonal idempotents have image subspaces in direct sum, hence $t\ge D$. An arbitrary nonlinear update required on all algebra elements would likewise force the kernel to be an ideal and yield injectivity. However, nonlinear correctness only on basis pairs does not extend to all elements.
+
+For a positive control, let $P(a)=\sum_S a_S\alpha^{\operatorname{rank}(S)}$ in a field of $2^{2B+\lceil\log_2D\rceil+2}$ elements, with $\alpha$ chosen so that $P$ is injective on $E_s$ (union-bound over all pairs of YESs and nonzero univariate differences of degree below $D$). Append the bits $\sum_Sa_S$ and $\sum_{S\ni i}a_S$ for $i=1,\ldots,n$. A basis word is now recognized by its parity one, its explicit set-incidence vector, and its fingerprint. Its product with another recognized basis word is the key of their union if the union size is at most $d$, otherwise the zero key. Computing a key from its set uses polynomially many gates in $n$ via combinatorial rank and repeated squaring. This update is nonlinear and is correct for all basis pairs, not for general source pairs. Both the augmented key map and its polynomial-length output are paid; injectivity alone is not an exact recognition algorithm.
+
+\paragraph{Exact full-product cost.}
+For arbitrary live coefficient vectors of two factors, materializing the entire product in $A_d$ has multiplicative complexity exactly $D$, counting AND gates with affine gates free. Evaluation and inverse evaluation are linear; in value coordinates compute $D$ products $p_xq_x$. They are linearly independent modulo affine functions of all input bits. Each AND output adds at most one vector to that quotient span, proving optimality. In particular this is a lower on multi-output materialization, not on the scalar source computing a product of two specified source functions.
+
+Even at cutoff four a low-cost source family makes a generic coefficient-batch compiler expensive. On $r=\lfloor n/2\rfloor$ originals take two arbitrary homogeneous quadratics with live parameters $u_{ij},v_{ij}$, $m=\binom r2$. Precomputing pair monomials once and XORing selected terms gives a product source of at most $3m-1<n^2$ gates for each fixed parameter assignment. But the coefficient at $abcd$ is
+\[
+ u_{ab}v_{cd}+u_{cd}v_{ab}+u_{ac}v_{bd}+u_{bd}v_{ac}+u_{ad}v_{bc}+u_{bc}v_{ad}.
+\]
+Distinct four-sets have disjoint bilinear supports. Therefore the full output vector requires at least $\binom r4$ nonlinear gates on the live parameters. This does not bound the size of any one scalar quartic source.
+
+\section{Universal kernel interfaces and storage access}
+The classical storage-access lower bound of Paul \cite{paul} is $2N-2$ binary gates for selecting one of $N$ arbitrary data bits by an independent binary address, even with free values on invalid addresses. The following two extensions retain that independence explicitly.
+\begin{theorem}[Scalar independently addressed batch]\label{thm:batch}
+Partition $N$ data bits into $m$ nonempty blocks, each with its own independent valid address. The AND of their selected bits needs at least $2N-m-1$ gates. Testing equality of each selected bit to its own independent label needs at least $2N-1$ gates. Invalid addresses may be completed arbitrarily.
+\end{theorem}
+\begin{proof}
+Use Paul's deletion induction on a block with at least two valid cells. For a cell of fanout at least two, fixing it deletes at least two gates by unary simplification. For a private cell feeding a canalizing gate, set the cell to the canalizing value: the gate becomes constant and deletes a successor as well. That gate cannot be the final output because a remaining address still selects an independent cell. In the remaining XOR/XNOR case, substitute the cell by its other parent (with the appropriate sign), making the gate constant; acyclicity and sole fanout make that parent independent of the cell. All surviving address tuples ignore the removed cell, so the substitution preserves their prescribed values. Unary signs can be absorbed; the terminal literal exception is handled by stopping with one cell in each block. The induction deletes $2(N-m)$ gates. The terminal AND of $m$ cells needs $m-1$ gates; for labelled equality all $2m$ independent inputs are essential, requiring $2m-1$. This proves both counts, with no assumption of disjoint gate computations between blocks.
+\end{proof}
+With a common address instead, for equal blocks of $b$ cells first compute the $b$ column ANDs in $N-b$ gates, then one lookup in at most $3b-3$ gates (a binary multiplexer tree; when $b$ is not dyadic one can prune absent branches). Thus correlated scalar batching can cost $N+2b-3$. One cannot apply a materialized-output or independent-address bound to this aggregate.
+
+\begin{theorem}[A paid interface lower for the full exact predicate]\label{thm:interface}
+For $d=\lceil\log_2n\rceil,s=n^2,L=\binom nd,T_0=\lceil20d^2L/n\rceil$, allow arbitrary free multi-output kernel gates, interleaved acyclically with $A$ ordinary binary gates computing exact membership. Let $W$ be the total kernel input-wire volume, with constants and duplicate arguments removed. Then, for sufficiently large $n$,
+\[
+ A+2W\ge2L-T_0-1.
+\]
+\end{theorem}
+\begin{proof}
+Here is the needed hereditary pair fact, with its source-specific justification. On any free family $\mathcal F$ of at least $T_0$ top coefficients (others zero), every pair $S,T$ has no one-bit Boolean quotient. Delete the edges meeting $S\cup T\cup X$, with $|X|\le2$; the average $(d-1)$-codegree of what remains is at least $(18d^2-2d)(n-d+1)/n>d-1$. Reserve a star with $d$ extensions. Force one star term $x_Rz$ and zero the other terms meeting its extensions or $X$. The remaining slice has dimension at least $|\mathcal F|-(d+2)dL/n-2>B(n,s)$, even if one further coefficient avoiding $X$ is prescribed one. A first crossing of $s-d$ followed by parity splitting of the unique $z$-term (as in Theorem~\ref{thm:stream}) gives exact cost $s$ with the prescribed values. Choose $X$ meeting both $S,T$ for the cofactor pattern $00:1,10:0,01:0,11:0$, using essential-input deletion to rule out each nonzero pair. Then choose $i\in T\setminus S$ and calibrate independently of $i$ with coefficient $S$ forced one, giving $10:1,11:0$ at another setting of the rest. The first pattern forces an OR/NOR quotient, the second rules it out. Thus all inputs of every dense residual are essential and no bottom binary gate can consume two private inputs.
+
+Restrict the exact predicate to this top layer. While more than $T_0$ inputs remain, if one feeds a kernel directly, set it zero and remove that argument, decreasing $W$ by at least one. Otherwise after ordinary unary/constant simplification a first nonconstant gate is ordinary and reads two distinct free inputs; one has fanout at least two, or it would give the forbidden one-bit quotient. Zero that coefficient and delete at least two gates. Kernels may absorb fixed arguments for free. In either case $A+2W$ drops by at least two. At termination cut kernel outputs into free independent wires and make all kernel arguments plus the scalar final output ports of the remaining ordinary circuit. The map must depend on all $T_0$ original inputs, otherwise the original computation would ignore one. A fan-in-two multi-output cone with $T_0$ essential original inputs and at most $W+1$ output ports requires at least $T_0-W-1$ gates, by counting connected components and edges. Thus $A+2W\ge T_0-1$ at termination. Add the $2(L-T_0)$ eliminated charge.
+\end{proof}
+In particular a single final kernel on polynomially many bits cannot follow a preprocessing pass of $(1+o(1))D$ ordinary gates. This is not a per-kernel computational lower: it accounts only for total input volume. The actual $2D-o(D)$ ordinary lower is linear and the theorem does not price free kernel interiors.
+
+\section{Programmable source descriptions in an actual exact-merge kernel}
+The preceding storage bound can be embedded in a source-language interface, rather than assumed for independent raw data in an algorithm. We give the two-valid-witness form of the construction.
+
+\begin{lemma}[An aligned table programmer]\label{lem:program}
+For large $Q$ there is a size-$\le Q$ Boolean source template programming $L=\Theta(Q\log Q)$ arbitrary table bits $\theta$, with $L$ dyadic, and an independent binary address $p$, such that the map from $(\theta,p)$ to the description of a source computing the constant $\theta_p$ is wiring and constants only. Extra unused original variables are allowed. The template's absolute gate addresses may be aligned after any fixed prefix of gates.
+\end{lemma}
+\begin{proof}
+Take $L=2^k$ the largest power of two at most $Q\log_2Q/256$ and let $b=2^v$ be the largest power of two at most $k-2\log_2k$. Eventually $b\ge k/3$ and $2^b\le L/k^2$. Split $k$ address bits into $k-v$ prefix bits and $v$ suffix bits. Precompute every Boolean function on the suffix bits, in truth-table order: recursively precompute the two masked halves and combine the chosen pair by OR. The last layer is a consecutive array of $2^b$ output gates, one per suffix table, while the earlier cost is $O(2^{b/2})$. Pad before the last layer to align its first absolute address at a multiple of $2^b$, costing less than $2^b$ dummy gates. Its pointer is therefore the $b$ table bits as low bits and fixed high bits. Decode the prefix and multiplex its $L/b$ suffix functions; a three-gate-per-node tree costs at most $3L/b$. The total is at most $10L/k$ for large $Q$, less than $Q$ with the chosen constants. This uses no free table-evaluation gate.
+
+Finally replace the address-input references with pointers to constant zero or one. An adjacent aligned pair of constant-wire addresses can be supplied by bounded padding and gates. Their pointer choices are copies of the bits of $p$. Align the final suffix array in the actual full gate numbering, including the fixed prefix. Thus both parameter sets appear as copied pointer bits; the executed circuit, not the description map, computes the selected bit. Bounded extra padding is absorbed by choosing the fixed constant in $L$ conservatively.
+\end{proof}
+\begin{theorem}[Exact coefficient-prefix merging contains storage access]\label{thm:merge}
+At $d=\lceil\log_2n\rceil,s=n^2$, a universal kernel taking two valid size-$\le s$ hypotheses and asking whether their prescribed coefficient prefix and complementary suffix admit a joint size-$\le s$ source contains complement storage access on $L=\Theta(n\log n)$ independent programmed bits, by a wiring restriction. It therefore needs at least $2L-2$ ordinary gates. The coefficient order is lexicographic on subset incidence vectors, with the specified guard coordinates first.
+\end{theorem}
+\begin{proof}
+Reserve $g=\lfloor n/4\rfloor$ guard originals $U$, a fresh $z$, and a separate $O(\log n)$-size base. Construct $A=1+P_d$ with $P_d$ homogeneous of degree $d$, of exact cost $r=s-g$. To see existence, use $8d$ base variables, a unique star $x_Rz_0$ with $|R|=d-1$ and $z_0$ outside the base, and $d-1$ spare parity extensions. Vary the top coefficients on the $8d$ base with the star fixed. There are at least $7^d$ free positions, exceeding the description logarithm. The first crossing of $r-d$ has cost between $r-d+1$ and $r$; split the distinguished $z_0$ into the parity of itself and enough spare originals to reach $r$ exactly. Its top support and constant one are preserved, by the same essential-input deletion argument used above.
+
+Use Lemma~\ref{lem:program} with a budget at most $g/2$ to compute the constant $b=\theta_p$. The two supplied actual hypotheses are
+\[
+ C_0=A(x)(1+zb),\qquad C_1=(1+zb)\prod_{u\in U}(1+u).
+\]
+Their gate counts are at most $r+g/2+2$ and $g/2+g+O(1)$, both at most $s$ for large $n$. The programmer may be redundant. Their code maps are wiring, by absolute-address alignment after the fixed source for $A$. Use the coefficient prefix consisting of all monomials avoiding $U$. The word formed from $C_0$'s prefix and $C_1$'s remaining coefficients is exactly the trace of $C_0\prod_{u\in U}(1+u)$: every mixed-guard term from $P_d$ has degree above $d$, while all remaining terms come from $(1+zb)\prod(1+u)$. The value at the origin is one. Appending each zero guard adds exactly one gate, since its singleton is essential and setting it zero recovers the previous trace. Consequently the merged word has exact cost $r+b+g=s+b$. The kernel's answer is $1+\theta_p$. Apply Paul's storage-access lower, which is invariant under complementing an internal output (or absorb the sign in the deletion proof).
+\end{proof}
+This is a lower for a universal relation on valid supplied hypotheses, not a lower for the specific reachable states of a streaming algorithm. It depends on the indicated prefix order and full complementary interval. Restricting the relation further to minimum witnesses may exclude the redundant program. A solver cannot assume such a restriction without accounting for producing those witnesses. Independent repeated inputs inherit Theorem~\ref{thm:batch}; correlated ones need not.
+
+\section{Multi-output masking and union materialization}
+Write $\mu(F)$ for the minimum number of AND gates computing a scalar or vector Boolean function with arbitrary affine gates free. The degree bound $\deg F\le\mu(F)+1$ for a scalar output is classical (Schnorr; see \cite{brandao}). A useful sharing-safe proof is as follows. A product of $\ell$ affine forms of inputs and $r$ earlier AND outputs has degree at most $r+\ell$. Induct on $r$ simultaneously for all $\ell$: write each factor as $a_j+\varepsilon_jg_r$, where $g_r=uv$ is the last AND. By Boolean idempotence the product equals $\prod a_j+g_r(\prod(a_j+\varepsilon_j)+\prod a_j)$. The second bracket has terms involving at most $\ell-1$ previous affine forms. Multiplying by $uv$ and using induction gives degree at most $r+\ell$. Taking $\ell=1$ proves the claim.
+
+\begin{theorem}[Joint mask lower]\label{thm:mask}
+Let $A\subseteq\F^M$ contain every unit vector and $\log_2|A|<M-1$. For the full vector $T_A(x)=(x_i(1+1_A(x)))_{i=1}^M$,
+\[
+ \mu(T_A)\ge2M-\lfloor\log_2|A|\rfloor-2.
+\]
+\end{theorem}
+\begin{proof}
+For a nonzero linear form $\ell$, the function $1_A\ell$ is nonzero at some unit vector and supported in $A$. The minimum-weight degree bound yields degree at least $h=M-\lfloor\log_2|A|\rfloor>1$. Every nonzero combination of the $M$ vector outputs thus has degree at least $h$ even modulo affine functions. Their span modulo affine functions has dimension $M$. Enumerate the AND outputs in a circuit, and successively adjoin their vectors to the affine span. At the first index $j$ where this span meets the target span nontrivially, the degree bound forces $j\ge h-1$. Each new gate enlarges the intersection by at most one dimension; reaching dimension $M$ requires at least $M-1$ more gates. Hence at least $h-1+M-1$ ANDs.
+\end{proof}
+For the exact source set after removing its constant-coefficient period, $M=D-1$ and $\log_2|A|=O(n^2\log n)$. The mask also contains all units at the canonical budget. The bound persists under original-variable zeroings to $k=n^\alpha$ for fixed $\alpha>0$ with the original budget: literal vector normalization of the surviving coefficients costs $(2-o(1))D_{k,d}$. A scalar predicate need not materialize the mask; this theorem does not improve its scalar lower.
+
+There is a separate limitation for universal materialization of original-variable union components. Let $h$ be the least active arity with any exact NO at fixed $d=\lceil\log_2 n\rceil,s=n^2$. Then
+\[
+ D_{h-1,d}\le B(h-1,s),\qquad D_{h,d}\le2B(h-1,s)=O(n^2\log n),
+\]
+since every word on $h-1$ originals has a short description. Eventually $d<h\le3d$: the universal lookup on $d$ variables costs $3(2^d-1)<s$, and $\binom{3d}d\ge6^d/(2d+1)$ exceeds the description logarithm. Let $P_j$ be the $j$th elementary symmetric function of the pure degree-$d$ coefficient variables, taking $j=2$ if $h\le2d$ and $j=3$ otherwise. It has a streaming circuit of $O(D)$ gates. Group its ANF monomials by the union of their original-variable supports. For every $h$-set $V$ there is a pair or triple of distinct $d$-sets with union $V$: use disjoint sets first, then enough elements of a previous set to complete the last. The $\binom nh$ corresponding component outputs are linearly independent even modulo affine functions, as witnessed by coefficient zero and unit words and a chosen two- or three-unit word for each union. These are all actual cheap source YESs. Thus joint materialization requires at least $\binom nh$ nonlinear gates even on those test words. After retaining $k\ge h$ originals the same bound is $\binom kh$. A universal expansion mechanism with even ideal fixed-support survival can have at most the gain, up to its constant scalar overhead,
+\[
+ \frac{D_{k,d}}{\binom kh}\le D_{h,d}=O(n^2\log n),
+\]
+using termwise monotonicity of $\binom kj/\binom kh$ for $j<h$. This is a numerical limitation on the universal whole-circuit expansion scheme, not a theorem that an optimum exact indicator contains $P_j$ or must expose its components.
+
+\section{Affine rank is not a separate gate charge}
+Any ordinary $\B$ circuit with $A$ affine gates and $\mu$ nonlinear gates can be split into a raw-input linear front and a causal remainder of total size at most $2A+3\mu+1$. Temporarily replace each nonlinear output by a new formal input. Every affine wire is a sum of a homogeneous raw-input part and an affine part in earlier nonlinear outputs. Compute the raw-input parts of the two operands of every nonlinear gate and of the final output (at most $2\mu+1$ forms) using at most $A$ gates by setting the formal inputs to zero and removing constants. Compute the other parts in the remainder with at most $A$ affine gates, add the two parts of each operand in at most $2\mu$ XORs, evaluate the $\mu$ nonlinear gates and add the final raw-input part. This proves the ledger without treating affine synthesis as free. If the scalar function has no translation period, the raw-input matrix has full column rank: a kernel direction would preserve the nonlinear recurrence and then the output. But free identity wires already supply full rank. Selecting independent forms does not pay for reconstructing the discarded forms.
+
+\begin{theorem}[A concrete sparse control]\label{thm:control}
+Let $M=D-1$, $w=\lfloor(s+1)/d\rfloor$, $h=\lceil\log_2M\rceil$, and partition the $M$ inputs into $b=\lceil M/h\rceil$ nonempty blocks of size at most $h$. Accept exactly the words activating at most $w$ blocks. Its indicator $F$ satisfies all of the following for large canonical $n$:
+\begin{enumerate}
+\item $\log_2|\supp F|\le(2+o(1))s\log_2 n=o(M)$; it contains the whole radius-$w$ ball and is closed under every coordinate zeroing;
+\item every affine projection of rank at most $w$ maps the accepted set onto its whole image, and every such fiber also contains a rejected point;
+\item it has no nonzero translation period;
+\item $C(F)\le M+4b+O(\log b)=(1+o(1))M$, and every realization needs $M-o(M)$ nonlinear gates.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+At most $\binom bj2^{hj}$ words activate exactly $j$ blocks, giving the stated bound by summing to $w$, since $\log M=(1+o(1))(\log n)^2$. Every vector of weight at most $w$ activates at most $w$ blocks. A rank-$r$ linear map has $r$ independent columns, whose supported vectors realize all syndromes, so the radius-$w$ ball gives the affine image. Each fiber has $2^{M-r}$ elements, larger than the whole accepted set. A nonzero period must itself activate between one and $w$ blocks, since zero is accepted. Choose a vector activating exactly $w$ other blocks (possible as $b>2w$); its translate would be rejected, impossible.
+
+Compute block ORs in $M-b$ gates and count their flags in binary. At a weight level with $t$ wires, full/half adders leave one sum wire and $\lfloor t/2\rfloor$ carries; the total number of adders is $b-\operatorname{popcount}(b)$. A full adder uses five gates: $p=a+b$, $q=a+c$, carry $pq+a$, sum $p+c$, with a separate product; half adders are no more expensive. The comparison with $w$ costs $O(\log b)$ gates. The scalar degree/support lower above gives $\mu(F)\ge M-\log_2|\supp F|-1$. Each nonlinear $\B$ gate uses at most one AND with free affine work, giving the final claim.
+\end{proof}
+Thus a minimum ordinary circuit for this control has only $o(M)$ affine gates despite the full-rank front and $M-o(M)$ nonlinear gates. Adding rank as a separate $M$-gate charge is invalid on these hypotheses. This example is deliberately \emph{not} the complete actual exact range: the $n-1$-gate OR of the original variables has every nonconstant trace coefficient one, activates all blocks, and is rejected. Any argument using complete source coverage must use more than the listed properties.
+
+\section{Limits of the conclusions}
+Query, streaming, kernel input volume, and joint output complexity are different resources. The results above give exact obstructions to several proposed ways of treating them as free or adding them as independent scalar costs. None establishes a superlinear ordinary lower for the unrestricted full-source predicate. The canonical source budget here is $n^2$; other sparse-signature results for budget $d^2$ use different parameter ledgers.
+\section*{Disclosure and scope}
+This manuscript consolidates mathematical arguments and finite examples developed in an AI-assisted research project. OpenAI GPT models assisted in formulating arguments, checking them, and preparing the exposition; the present extraction and mathematical audit used ChatGPT (GPT-6.2). It has not been independently peer reviewed or formally verified. Finite checks, where mentioned, are corroborative rather than proofs of asymptotic claims. The results do not resolve unrestricted $\mathrm P$ versus $\NP$. The stated restricted-model counterexamples are not lower bounds for unrestricted circuits outside their hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{paul} W. J. Paul, \emph{A $2.5n$-lower bound on the combinational complexity of Boolean functions}, SIAM Journal on Computing 6 (1977), 427--443, Theorem 1. \url{https://doi.org/10.1137/0206030}.
+\bibitem{rossman} B. Rossman, \emph{The average sensitivity of bounded-depth formulas}, Theorem 4. \url{https://www.math.utoronto.ca/rossman/formulas.pdf}.
+\bibitem{brandao} L. T. A. N. Brand\~ao, \c C. \c Cal\i k, M. S\"onmez Turan, and R. Peralta, \emph{Upper bounds on the multiplicative complexity of symmetric Boolean functions}, Cryptography and Communications (2019). \url{https://doi.org/10.1007/s12095-019-00377-3}.
+\end{thebibliography}
+\end{document}
