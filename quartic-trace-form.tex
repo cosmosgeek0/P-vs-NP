@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,
+ pdfauthor={admin@cosmosgeek.org; b321014@iiit-bh.ac.in},
+ pdftitle={Exact exterior-square flattening for the fourth polar of the trace monomial x to the fifteenth}}
+\usepackage{xcolor}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title{An exact exterior-square flattening for the fourth polar\\[3pt]
+\large of the trace monomial $\Tr(x^{15})$}
+\author{Research contact: \texttt{admin@cosmosgeek.org}\\
+        Research contact: \texttt{b321014@iiit-bh.ac.in}}
+\date{11 December 2026 \quad\textit{Independent verification edition}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For $n\ge7$ let $\K=\F_{2^n}$ and let $f_n(x)=\Tr_{\K/\F_2}(x^{15})$, viewed as a Boolean function of the original $n$ binary coordinates. Its fourth polar is an alternating four-form $\Omega_n$. We give a direct cyclic Moore-coordinate calculation of the rank of its bilinear flattening on $\bigwedge^2\F_2^n$:
+\[
+ \rk B_{\Omega_n}=3n-\gcd(n,2).
+\]
+We contrast this linear-sized flattening rank with the fact that every contraction by a nonzero \emph{binary decomposable} bivector is an alternating two-form of rank at least $n-6$. The latter degree-$64$ radical bound is closely related to, and explicitly credited to, prior work of Gao--Kan--Li--Xu--Wang on trace-monomial nonlinearities. After extension of scalars to $\K$, the same flattening has a nonzero decomposable kernel vector for $n\ge8$, displaying a sharp binary-versus-extension-field distinction. We give exact exhaustive binary two-plane rank tables for $n=7,8,9,10$, an independently executable verifier, and a paid elementary upper bound for evaluating $f_n$ by ordinary binary gates. These statements are algebraic and computational examples, not circuit lower bounds or a resolution of $P$ versus $NP$.
+\end{abstract}
+
+\section{Setup, provenance, and scope}\label{sec:setup}
+Let $n\ge7$, let $V=\F_2^n$, and choose any $\F_2$-basis $e_0,\ldots,e_{n-1}$ of $\K=\F_{2^n}$. We identify $\mathbf x=(x_0,\ldots,x_{n-1})\in V$ with $x=\sum_j e_jx_j\in\K$ and set
+\begin{equation}\label{eq:fn}
+ f_n(\mathbf x)=\Tr_{\K/\F_2}(x^{15}),\qquad
+ \Tr(z)=\sum_{i=0}^{n-1}z^{2^i}\in\F_2.
+\end{equation}
+The \emph{fourth polar} $\Omega_n:V^4\to\F_2$ is the fourth additive difference at the origin:
+\begin{equation}\label{eq:polar}
+ \Omega_n(a,b,c,d)
+ =\bigoplus_{S\subseteq\{a,b,c,d\}}f_n\Bigl(\sum_{u\in S}u\Bigr).
+\end{equation}
+Directions are labelled occurrences in this sum, so repeated directions cancel. We regard $\Omega_n$ as an alternating four-form and define the bilinear \emph{exterior-square flattening}
+\begin{align}\label{eq:flat}
+ B_{\Omega_n}:\bigwedge^2V&\longrightarrow(\bigwedge^2V)^*,\\
+ B_{\Omega_n}(a\wedge b)(c\wedge d)&=\Omega_n(a,b,c,d).\notag
+\end{align}
+For a fixed independent binary pair $a,b\in V$, the resulting alternating two-form is
+\[
+ \omega_{a,b}(c,d)=\Omega_n(a,b,c,d).
+\]
+We distinguish $\rk B_{\Omega_n}$, the rank of a $\binom n2\times\binom n2$ matrix, from $\rk\omega_{a,b}$, the rank of an $n\times n$ alternating matrix. They are not interchangeable.
+
+The degree-$64$ radical-root estimate for $\Tr(x^{15})$ is already present in the trace-function literature, particularly Gao, Kan, Li, Xu, and Wang \cite[Section 4, Lemmas 6--7]{Gao2024}. Our focus is the \emph{exact exterior-square flattening}, its elementary cyclic block proof, and its field-of-definition implications. No claim of priority is made for the rank formula beyond the explicit source and literature comparison documented in Appendix~\ref{app:audit}. The calculations were extracted from archived quartic-algorithm and adversary-lane research notes, not from a proof of a general complexity separation.
+
+\section{The fourth polar and its cyclic normal form}\label{sec:polar}
+Since
+\[
+ x^{15}=x\,x^2\,x^4\,x^8,
+\]
+and each Frobenius map is $\F_2$-linear, $f_n$ has Boolean algebraic degree at most four in the \emph{original} address bits. In particular, the lower-degree terms of the Boolean algebraic normal form are not erased or treated as free.
+
+\begin{lemma}[Moore determinant identity]\label{lem:moore}
+For any $a,b,c,d\in\K$, the fourth polar is
+\begin{equation}\label{eq:moore}
+ \Omega_n(a,b,c,d)=\Tr\det\begin{pmatrix}
+ a&b&c&d\\ a^2&b^2&c^2&d^2\\
+ a^4&b^4&c^4&d^4\\ a^8&b^8&c^8&d^8
+ \end{pmatrix}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Polarize the product of four $\F_2$-linear maps $x,x^2,x^4,x^8$. Four differences remove every term missing one of the four direction arguments. The remaining terms correspond to all $4!$ permutations of the four directions among the four Frobenius slots. Their sum is the permanent of the displayed matrix; in characteristic two it equals its determinant. Taking the trace gives \eqref{eq:moore}. The determinant is alternating and multilinear over $\F_2$, as asserted.
+\end{proof}
+
+Scalar-extend $V$ to $V_{\K}=V\otimes_{\F_2}\K$. For $i\in\mathbb Z/n\mathbb Z$ define the $\K$-linear form
+\begin{equation}\label{eq:zi}
+ z_i(\mathbf x)=\sum_{j=0}^{n-1}e_j^{2^i}x_j.
+\end{equation}
+The $n$ forms $z_0,\ldots,z_{n-1}$ are a basis of $V_{\K}^*$. Indeed, a row dependence would give a nonzero linearized polynomial $\sum_{i=0}^{n-1}c_iT^{2^i}$, of degree at most $2^{n-1}$, vanishing on all the binary basis vectors $e_j$. By $\F_2$-linearity it would vanish on all $2^n$ field elements, a contradiction to the elementary root bound.
+
+\begin{lemma}[Cyclic exterior normal form]\label{lem:cyclic}
+Over $\K$, the four-form is
+\begin{equation}\label{eq:cyclic}
+ \boxed{\displaystyle
+ \Omega_n=\sum_{i\in\mathbb Z/n\mathbb Z}
+ z_i\wedge z_{i+1}\wedge z_{i+2}\wedge z_{i+3}.}
+\end{equation}
+This identity refers to the alternating polar after scalar extension; it does not identify the full Boolean function with a homogeneous polynomial under arbitrary nonbinary changes of coordinates.
+\end{lemma}
+\begin{proof}
+The trace of the determinant in \eqref{eq:moore} is the sum of its Frobenius conjugates. The $2^i$-power of the displayed Moore determinant is the determinant whose four Frobenius rows have exponents $i,i+1,i+2,i+3$ (indices modulo $n$). This determinant is the exterior product of the corresponding $z$-forms. Sum over $i$.
+\end{proof}
+
+\section{Exact rank of the exterior-square flattening}\label{sec:rank}
+\begin{theorem}[Exact cyclic flattening rank]\label{thm:rank}
+For every $n\ge7$ and every binary basis used in \eqref{eq:fn},
+\begin{equation}\label{eq:rank}
+ \boxed{\rk_{\F_2}B_{\Omega_n}=3n-\gcd(n,2).}
+\end{equation}
+Consequently
+\[
+ \dim_{\F_2}\ker B_{\Omega_n}
+ =\binom n2-3n+\gcd(n,2).
+\]
+\end{theorem}
+\begin{proof}
+Because the Moore change of coordinates \eqref{eq:zi} is invertible over $\K$, so is its induced change of basis on $\bigwedge^2V_{\K}$. Thus flattening rank can be calculated in the $z$-dual basis. A matrix over $\F_2$ has the same rank over $\K$ by the nonzero-minor criterion, so the result will also be its original binary rank.
+
+Write indices cyclically in $\mathbb Z/n\mathbb Z$. For $r=1,2,3$, let
+\[
+ D_r=\{\{i,i+r\}:i\in\mathbb Z/n\mathbb Z\}.
+\]
+When $n\ge7$, these are three pairwise disjoint sets, each of cardinality $n$. A basis pair outside $D_1\cup D_2\cup D_3$ never occurs in a four-consecutive-index wedge of \eqref{eq:cyclic}; its flattening row and column therefore vanish.
+
+Order the $3n$ active pairs as $D_1,D_3,D_2$. In each interval $\{i,i+1,i+2,i+3\}$ the three complementary pairings are
+\[
+\begin{array}{c|c}
+\{i,i+1\}\mid\{i+2,i+3\}&D_1\mid D_1\\
+\{i,i+2\}\mid\{i+1,i+3\}&D_2\mid D_2\\
+\{i,i+3\}\mid\{i+1,i+2\}&D_3\mid D_1.
+\end{array}
+\]
+There are no $D_1$--$D_2$, $D_3$--$D_2$, or $D_3$--$D_3$ couplings. The $D_3$ pair $\{i,i+3\}$ occurs as an extreme pair in precisely the interval beginning at $i$; its complementary $D_1$ pair is $\{i+1,i+2\}$. Thus the $D_1$--$D_3$ block is a permutation matrix $P$. The $D_1$--$D_1$ block may be denoted $A$; its exact entries are unnecessary for rank.
+
+The $D_2$ pair $\{i,i+2\}$ occurs in the intervals beginning at $i-1$ and $i$, where its complementary pairs are respectively $\{i-1,i+1\}$ and $\{i+1,i+3\}$. Consequently its row in the $D_2$ block has ones at indices $i-1$ and $i+1$. The block is exactly the adjacency matrix $C_n$ of the cycle on $n$ vertices over $\F_2$.
+
+Hence the active flattening is
+\begin{equation}\label{eq:block}
+ \begin{pmatrix}
+ A&P&0\\P^{\mathsf T}&0&0\\0&0&C_n
+ \end{pmatrix}.
+\end{equation}
+The leading $2n\times2n$ block is invertible: if
+$Ax+Py=0$ and $P^{\mathsf T}x=0$, then $x=0$ and $y=0$. It contributes rank $2n$.
+
+The equation $C_nv=0$ is
+\[
+ v_{i-1}+v_{i+1}=0\quad\Longleftrightarrow\quad v_{i+2}=v_i.
+\]
+Thus its solutions are precisely the cyclic sequences of period dividing two, a space of dimension $\gcd(n,2)$. Therefore $\rk C_n=n-\gcd(n,2)$. Adding the two independent blocks gives \eqref{eq:rank}.
+\end{proof}
+
+\begin{remark}[Why the rank is a useful algebraic distinction]
+The flattening rank is only $O(n)$ although its matrix has $\binom n2$ rows. Its kernel therefore has quadratic dimension. Nevertheless, as the next section proves, \emph{no nonzero binary decomposable} kernel vector exists once $n\ge9$, and every binary two-plane gives a contraction of rank at least $n-6$. Flattening rank and the rank of a decomposable-input contraction measure different things.
+\end{remark}
+
+\section{Binary two-plane contractions and a credited degree-64 estimate}\label{sec:contractions}
+Fix $\F_2$-independent $a,b\in\K$. Denote the trace pairing by $\langle u,v\rangle=\Tr(uv)$. It is nondegenerate. For completeness, $T\mapsto\Tr(T)=\sum_{j=0}^{n-1}T^{2^j}$ is a nonzero polynomial of degree $2^{n-1}<2^n$, so some element has nonzero trace; multiplication by a nonzero field element permutes $\K$.
+
+For $0\le i<j\le3$, let $\{p,q\}=\{0,1,2,3\}\setminus\{i,j\}$ and write
+\[
+ C_{ij}=a^{2^p}b^{2^q}+a^{2^q}b^{2^p}.
+\]
+Expanding \eqref{eq:moore} along the first two arguments gives
+\begin{equation}\label{eq:complement}
+ \omega_{a,b}(c,d)=\Tr\sum_{0\le i<j\le3} C_{ij}
+ (c^{2^i}d^{2^j}+c^{2^j}d^{2^i}).
+\end{equation}
+Put $s=ab(a+b)$, $r=ab^4+a^4b$, and $u=ab^8+a^8b$. The six minors are
+\[
+\begin{array}{c|rrrrrr}
+(i,j)&01&02&03&12&13&23\\\hline
+ C_{ij}&s^4&r^2&s^2&u&r&s
+\end{array}
+\]
+(the table follows by direct Frobenius expansion). Throughout, inverse exponents $z^{2^{-j}}$ mean $z^{2^{n-j}}$, well-defined on $\K$.
+
+\begin{lemma}[Explicit linearized adjoint]\label{lem:linearized}
+Define
+\begin{align}\label{eq:betas}
+ \beta_1&=s^4+u^{2^{-1}}+s^{2^{-2}},\\
+ \beta_2&=r^2+r^{2^{-1}},\qquad \beta_3=s^2.\notag
+\end{align}
+Then the unique $\F_2$-linear map $L_{a,b}:\K\to\K$ satisfying $\omega_{a,b}(c,d)=\Tr(dL_{a,b}(c))$ is
+\begin{equation}\label{eq:linearized}
+ L_{a,b}(c)=\sum_{j=1}^{3}
+ \bigl(\beta_j c^{2^j}+(\beta_jc)^{2^{-j}}\bigr).
+\end{equation}
+Its eighth power, as a function on $\K$, is represented by the ordinary polynomial
+\begin{align}\label{eq:degree64}
+ L_{a,b}(c)^8={}&\beta_3c+\beta_2^2c^2+\beta_1^4c^4\\
+ &+\beta_1^8c^{16}+\beta_2^8c^{32}+\beta_3^8c^{64}.\notag
+\end{align}
+\end{lemma}
+\begin{proof}
+For any $z,d\in\K$ and $0\le j<n$ the trace-adjoint identity is
+\[
+ \Tr(zd^{2^j})=\Tr(z^{2^{n-j}}d).
+\]
+Use this identity in the six summands of \eqref{eq:complement} and collect the pairs of reciprocal Frobenius shifts. The coefficient table immediately gives \eqref{eq:betas} and \eqref{eq:linearized}. Raising the value to the eighth power shifts the six exponents $\pm1,\pm2,\pm3$ to $0,1,2,4,5,6$ modulo $n$. Since $n\ge7$, these residues are distinct, giving exactly \eqref{eq:degree64}.
+\end{proof}
+
+\begin{theorem}[Uniform binary contraction-rank bound]\label{thm:contraction}
+For all $n\ge7$ and all $\F_2$-independent $a,b\in\K$,
+\begin{equation}\label{eq:binaryrank}
+ \boxed{\rk_{\F_2}\omega_{a,b}\ge n-6.}
+\end{equation}
+In particular, for $n\ge9$ every binary two-plane has contraction rank at least four, and there is no nonzero decomposable $t\in\bigwedge^2\F_2^n$ with $B_{\Omega_n}t=0$.
+\end{theorem}
+\begin{proof}
+Independence of $a,b$ means $a,b,a+b$ are all nonzero, hence $s=ab(a+b)\ne0$. Therefore $\beta_3=s^2\ne0$, and the coefficient of $c^{64}$ in \eqref{eq:degree64} is $\beta_3^8=s^{16}\ne0$. This is a nonzero ordinary polynomial of degree exactly $64$, so it has at most $64$ roots in $\K$. Raising to the eighth power is a bijection of $\K$, so $\ker L_{a,b}$ has at most $64=2^6$ elements and $\F_2$-dimension at most six.
+
+The trace pairing is nondegenerate, so the radical of the alternating contraction $\omega_{a,b}$ is precisely $\ker L_{a,b}$. Its rank is therefore $n-\dim\ker L_{a,b}\ge n-6$. Alternating matrices have even rank in characteristic two. For $n\ge9$ the inequality is greater than two, hence rank at least four. Every nonzero decomposable binary bivector is $a\wedge b$ with $a,b$ independent, proving the final assertion.
+\end{proof}
+
+\begin{remark}[Literature and limits]
+The essential polynomial root-count mechanism is \emph{not} claimed as a new result: Gao--Kan--Li--Xu--Wang \cite[Section 4, especially Lemmas 6--7]{Gao2024} derive a degree-$64$ equation controlling the linear kernel of second differences of $\Tr(x^{15})$, and use it for higher-order nonlinearity bounds. Our form \eqref{eq:degree64} is a direct Moore-polar/trace-adjoint reformulation, with the explicit Boolean contraction interpretation. Their nonlinearity theorems do not imply lower bounds on arbitrary Boolean circuit size.
+\end{remark}
+
+\section{Extension-field decomposable kernel vectors}\label{sec:extension}
+\begin{theorem}[Binary versus extension-field points]\label{thm:field}
+For every $n\ge8$, the scalar-extended flattening
+\[
+ B_{\Omega_n}\otimes_{\F_2}\K:
+ \bigwedge^2 V_{\K}\to(\bigwedge^2V_{\K})^*
+\]
+has a nonzero \emph{decomposable} kernel vector. For every $n\ge9$ it has no such nonzero vector defined over $\F_2$.
+\end{theorem}
+\begin{proof}
+Let $v_i\in V_{\K}$ be the basis dual to the $z_i$ of \eqref{eq:zi}. In \eqref{eq:cyclic}, no cyclic interval of four consecutive indices contains both $0$ and $4$ when $n\ge8$. Therefore
+\[
+ \Omega_n(v_0,v_4,c,d)=0\qquad(c,d\in V_{\K}),
+\]
+so $v_0\wedge v_4$ is a nonzero decomposable element of the kernel. For $n\ge9$, a binary decomposable kernel vector would contradict Theorem~\ref{thm:contraction}.
+\end{proof}
+
+The field-of-definition distinction is concrete: the quadratic Pl\"ucker relations and the homogeneous linear equations $B_{\Omega_n}t=0$ have a nonzero solution over $\K$ but none over $\F_2$ for $n\ge9$. Thus nonexistence of an $\F_2$-rational decomposable kernel point cannot be certified merely by claiming that the homogeneous algebraic variety is empty over an extension field. This observation does \emph{not} rule out certificates that explicitly enforce binary field equations.
+
+\section{Exact finite cases and reproducibility}\label{sec:checks}
+For the tables we use the polynomial basis $1,\theta,\ldots,\theta^{n-1}$ of $\K=\F_2[\theta]/(m_n(\theta))$. The irreducible moduli $m_n$ are given in hexadecimal bit representation, including the leading coefficient. The verifier computes the entire Boolean truth table, applies the exact M\"obius transform, checks the top-degree Moore coefficients, and builds the binary exterior-square flattening from those coefficients. It enumerates each binary two-plane exactly once in reduced-row-echelon form; it makes no multiplicative-scaling identification of planes.
+
+\begin{table}[htbp]\centering\small
+\caption{Exact ANF degree counts and exterior-square flattening ranks. The nullity is $\binom n2-\rk B_{\Omega_n}$.}
+\label{tab:anf}
+\begin{tabular}{@{}ccrrrrrr@{}}\toprule
+$n$ & modulus & degree $0$ & $1$ & $2$ & $3$ & $4$ & rank / nullity\\\midrule
+$7$  & \texttt{0x83}  & $0$ & $3$ & $15$ & $20$ & $21$ & $20\,/\,1$\\
+$8$  & \texttt{0x11b} & $0$ & $3$ & $14$ & $32$ & $33$ & $22\,/\,6$\\
+$9$  & \texttt{0x203} & $0$ & $3$ & $22$ & $46$ & $73$ & $26\,/\,10$\\
+$10$ & \texttt{0x409} & $0$ & $4$ & $19$ & $43$ & $108$ & $28\,/\,17$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Exhaustive contraction ranks over binary two-planes. The histogram columns count planes producing rank $2$, $4$, $6$, or $8$; missing ranks have zero count.}
+\label{tab:planes}
+\begin{tabular}{@{}crrrrrr@{}}\toprule
+$n$ & two-planes & rank $2$ & rank $4$ & rank $6$ & rank $8$ & one minimizer $(a,b)$\\\midrule
+$7$ & $2{,}667$ & $315$ & $2{,}352$ & $0$ & $0$ & $(1,2)$\\
+$8$ & $10{,}795$ & $5$ & $5{,}190$ & $5{,}600$ & $0$ & $(1,188)$\\
+$9$ & $43{,}435$ & $0$ & $5{,}355$ & $38{,}080$ & $0$ & $(1,26)$\\
+$10$ & $174{,}251$ & $0$ & $2{,}385$ & $95{,}770$ & $76{,}096$ & $(1,14)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The plane counts agree with the Gaussian binomial coefficient
+\begin{equation}\label{eq:plane-count}
+ \genfrac{[}{]}{0pt}{}{n}{2}_2
+ =\frac{(2^n-1)(2^n-2)}6.
+\end{equation}
+For $n=7,8$ the minimum contraction rank is two; for $n=9,10$ it is four. In these four cases the kernel cardinalities at the displayed minimizers are respectively $32,64,32,64$. All the ranks of Table~\ref{tab:anf} match $3n-\gcd(n,2)$, as independently predicted by the cyclic block proof. The supplied executable checks also verify the cyclic formula for $7\le n\le16$.
+
+\subsection*{An explicit $n=9$ geometric witness}
+For $n=9$ and modulus $m_9=\texttt{0x203}$, the dual Moore vectors $v_0,v_4\in\K^9$ in the original polynomial basis are
+\begin{equation}\label{eq:nine-witness}
+\begin{split}
+ v_0&=(1,256,128,64,32,16,8,4,2),\\
+ v_4&=(1,170,136,160,128,510,408,480,384).
+\end{split}
+\end{equation}
+The independent verifier checks $z_j(v_0)=\delta_{j0}$, $z_j(v_4)=\delta_{j4}$, the exact quadratic Pl\"ucker relations for $t=v_0\wedge v_4$, and all coordinates of $B_{\Omega_9}t=0$. Moreover, if $t_0,t_1$ denote the first two bivector coordinates in increasing pair order, then
+\begin{equation}\label{eq:cubic}
+ t_0^2t_1+t_0t_1^2=453\ne0\qquad\text{in }\F_{2^9}.
+\end{equation}
+Any bivector projectively defined over $\F_2$ has all its nonzero coordinates equal after scaling, which would make \eqref{eq:cubic} zero. Thus this specific kernel point is not projectively binary. This is a finite explicit witness, not an inference from a floating-point computation.
+
+The reproducibility files supplied with this paper are \texttt{verify\_trace15.py} (standard-library Python) and \texttt{trace15\_checks.json}. Their independent run exhausts $2{,}667+10{,}795+43{,}435+174{,}251=231{,}148$ binary two-planes and checks the fourth polar against the Moore determinant and the trace-adjoint expression on additional fixed-seed directional tuples. The archived source additionally reported samples at $n=11,12$, but those nonexhaustive samples are not substituted for an all-size proof or included in the exhaustive tables.
+
+\section{A paid circuit upper bound, not a complexity lower bound}\label{sec:circuit}
+One can evaluate the complete Boolean function $f_n$, including all lower ANF degrees, using just two field multiplications:
+\begin{equation}\label{eq:multiplications}
+ y=x\cdot x^2=x^3,\qquad z=y\cdot y^4=x^{15},
+ \qquad f_n=\Tr(z).
+\end{equation}
+Choose a fixed irreducible polynomial of degree $n$. Every Frobenius map, reduction modulo that polynomial, and the final trace is a fixed $\F_2$-linear map and must be paid for as binary gates. No field operation is counted as a unit-cost gate.
+
+Let $N=2^{\lceil\log_2n\rceil}$, and let $M(N)$ be a conservative XOR/AND gate count for multiplying two coefficient vectors of length $N$ over $\F_2$. Karatsuba's recursion gives
+\begin{equation}\label{eq:karatsuba}
+ M(1)=1,\quad M(N)\le3M(N/2)+4N-4,
+ \quad M(N)\le7N^{\log_2 3}-8N+2.
+\end{equation}
+Here the nonrecursive terms account for the two input half-sums, the middle-product recombination, and the overlapping output additions. Polynomial-basis field reduction acts on the $2n-1$ useful convolution coefficients.
+
+For any fixed $\ell\times m$ binary linear map and block length $b\ge1$, precompute subset parities in each block of at most $b$ input coordinates, then XOR at most $\lceil m/b\rceil$ block outputs per result. This gives the explicit bound
+\begin{equation}\label{eq:linear}
+ G(m,\ell,b)\le
+ \lceil m/b\rceil2^b+\ell(\lceil m/b\rceil-1).
+\end{equation}
+Consequently an ordinary fan-in-two Boolean circuit satisfies
+\begin{equation}\label{eq:circuitbound}
+ C(f_n)\le 2M(N)+2G(2n-1,n,b)+2G(n,n,b)+(n-1).
+\end{equation}
+Choosing $b=\lfloor(\log_2n)/2\rfloor$ yields
+\[
+ C(f_n)=O(n^{\log_2 3}+n^2/\log n)=o(n^2).
+\]
+The archived conservative numerical envelope also gives the explicit, unoptimized sufficient range $C(f_n)<n^2$ whenever $n\ge2^{18}$: dividing \eqref{eq:circuitbound} by $n^2$ is bounded above by
+\[
+ 42n^{\log_2 3-2}+\frac6b+\frac6{b\sqrt n}
+ +\frac4{n^{3/2}}+\frac1n,
+\]
+whose value from $n=2^{18}$ onward does not exceed
+\[
+ 42(3/4)^{18}+\frac23+\frac1{768}
+    +2^{-25}+2^{-18}<\frac{181}{200}<1.
+\]
+This is a nonuniform size bound for the original $n$ input bits with field-modulus constants hardwired. It is not an assertion that field multiplication has zero cost, or a lower bound for any separating circuit.
+
+\section{Interpretation and limitations}\label{sec:conclusion}
+The same explicit alternating four-form exhibits three sharply different phenomena:
+\begin{itemize}
+\item The exterior-square flattening has exact rank $3n-\gcd(n,2)$, and therefore a kernel of dimension $\binom n2-3n+\gcd(n,2)$.
+\item Every nonzero \emph{binary decomposable} contraction has alternating rank at least $n-6$; for $n\ge9$ no such vector is even in the binary kernel.
+\item Over $\F_{2^n}$ the kernel contains a nonzero decomposable vector for every $n\ge8$.
+\end{itemize}
+Thus a large linear kernel need not contain any binary rank-two bivector, while the corresponding projective algebraic variety may nevertheless have points over an extension field. This is an elementary, exact warning about using full flattening rank, low-rank contraction tests, or homogeneous algebraic-closure certificates interchangeably.
+
+The finite data are exhaustive only for the listed $n=7,8,9,10$ cases. No Macaulay rank calculation was performed or needed for the stated theorems. The trace function is cheap in the ordinary Boolean circuit model by \eqref{eq:circuitbound}; none of the algebraic ranks proves a general Boolean circuit lower bound, a hard promise separator, a pseudorandomness theorem, or either direction of unrestricted $P$ versus $NP$.
+
+\section*{Credit and AI-use disclosure}
+This manuscript is a bounded extraction from the research project's November 2026 quartic-algorithm and adversary-lane notes, independently rechecked for this edition. The degree-$64$ root mechanism and higher-order nonlinearity setting are credited to Gao--Kan--Li--Xu--Wang. GPT-6 (OpenAI) assisted with mathematical reconstruction, symbolic derivations, verification-code generation, literature comparison, and manuscript drafting. All claims remain subject to ordinary mathematical scrutiny; no independent human peer review is asserted. Publication and external posting are reserved to the project coordinator.
+
+\appendix
+\section{Exact provenance and duplication audit}\label{app:audit}
+The source supplied for this extraction consolidated three original records:
+\begin{enumerate}
+\item \texttt{workspace/work/full\_target\_adversary/trace15-audit.txt}, sections 1--6: fourth polar, degree-$64$ contraction estimate, nonuniform circuit-size upper bound, extension-field witness, scope, and finite controls.
+\item \texttt{workspace/work/quartic\_algorithm/trace15\_findings.txt}, dated 8 November 2026: independent quartic-ANF audit, exact $n=7,8,9,10$ tables, Moore-coordinate witness at $n=9$, and the sharper rank $3n-\gcd(n,2)$ with its block proof.
+\item \texttt{workspace/work/quartic\_algorithm/trace15\_run.jsonl}, four machine-readable rows, each recording the modulus, degree counts, flattening rank, every-plane histogram, and exact witnesses.
+\end{enumerate}
+The project's larger \texttt{research-state.txt} lists the trace family in entry 218 (including the corrections restricting its consequences to specified structural tests). The nine-part older handoff predates these trace-specific results. The directly supplied source contained the calculations and run records but not the original named \texttt{check\_trace15.py}; the verifier in this package was reconstructed independently and is not represented as the archived script.
+
+On 11 December 2026, we inspected the default-branch Git tree of \url{https://github.com/cosmosgeek0/P-vs-NP}, with tree identifier
+\begin{center}\small\texttt{5c69ee2286df6c3a894fef162f64368406bd5d06}\end{center}
+The three public TeX manuscripts checked in full were
+\begin{itemize}
+\item \texttt{source\_membership.tex};
+\item \texttt{gram\_descent.tex};
+\item \texttt{partial\_coefficient\_recognition\_joint.tex}.
+\end{itemize}
+No $\Tr(x^{15})$ flattening formula, contraction table, or Moore-coordinate witness was found in those manuscripts. This is a duplication comparison, not a comprehensive novelty claim.
+
+\section{Source-checked basis details}\label{app:basis}
+The exact moduli and lexicographically ordered degree-four coefficient bit strings for $n=7,8,9,10$ are recorded in \texttt{trace15\_checks.json}. The bit at index $j$ corresponds to the $j$th increasing quadruple of original binary coordinate indices (indexing starts at zero). In particular, changing the polynomial basis changes the individual ANF coefficients and the displayed minimizers, but not the rank, full contraction histogram over all binary planes, or the theorems.
+
+In the numerical $n=9$ witness, field integers in \eqref{eq:nine-witness} are polynomial-basis representations reduced modulo $\theta^9+\theta+1$. They are not nine original binary addresses. This distinction is essential when interpreting a nonbinary projective kernel point.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{3pt}
+\bibitem{Gao2024}
+J.~Gao, H.~Kan, Y.~Li, J.~Xu, and Q.~Wang,
+\emph{Monomial Boolean Functions with Large High-Order Nonlinearities},
+Information and Computation (2024), article 105152,
+\href{https://doi.org/10.1016/j.ic.2024.105152}{doi:10.1016/j.ic.2024.105152}.
+Preprint title: \emph{Trace Monomial Boolean Functions with Large High-Order Nonlinearities},
+\href{https://arxiv.org/abs/2309.11229}{arXiv:2309.11229v1},
+Section 4, Lemmas 6--7 (the degree-$64$ kernel equation).
+\bibitem{Karatsuba1962}
+A.~Karatsuba and Y.~Ofman,
+\emph{Multiplication of Multidigit Numbers on Automata},
+Soviet Physics Doklady \textbf{7} (1963), 595--596
+(1962 Russian original). We use only the elementary polynomial-multiplication recurrence, restated in Section~\ref{sec:circuit}.
+\end{thebibliography}
+\end{document}

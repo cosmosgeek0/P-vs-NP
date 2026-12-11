@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{geometry,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref}
+\geometry{margin=0.98in}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black,pdftitle={A fixed-host spectral collision for four-clique parity and a Boolean coefficient trace}}
+\linespread{1.04}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\J}{\mathbf J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Qfour}{\mathcal Q_4}
+\newcommand{\supp}{\operatorname{supp}}
+\title{\bfseries A Fixed-Host Spectral Collision for Four-Clique Parity\\[3pt]
+\large and a Boolean Coefficient Trace}
+\author{\texttt{admin@cosmosgeek.org}\and\texttt{b321014@iiit-bh.ac.in}}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a completely specified pair of ten-vertex graphs with the same labelled degree vector and integer adjacency characteristic polynomial, but with respectively one and zero four-cliques.  Their cospectrality follows from a rational orthogonal reflection, an instance of the classical Godsil--McKay switching construction.  We place both graphs inside one fixed fourteen-vertex host and exhibit a single orthogonal involution preserving the host adjacency while exchanging two vertex selectors and their selected degree matrices.  Hence any summary invariant under the stated simultaneous conjugacy loses the selected four-clique parity even when the host is known.  On the same host, a 127-gate Boolean source has degree-at-most-four algebraic normal form truncations taking opposite values on those selectors.  We identify a labelled, non-spectral statistic that distinguishes the graphs and explain why individually weighted characteristic data are outside the obstruction.  This is a finite information-loss counterexample, not a Boolean circuit lower bound.
+\end{abstract}
+\noindent\textbf{AI assistance and scope.} This manuscript was assembled and its finite identities checked with substantial OpenAI GPT-6 assistance from an earlier AI-assisted private research record. The Godsil--McKay switching theorem is established prior work, not a new result here. We make no minimality, general circuit-hardness, or $P\ne NP$ claim.
+
+\section{The exact ten-vertex pair}
+\label{sec:pair}
+All graphs below are simple, undirected and loopless. For a graph $G$ with adjacency matrix $A_G$, write
+\[
+ \Qfour(G;x)=\sum_{\substack{S\subseteq V(G)\\ |S|=4,\ G[S]\cong K_4}}\prod_{v\in S}x_v\ \in\ \FF[x_v:v\in V(G)]
+\]
+for its labelled four-clique polynomial. A vector $a\in\{0,1\}^{V(G)}$ selects the induced graph $G[\supp(a)]$; then $\Qfour(G;a)$ is the number of its four-cliques modulo two.
+
+Put
+\[
+ X=\{x_0,x_1,x_2,x_3\},\qquad Y=\{y_1,y_2,y_3,z_1,z_2,z_3\}.
+\]
+Both $G_+$ and $G_-$ have no edges within $X$ and exactly the triangle $y_1y_2y_3$ within $Y$. Their $X$-neighborhoods of the six vertices in $Y$ are specified completely in Table~\ref{tab:neighbors}. The neighborhood in $G_-$ is the complement of the corresponding neighborhood in $G_+$ \emph{within $X$}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+$w\in Y$ & $N_{G_+}(w)\cap X$ & $N_{G_-}(w)\cap X$\\
+\midrule
+$y_1$ & $\{x_0,x_1\}$ & $\{x_2,x_3\}$\\
+$y_2$ & $\{x_0,x_2\}$ & $\{x_1,x_3\}$\\
+$y_3$ & $\{x_0,x_3\}$ & $\{x_1,x_2\}$\\
+$z_1$ & $\{x_2,x_3\}$ & $\{x_0,x_1\}$\\
+$z_2$ & $\{x_1,x_3\}$ & $\{x_0,x_2\}$\\
+$z_3$ & $\{x_1,x_2\}$ & $\{x_0,x_3\}$\\
+\bottomrule
+\end{tabular}
+\caption{Complete labelled specification of the ten-vertex pair.  The only $Y$--$Y$ edges form the $y$-triangle, and the four $x$-vertices are independent.}
+\label{tab:neighbors}
+\end{table}
+
+In vertex order $(x_0,x_1,x_2,x_3,y_1,y_2,y_3,z_1,z_2,z_3)$, let
+\[
+ B=\begin{pmatrix}
+1&1&1&0&0&0\\
+1&0&0&0&1&1\\
+0&1&0&1&0&1\\
+0&0&1&1&1&0
+\end{pmatrix},\quad
+ T_Y=\begin{pmatrix}\J_3-I_3&0\\0&0_3\end{pmatrix},\quad
+ \bar B=\J_{4,6}-B.
+\]
+Thus the two adjacency matrices are precisely
+\begin{equation}\label{eq:tenmatrices}
+ A_+=\begin{pmatrix}0_4&B\\B^{\mathsf T}&T_Y\end{pmatrix},\qquad
+ A_-=\begin{pmatrix}0_4&\bar B\\\bar B^{\mathsf T}&T_Y\end{pmatrix}.
+\end{equation}
+Every column of $B$ contains two ones, and each row contains three. Thus both graphs have twelve cross edges and three triangle edges, for $15$ edges each. In both graphs, the degrees in the displayed labelled order are
+\begin{equation}\label{eq:labeldeg}
+ (3,3,3,3,4,4,4,2,2,2).
+\end{equation}
+
+\begin{proposition}[Exact switching and cospectrality]\label{prop:switch}
+Set
+\begin{equation}\label{eq:Q}
+ R=\tfrac12\J_4-I_4,\qquad Q=\diag(R,I_6),\qquad T=2Q.
+\end{equation}
+Then
+\[
+ Q^{\mathsf T}=Q,\quad Q^2=I_{10},\quad QA_+Q=A_-,
+ \qquad T^2=4I_{10},\quad TA_+T=4A_-.
+\]
+In particular $G_+$ and $G_-$ are cospectral over $\mathbb Z$; their complements, Seidel matrices, Laplacians and signless Laplacians are also cospectral.  Their common adjacency characteristic polynomial is
+\begin{equation}\label{eq:charpoly}
+\begin{aligned}
+\chi(\lambda)
+&=(\lambda^4-2\lambda^3-8\lambda^2+8\lambda+12)
+  (\lambda^3+\lambda^2-2\lambda-1)^2\\
+&=\lambda^{10}-15\lambda^8-8\lambda^7+66\lambda^6+48\lambda^5
+  -107\lambda^4-90\lambda^3+48\lambda^2+56\lambda+12.
+\end{aligned}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since $\J_4^2=4\J_4$, we have $R^2=I_4$ and $R\one_4=\one_4$.  Every column $b$ of $B$ has two ones, so
+\[
+ Rb=\tfrac12\J_4b-b=\one_4-b.
+\]
+Therefore $RB=\bar B$, which gives $QA_+Q=A_-$ by block multiplication of~\eqref{eq:tenmatrices}.  Multiplication by four gives both integer identities involving $T$.  Hence the two integral matrices have the same characteristic polynomial.
+
+For completeness, the polynomial can be calculated without diagonalizing either graph.  Simultaneous permutations of indices $1,2,3$ preserve $A_+$.  On the four-dimensional subspace constant on each of $\{x_1,x_2,x_3\}$, $\{y_1,y_2,y_3\}$ and $\{z_1,z_2,z_3\}$ (and arbitrary at $x_0$), $A_+$ has matrix
+\[
+ L=\begin{pmatrix}0&0&3&0\\0&0&1&2\\1&1&2&0\\0&2&0&0\end{pmatrix}.
+\]
+On the remaining six-dimensional subspace, where the coordinates in each of these three triples sum to zero and the $x_0$ coordinate is zero, the restriction consists of two copies of
+\[
+ K=\begin{pmatrix}0&1&-1\\1&-1&0\\-1&0&0\end{pmatrix}.
+\]
+Indeed $\J_3$ vanishes on the two-dimensional sum-zero space, so all inter-triple blocks reduce to the scalar entries of $K$. Direct determinant expansion yields
+\[
+\det(\lambda I_4-L)=\lambda^4-2\lambda^3-8\lambda^2+8\lambda+12,
+\quad\det(\lambda I_3-K)=\lambda^3+\lambda^2-2\lambda-1,
+\]
+which proves~\eqref{eq:charpoly}.
+
+Let $D=\diag(3I_4,4I_3,2I_3)$ be the common degree matrix from~\eqref{eq:labeldeg}. It commutes with $Q$ because its $X$ block is scalar.  Also $Q\one=\one$, so $Q\J_{10}Q=\J_{10}$.  Hence $Q$ simultaneously carries $A_+$ to $A_-$ while fixing $D$, $I$ and $\J$.  Applying the same similarity to $\J-I-A$, $\J-I-2A$, $D-A$ and $D+A$ proves respectively the claims for complements, Seidel matrices, Laplacians and signless Laplacians.  The same reasoning applies to traces of arbitrary words and characteristic polynomials of scalar matrix pencils in these matrices.
+\end{proof}
+
+\begin{proposition}[Opposite four-clique parity]\label{prop:cliques}
+$G_+$ has exactly one four-clique, namely $\{x_0,y_1,y_2,y_3\}$; $G_-$ has none. In particular they are not isomorphic, despite~\eqref{eq:labeldeg}--\eqref{eq:charpoly}.
+\end{proposition}
+\begin{proof}
+A four-clique cannot use two vertices of the independent set $X$; it cannot lie wholly inside $Y$, whose maximum clique is the $y$-triangle.  It must therefore be a single vertex in $X$ together with $y_1,y_2,y_3$. Their common $X$-neighborhood is $\{x_0\}$ in $G_+$ and is empty in $G_-$, as the table shows.
+\end{proof}
+
+This is a special instance of the \emph{Godsil--McKay switching} theorem~\cite[Construction~2.1 and Theorem~2.2]{GM1982}: one regular four-vertex switching cell and six outside vertices each having exactly half of that cell as neighbors.  Because \emph{every} outside column is half-full, switching here also coincides with Seidel switching across $X\mid Y$; the general Godsil--McKay operation need not coincide with Seidel switching. The switching mechanism is prior work, and no claim of minimal order is made.
+
+\section{One fixed fourteen-vertex host}\label{sec:host}
+A pair of different graphs might conceivably be distinguished by a different graph-dependent preprocessing routine.  The following construction holds the graph itself fixed and varies only its vertex selector.
+
+Let $H$ have vertex set $X^+\sqcup X^-\sqcup Y$, with $X^\pm=\{x^\pm_0,x^\pm_1,x^\pm_2,x^\pm_3\}$. Both $X^\pm$ are independent, there are no edges between them, and $Y$ induces the same $y$-triangle as before. Attach $Y$ to $X^+$ with the columns $B$ and to $X^-$ with the columns $\bar B$.  This specifies all $14$ labelled vertices and all edges.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=1.8cm,
+ block/.style={draw,rounded corners=3pt,align=center,minimum width=3.1cm,minimum height=1.45cm,fill=blue!3}]
+\node[block] (xp) {$X^+=\{x_0^+,\ldots,x_3^+\}$\\\footnotesize independent};
+\node[block,right=2.7cm of xp] (yy) {$Y=\{y_1,y_2,y_3,z_1,z_2,z_3\}$\\\footnotesize only $y_1y_2y_3$ forms a triangle};
+\node[block,below=1.45cm of xp] (xm) {$X^-=\{x_0^-,\ldots,x_3^-\}$\\\footnotesize independent};
+\draw[->,thick] (xp.east) -- node[above,fill=white,inner sep=2pt] {$B$} (yy.west);
+\draw[->,thick] (xm.east) -- node[below,sloped,fill=white,inner sep=2pt] {$\J_{4,6}-B$} (yy.south west);
+\end{tikzpicture}
+\caption{Block diagram of the fixed host $H$.  The labelled matrix $B$ is given explicitly in Section~\ref{sec:pair}; no other edges are present.}
+\label{fig:host}
+\end{figure}
+
+In order $(X^+,X^-,Y)$ its adjacency and the two selector matrices are
+\begin{equation}\label{eq:hostblocks}
+ A_H=\begin{pmatrix}0&0&B\\0&0&\bar B\\B^{\mathsf T}&\bar B^{\mathsf T}&T_Y\end{pmatrix},\qquad
+ S_+=\diag(I_4,0_4,I_6),\quad S_-=\diag(0_4,I_4,I_6).
+\end{equation}
+The selector vectors are $a_+=\diag(S_+)$ and $a_-=\diag(S_-)$, each of Hamming weight ten. The induced graphs on their selected vertices are respectively $G_+$ and $G_-$.  Directly, $H$ has $12+12+3=27$ edges and, by Proposition~\ref{prop:cliques}, exactly the one four-clique
+\begin{equation}\label{eq:hostclique}
+ \{x_0^+,y_1,y_2,y_3\},\qquad
+ \Qfour(H;x)=x_{x_0^+}x_{y_1}x_{y_2}x_{y_3}.
+\end{equation}
+
+\begin{theorem}[Fixed-host collision]\label{thm:host}
+Set
+\begin{equation}\label{eq:U}
+ U=\begin{pmatrix}0_4&R&0\\R&0_4&0\\0&0&I_6\end{pmatrix}
+ \qquad (R=\tfrac12\J_4-I_4).
+\end{equation}
+Then $U$ is a symmetric orthogonal involution, $U\one=\one$, and
+\begin{equation}\label{eq:simultaneous}
+ UA_HU=A_H,\qquad US_+U=S_-,\qquad
+ U\Delta_+U=\Delta_-,\qquad U\J_{14}U=\J_{14},
+\end{equation}
+where $\Delta_\pm$ are the diagonal degree matrices of the zero-padded selected adjacency matrices $M_\pm=S_\pm A_HS_\pm$.
+Consequently $M_+$ and $M_-$ have the same spectrum, degree histogram, and all invariants under simultaneous conjugation of $(A_H,S_\pm,\Delta_\pm,\J_{14})$. Nevertheless
+\begin{equation}\label{eq:cliquedifference}
+ \Qfour(H;a_+)=1,\qquad\Qfour(H;a_-)=0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:U} gives $U^\mathsf T=U$, $U^2=I$ and $U\one=\one$, since $R^2=I$ and $R\one=\one$.  Using $RB=\bar B$ and $R\bar B=B$ in~\eqref{eq:hostblocks} proves $UA_HU=A_H$.  Since $R I_4R=I_4$, the two $X$-selector blocks are exchanged and the $Y$ block is fixed, giving $US_+U=S_-$.  Therefore $UM_+U=M_-$.
+
+The selected degree matrices, in the \emph{fixed fourteen-vertex labels}, are explicitly
+\begin{equation}\label{eq:selecteddegrees}
+ \Delta_+=\diag(3I_4,0_4,4I_3,2I_3),\qquad
+ \Delta_-=\diag(0_4,3I_4,4I_3,2I_3).
+\end{equation}
+Both $X$ blocks are scalar, hence~\eqref{eq:U} conjugates the first matrix to the second. As $U\one=\one$, it fixes $\J_{14}$.  Simultaneous conjugation preserves every trace of a word and every characteristic polynomial or determinant formed from the displayed tuple. It follows also that
+\[
+ \det(\lambda I_{14}-M_\pm)=\lambda^4\chi(\lambda),
+\]
+where $\chi$ is given in~\eqref{eq:charpoly}. From~\eqref{eq:selecteddegrees}, both degree histograms are four zeros, three twos, four threes and three fours.  However the \emph{labelled} selected-degree vectors are \emph{not} equal: their first two four-vertex blocks exchange roles. The parity values~\eqref{eq:cliquedifference} follow from~\eqref{eq:hostclique}.
+\end{proof}
+
+\begin{proposition}[Precise information-loss consequence]\label{prop:loss}
+No rule receiving only a summary of $(A_H,S,\Delta_S,\J_{14})$ that is invariant under a \emph{common} orthogonal similarity can output $\Qfour(H;a)$ correctly on both $a=a_+$ and $a=a_-$. This remains true if the rule is tailored in advance to the fixed host $H$.
+\end{proposition}
+\begin{proof}
+The two summaries coincide by~\eqref{eq:simultaneous}, but the required outputs differ by~\eqref{eq:cliquedifference}. A function of identical input summaries cannot return both values.
+\end{proof}
+
+This proposition refers only to the stipulated information interface.  A routine given the actual selector bits, vertex-labelled entries, or individually named weights is \emph{not} restricted to that interface.  In fact $\Qfour(H;x)$ in~\eqref{eq:hostclique} is computed by just three fan-in-two AND gates.
+
+\section{A charged Boolean source and its partial coefficient trace}
+\label{sec:trace}
+The same host gives a concrete statement for partial algebraic-normal-form (ANF) data.  Let $B_H=\overline H$ be the graph complement of the fourteen-vertex host.  Because $\binom{14}{2}=91$ and $|E(H)|=27$, it has exactly $64$ edges. Over Boolean inputs define
+\begin{equation}\label{eq:source}
+ C_{B_H}(x)=\prod_{\{i,j\}\in E(B_H)}(1+x_ix_j)
+ \qquad\text{in }\FF[x_1,\ldots,x_{14}]/(x_i^2-x_i).
+\end{equation}
+Each factor is a binary NAND gate, and a tree of $63$ binary AND gates combines the $64$ factors. Hence~\eqref{eq:source} has an explicit ordinary $B_2$ circuit with at most $64+63=127<14^2$ gates.  The source is \emph{not} the degree-four truncation.
+
+At any Boolean selector $1_R$, every factor in~\eqref{eq:source} equals one iff no edge of $B_H$ is contained in $R$. Thus
+\begin{equation}\label{eq:cliqueindicator}
+ C_{B_H}(1_R)=1\quad\Longleftrightarrow\quad H[R]\text{ is complete}.
+\end{equation}
+Write its unique Boolean ANF as $\sum_{T\subseteq V(H)}c_Tx_T$ and set
+\[
+ \operatorname{tr}_{\le4}(C_{B_H})=\sum_{|T|\le4}c_Tx_T.
+\]
+Here truncation takes place \emph{after} reduction to multilinear ANF, not in the unreduced ordinary polynomial product of~\eqref{eq:source}.
+
+\begin{theorem}[Exact opposite truncated-source values]\label{thm:trace}
+For the two ten-vertex selectors of~\eqref{eq:hostblocks},
+\begin{equation}\label{eq:tracevalues}
+ \operatorname{tr}_{\le4}(C_{B_H})(a_+)=0,\qquad
+ \operatorname{tr}_{\le4}(C_{B_H})(a_-)=1.
+\end{equation}
+These are values of a degree-at-most-four coefficient-trace polynomial whose original source has at most $127$ binary gates.
+\end{theorem}
+\begin{proof}
+Boolean M\"obius inversion of~\eqref{eq:cliqueindicator} gives
+\[
+ c_T=\sum_{R\subseteq T}C_{B_H}(1_R)\pmod2.
+\]
+For any selector $1_S$ of weight $m$, interchanging the two finite sums yields
+\begin{equation}\label{eq:zeta}
+ \operatorname{tr}_{\le4}(C_{B_H})(1_S)
+ =\sum_{\substack{R\subseteq S,\ H[R]\text{ complete}\\|R|\le4}}
+  \underbrace{\sum_{j=0}^{4-|R|}\binom{m-|R|}{j}}_{\displaystyle w(m,|R|,4)}\pmod2.
+\end{equation}
+Both $S_+=\supp(a_+)$ and $S_-=\supp(a_-)$ have $m=10$.  For $r=|R|=0,1,2,3,4$ the five inner sums are
+\begin{equation}\label{eq:weights}
+\begin{array}{c|rrrrr}
+ r&0&1&2&3&4\\\hline
+ w(10,r,4)&386&130&37&8&1\\
+ w(10,r,4)\bmod2&0&0&1&0&1
+\end{array}.
+\end{equation}
+Thus~\eqref{eq:zeta} is the parity of the number of edges \emph{plus} the number of four-cliques in $H[S]$.  Both selected graphs have $15$ edges.  Proposition~\ref{prop:cliques} gives one four-clique for $S_+$ and none for $S_-$, so the values are respectively $15+1=0$ and $15+0=1$ modulo two.
+\end{proof}
+
+The small source circuit only bounds the cost of the \emph{untruncated} function~\eqref{eq:source}.  Theorem~\ref{thm:trace} makes no assertion that its truncated polynomial has the same $127$-gate circuit, nor does it transfer the example into a lower bound for a general coefficient-membership problem.
+
+\section{What the collision does and does not conceal}\label{sec:scope}
+\subsection{A labelled higher statistic separates the pair}
+A degree-six statistic of rooted closed three-walk counts may distinguish the graphs if it retains \emph{labelled diagonal information} instead of reducing to a trace. Specifically, for an adjacency matrix $A$ put
+\begin{equation}\label{eq:stathigh}
+ \Theta(A)=\sum_{v}(A^3)_{vv}^{\,2}.
+\end{equation}
+For a simple loopless graph $(A^3)_{vv}=2t_v$, where $t_v$ is the number of triangles containing vertex $v$: each such triangle yields the two directed closed three-walks starting at $v$.  The labelled triangle-incidence counts from Table~\ref{tab:neighbors} are
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $x_0$ & each $x_1,x_2,x_3$ & each $y_1,y_2,y_3$ & each $z_1,z_2,z_3$\\
+\midrule
+$G_+$: $t_v$&3&0&3&0\\
+$G_-$: $t_v$&0&1&3&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both graphs have four triangles in total. Nonetheless, direct substitution in~\eqref{eq:stathigh} gives
+\begin{equation}\label{eq:theta}
+ \Theta(A_+)=6^2+3\cdot6^2=144,
+ \qquad \Theta(A_-)=3\cdot2^2+3\cdot6^2=120.
+\end{equation}
+This does not contradict cospectrality: $\Theta(A)$ squares the \emph{separate diagonal entries} of $A^3$, whereas $\Tr(A^6)$ is a similarity invariant.  The former does not remain unchanged under the non-permutation reflection $Q$.
+
+\subsection{Coarse weights retain the collision; individually named weights do not}
+Assign the same formal weight $t$ to all four $X$ vertices, and independent weights $w_{y_1},\ldots,w_{z_3}$ to the six $Y$ vertices.  The diagonal weight matrix
+\[
+ W=\diag(tI_4,w_{y_1},w_{y_2},w_{y_3},w_{z_1},w_{z_2},w_{z_3})
+\]
+commutes with $Q$. Consequently $WA_+$ and $WA_-$, as well as $WA_+W$ and $WA_-W$, have identical characteristic polynomials over the rational-function field in these weight indeterminates.  Their vertex-weighted four-clique polynomials still differ: they are respectively $t\,w_{y_1}w_{y_2}w_{y_3}$ and zero.
+
+By contrast, give \emph{each} vertex a distinct formal name $w_i$. For any simple graph with adjacency $A$,
+\begin{equation}\label{eq:weightfaithful}
+ [z^2]\det(I+z\diag(w)A)
+  =-\sum_{\{i,j\}\in E(G)}w_iw_j,
+\quad
+ [z^2]\det(I+z\diag(w)A\diag(w))
+  =-\sum_{\{i,j\}\in E(G)}w_i^2w_j^2.
+\end{equation}
+Indeed the coefficient of $z^2$ is the sum of principal two-by-two minors, each equal to $-w_iw_j A_{ij}^2$ in the first formula. Distinct named monomials reveal every labelled edge, over the integers and also after reduction modulo two.  This information interface is therefore \emph{faithful} to the graph and is not ruled out by our cospectral pair.  Faithfulness alone provides no inexpensive algorithm for extracting four-clique parity.
+
+\subsection{Power traces in characteristic two}
+For a loopless undirected adjacency matrix $A$, commuting indeterminates $w_i$, and $M=\diag(w)A$ (or $M=\diag(w)A\diag(w)$), one has
+\begin{equation}\label{eq:tracevanish}
+ \Tr(M^k)=0\qquad\text{in }\FF[w_1,\ldots,w_n],\quad k\ge1.
+\end{equation}
+For odd $k$, reverse every rooted closed walk in the trace expansion.  Its product weight is preserved. An odd closed walk fixed under reversal would contain a loop at its middle edge, impossible here; hence all terms cancel in pairs in characteristic two. For even $k=2r$, the identity $\Tr(N^2)=\Tr(N)^2$ over any commutative ring of characteristic two reduces~\eqref{eq:tracevanish} to a smaller exponent.  This also explains why characteristic-two power traces should not be conflated with the individually weighted characteristic data in~\eqref{eq:weightfaithful}.
+
+\paragraph{Limitations.}
+The identities above give one explicit counterexample to summaries invariant under a specified simultaneous conjugacy, even with a fixed known host and exact integer precision.  The graphs can be distinguished using labelled information, such as~\eqref{eq:theta} or~\eqref{eq:weightfaithful}; their four-clique polynomial is especially easy.  No lower bound for unrestricted Boolean circuits, general matrix algorithms, arbitrary weighted invariants, or standard $P$ versus $NP$ follows.
+
+\begin{thebibliography}{9}
+\bibitem{GM1982}
+C. D. Godsil and B. D. McKay,
+\emph{Constructing cospectral graphs},
+Aequationes Mathematicae \textbf{25} (1982), 257--268.
+Construction 2.1 and Theorem 2.2.
+\url{https://users.cecs.anu.edu.au/~bdm/papers/GodsilMcKayCospectral.pdf}.
+\end{thebibliography}
+\end{document}

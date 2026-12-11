@@ -1,0 +1,112 @@
+{
+  "results": [
+    {
+      "n": 7,
+      "modulus": "0x83",
+      "anf_counts": {
+        "0": 0,
+        "1": 3,
+        "2": 15,
+        "3": 20,
+        "4": 21
+      },
+      "fourth_flattening_rank": 20,
+      "planes": 2667,
+      "contraction_rank_histogram": {
+        "2": 315,
+        "4": 2352
+      },
+      "example_min_rank": 2,
+      "source_min_pair": [
+        1,
+        2
+      ],
+      "top_quartic_hex": "0x76e42cc7f",
+      "extension_witness": null
+    },
+    {
+      "n": 8,
+      "modulus": "0x11b",
+      "anf_counts": {
+        "0": 0,
+        "1": 3,
+        "2": 14,
+        "3": 32,
+        "4": 33
+      },
+      "fourth_flattening_rank": 22,
+      "planes": 10795,
+      "contraction_rank_histogram": {
+        "2": 5,
+        "4": 5190,
+        "6": 5600
+      },
+      "example_min_rank": 2,
+      "source_min_pair": [
+        1,
+        188
+      ],
+      "top_quartic_hex": "0x304604b7c39455565f",
+      "extension_witness": null
+    },
+    {
+      "n": 9,
+      "modulus": "0x203",
+      "anf_counts": {
+        "0": 0,
+        "1": 3,
+        "2": 22,
+        "3": 46,
+        "4": 73
+      },
+      "fourth_flattening_rank": 26,
+      "planes": 43435,
+      "contraction_rank_histogram": {
+        "4": 5355,
+        "6": 38080
+      },
+      "example_min_rank": 4,
+      "source_min_pair": [
+        1,
+        26
+      ],
+      "top_quartic_hex": "0x3ab8c3ded6e454b6479bea9ffb434357",
+      "extension_witness": {
+        "nonbinary_plucker_cubic": 453,
+        "kernel_witness_pair": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "modulus": "0x409",
+      "anf_counts": {
+        "0": 0,
+        "1": 4,
+        "2": 19,
+        "3": 43,
+        "4": 108
+      },
+      "fourth_flattening_rank": 28,
+      "planes": 174251,
+      "contraction_rank_histogram": {
+        "4": 2385,
+        "6": 95770,
+        "8": 76096
+      },
+      "example_min_rank": 4,
+      "source_min_pair": [
+        1,
+        14
+      ],
+      "top_quartic_hex": "0x2100f0cd8e545d6983b555c53de7e76b59a5c793b53a78cba628a",
+      "extension_witness": null
+    }
+  ],
+  "verified_cyclic_n_range": [
+    7,
+    16
+  ]
+}
